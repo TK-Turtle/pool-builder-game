@@ -1,0 +1,13 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
