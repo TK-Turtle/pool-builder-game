@@ -452,7 +452,7 @@
       <div class="action-stats">
         <span class="pill" id="action-wave" style="color:#fda4af;">Wave 1</span>
         <span class="pill gold" id="action-gold">+0G</span>
-        <span class="pill" style="color:var(--vp); border-color:rgba(192,132,252,0.5);" id="action-vp">+0覇権</span>
+        <span class="pill" style="color:#c084fc; border-color:rgba(192,132,252,0.5);" id="action-vp">💎標的:0</span>
         <span class="pill baptism" id="action-faith" style="display:none;">Lv.1</span>
       </div>
     </div>
@@ -491,7 +491,7 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.4）</h2>
+    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.5）</h2>
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
       <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の25%をロスト</strong>します。</div>
@@ -592,14 +592,14 @@
     ter_citadel: { id: 'ter_citadel', name: '王都・聖域要塞', color: 'vp', type: 'vp', cost: 15, vp: 4, requiresBaptism: true, desc: '+4覇権点（陣営契約後に解禁・山に混入）' },
 
     // Supply Pool (18 items -> 8 chosen per match)
-    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、重要拠点特効' },
+    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、大型資源標的へ特効' },
     pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'weapon', cost: 5, dmg: 20, cd: 0.8, kind: 'laser', desc: '自動貫通ビーム（威力20）' },
     shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'weapon', cost: 4, dmg: 15, cd: 0.9, kind: 'wave', desc: '周囲360度自動ノックバック（威力15）' },
     homing_blades: { id: 'homing_blades', name: 'ホーミング刃', color: 'blue', type: 'weapon', cost: 5, dmg: 14, cd: 0.65, kind: 'homing', desc: '2方向へ自動追尾ブレード（威力14×2）' },
 
     // Consumable Skills: Standard, Sabotage, Thin-Deck, Thick-Deck!
     meteor_impact: { id: 'meteor_impact', name: 'メテオインパクト', color: 'red', type: 'skill', cost: 4, skillKind: 'meteor', desc: '【使い切り】広範囲に超大爆発（威力75）' },
-    soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】重要拠点に特大ダメ(110)＆制圧で追加+1覇権' },
+    soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】大型資源標的に特大ダメ(110)＆撃破で追加+4G' },
     overdrive_skill: { id: 'overdrive_skill', name: 'オーバードライブ', color: 'blue', type: 'skill', cost: 4, skillKind: 'overdrive', desc: '【使い切り】5秒間オート連射2倍＆移動+40%' },
     golden_rain: { id: 'golden_rain', name: 'ゴールデンレイン', color: 'yellow', type: 'skill', cost: 4, skillKind: 'golden_rain', desc: '【使い切り】画面内敵に20ダメ＋即時 +3G' },
 
@@ -630,7 +630,7 @@
     ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_intel_net', desc: '【国家戦略・即発動】敵国資金 -2G ＆ 信仰+1 ＆ 次R提示 +2' },
 
     // Core Passives
-    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の重要拠点威力 +60%' },
+    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の大型資源標的威力 +60%' },
     multi_pass: { id: 'multi_pass', name: 'マルチリンク砲', color: 'blue', type: 'passive', cost: 5, desc: '全オート武器の弾数・攻撃回数 +1' },
     berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全オート武器のCD -20%・威力 +20%' },
     magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: '資源超広範囲吸引＋資源泥率 +20%' }
@@ -656,18 +656,18 @@
         'Lv.2：資源泥率 +20% ＆ 吸引範囲 +50%',
         'Lv.3：毎R +2G（計）＆ 全購入・設備 1G割引',
         'Lv.4：兵站負荷の聖域隔離枠を 4枠 に拡張',
-        'Lv.5：戦場獲得資源 1.5倍 ＆ 毎R自動 +1覇権点'
+        'Lv.5：戦場獲得資源 1.6倍 ＆ 毎R自動 +4G'
       ]
     },
     {
       id: 'war', nation: '紅蓮軍事帝国', godName: '戦の神の洗礼', short: '紅蓮帝国', color: 'red',
       title: '戦の神（🔴破壊・火力）',
       perks: [
-        'Lv.1：重要拠点ダメージ +40% ＆ 制圧時 +1覇権点',
+        'Lv.1：大型資源標的ダメ +40% ＆ 撃破時追加 +3G',
         'Lv.2：全オート武器の威力 +35%',
-        'Lv.3：拠点制圧時に周囲爆破＆追加 +2G',
-        'Lv.4：全オート武器CD -30% ＆ 拠点威力 +80%',
-        'Lv.5：拠点制圧で計 +3覇権点 ＆ 全弾貫通化'
+        'Lv.3：資源標的撃破時に周囲爆破＆追加 +2G',
+        'Lv.4：全オート武器CD -30% ＆ 資源標的ダメ +80%',
+        'Lv.5：敵国からの領土奪取コスト -3G ＆ 全弾貫通化'
       ]
     },
     {
@@ -730,9 +730,9 @@
     shuffle(marketDeck);
 
     const marketStock = {
-      ter_outpost: 10,
-      ter_city: 8,
-      ter_citadel: 8
+      ter_outpost: 6,
+      ter_city: 5,
+      ter_citadel: 4
     };
 
     const starterWeapon = makeInstance('basic_shot');
@@ -778,7 +778,7 @@
       marketDisplay: [],
       marketStock,
       cpu: {
-        vp: 1,
+        territories: { ter_outpost: 1, ter_city: 0, ter_citadel: 0 },
         gold: 0,
         baptism: null,
         faithLevel: 0,
@@ -837,8 +837,31 @@
     return getAllOwnedInstances().filter(inst => CATALOG[inst.id].color === color).length;
   }
   function getPlayerVp() {
-    const coreVp = getAllOwnedInstances().reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
-    return coreVp + G.directVp;
+    return getAllOwnedInstances().reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
+  }
+  function getCpuVp() {
+    const t = G.cpu.territories;
+    return (t.ter_outpost || 0) * 1 + (t.ter_city || 0) * 2 + (t.ter_citadel || 0) * 4;
+  }
+  function getSeizeCost(id) {
+    const base = CATALOG[id].cost + 2;
+    const warDisc = (G.baptism === 'war' && getFaithLevel() >= 5) ? 3 : 0;
+    return Math.max(1, getCost(base) - warDisc);
+  }
+  function countPlayerTerritory(id) {
+    return getAllOwnedInstances().filter(inst => inst.id === id).length;
+  }
+  function removeOnePlayerTerritory(id) {
+    const pools = [G.cooldown, G.stock, G.altar, G.offered];
+    for (const arr of pools) {
+      const i = arr.findIndex(x => x.id === id);
+      if (i !== -1) {
+        const removed = arr.splice(i, 1)[0];
+        G.heldUids = G.heldUids.filter(u => u !== removed.uid);
+        return true;
+      }
+    }
+    return false;
   }
 
   function getDrawCount() {
@@ -1154,13 +1177,37 @@
     unlockAudio();
     const item = CATALOG[id];
     if (!item) return;
-    if (item.requiresBaptism && !G.baptism) { showToast('陣営契約＆神の洗礼後に解禁されます'); return; }
-    if ((G.marketStock[id] || 0) <= 0) { showToast('在庫切れです'); return; }
+    if (item.requiresBaptism && !G.baptism) { showToast('専属契約＆神の洗礼後に解禁されます'); return; }
+
+    const stock = G.marketStock[id] || 0;
+    const isSeize = (item.type === 'vp' && stock <= 0);
+    if (isSeize) {
+      if ((G.cpu.territories[id] || 0) <= 0) { showToast('市場も敵国もこの領土を保有していません'); return; }
+      const seizeCost = getSeizeCost(id);
+      if (G.gold < seizeCost) { showToast(`敵国からの領土奪取には ${seizeCost}G 必要です`); return; }
+      G.gold -= seizeCost;
+      if (G.lobbyDiscount > 0) G.lobbyDiscount = 0;
+      G.cpu.territories[id]--;
+      const inst = makeInstance(id);
+      if (G.altar.length < getAltarLimit()) {
+        G.altar.push(inst);
+        showToast(`⚔️ 敵国から${item.name}を奪取！（相手-${item.vp}/自分+${item.vp}覇権・聖域隔離）`);
+      } else {
+        G.cooldown.push(inst);
+        showToast(`⚔️ 敵国から${item.name}を奪取！（相手-${item.vp}/自分+${item.vp}覇権）`);
+      }
+      SFX.vpBreak();
+      renderAll();
+      checkImmediateWin();
+      return;
+    }
+
+    if (stock <= 0) { showToast('在庫切れです'); return; }
     const cost = getCost(item.cost);
     if (G.gold < cost) { showToast('資源が足りません'); return; }
 
     G.gold -= cost;
-    if ((item.type === 'vp' || item.type === 'diplomacy') && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
+    if (item.type === 'vp' && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
     G.marketStock[id]--;
 
     const inst = makeInstance(id);
@@ -1286,7 +1333,7 @@
 
   function renderHud() {
     const youVp = getPlayerVp();
-    const cpuVp = G.cpu.vp;
+    const cpuVp = getCpuVp();
     document.getElementById('round-pill').textContent = `R${G.round}`;
     document.getElementById('gold-pill').textContent = `💰 ${G.gold}G`;
     document.getElementById('badge-gold').textContent = `${G.gold}G`;
@@ -1519,17 +1566,23 @@
     ['ter_outpost', 'ter_city', 'ter_citadel'].forEach(id => {
       const item = CATALOG[id];
       const stock = G.marketStock[id] || 0;
+      const cpuHas = G.cpu.territories[id] || 0;
       const locked = item.requiresBaptism && !G.baptism;
-      const cost = getCost(item.cost);
+      const canSeize = stock <= 0 && cpuHas > 0;
+      const dispCost = canSeize ? getSeizeCost(id) : getCost(item.cost);
       const tile = document.createElement('div');
       tile.className = 'mod-tile';
+      if (canSeize) tile.style.borderColor = 'rgba(255, 77, 109, 0.7)';
       tile.innerHTML = `
-        <div class="mod-top"><span class="color-dot c-vp">🚩領土</span><span class="mod-type">残 ${stock}</span></div>
+        <div class="mod-top">
+          <span class="color-dot c-vp">🚩領土</span>
+          <span class="mod-type">${stock > 0 ? `市場残 ${stock}` : `売切 (敵国:${cpuHas})`}</span>
+        </div>
         <div class="mod-name">${item.name}</div>
-        <div class="mod-desc">${item.desc}</div>
+        <div class="mod-desc">${canSeize ? `【市場売切】敵国から直接買収・奪取！（敵-${item.vp}/自+${item.vp}覇権）` : item.desc}</div>
         <div class="mod-actions">
-          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
-          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < cost ? 'disabled' : ''}>${locked ? '🔒 契約後' : stock <= 0 ? '売切' : '獲得'}</button>
+          <span style="font-size:12px; font-weight:900; color:${canSeize ? 'var(--red)' : 'var(--yellow)'};">${dispCost}G</span>
+          <button class="mini-btn ${canSeize ? 'jam-btn' : 'buy-btn'}" ${locked || (!canSeize && stock <= 0) || G.gold < dispCost ? 'disabled' : ''}>${locked ? '🔒 契約後' : canSeize ? '⚔️ 敵から奪取' : stock <= 0 ? '完売' : '獲得'}</button>
         </div>
       `;
       tile.querySelector('button').addEventListener('click', () => buyItem(id));
@@ -1888,7 +1941,7 @@
       if (target) {
         const idxE = A.enemies.indexOf(target);
         A.effects.push({ x: target.x, y: target.y, r: 85, maxR: 85, life: 0.35, maxLife: 0.35, color: '#c084fc' });
-        applyDamage(target, idxE, 110 * mult, S.vpDmgMult, target.isVp ? 1 : 0);
+        applyDamage(target, idxE, 110 * mult, S.vpDmgMult, target.isVp ? 4 : 0);
       }
     } else if (kind === 'overdrive') {
       A.overdriveTimer = 5.0 * mult;
@@ -1968,7 +2021,7 @@
       const y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
       const hp = Math.round((46 + G.round * 11) * (A.sabotageWeakness ? 0.65 : 1));
       A.enemies.push({ x, y, r: 22, hp, maxHp: hp, speed: 36 + G.round * 2, isVp: true, tier: 'vp', flash: 0 });
-      A.floatTexts.push({ x, y: y - 26, text: '🚩 重要拠点出現!', color: '#c084fc', life: 1.2 });
+      A.floatTexts.push({ x, y: y - 26, text: '💎 大型資源輸送車出現!', color: '#fbbf24', life: 1.2 });
       SFX.vpBreak();
       return;
     }
@@ -2092,11 +2145,9 @@
       }
 
       if (en.isVp) {
-        let vpGain = 1 + extraVpOnKill;
-        if (G.baptism === 'war') vpGain += (fLv >= 5 ? 2 : 1);
-        A.earnedVp += vpGain;
-        A.floatTexts.push({ x: en.x, y: en.y - 16, text: `+${vpGain} 覇権!`, color: '#c084fc', life: 1.1 });
-        let goldDrop = 2;
+        A.earnedVp++; // tracks Treasure Targets destroyed
+        let goldDrop = 5 + extraVpOnKill;
+        if (G.baptism === 'war') goldDrop += 3;
         if (G.baptism === 'war' && fLv >= 3) {
           goldDrop += 2;
           if (A.effects.length < 32) {
@@ -2104,6 +2155,7 @@
           }
           damageCircle(en.x, en.y, 120, 45, 1, true);
         }
+        A.floatTexts.push({ x: en.x, y: en.y - 16, text: `💎 +${goldDrop}G 大量資源!`, color: '#fbbf24', life: 1.15 });
         spawnCoins(en.x, en.y, goldDrop);
         grantActionFaith(1, en.x, en.y);
         SFX.vpBreak();
@@ -2292,7 +2344,7 @@
     timerEl.textContent = `${A.timeLeft.toFixed(1)}s`;
     timerEl.className = 'timer-pill' + (A.timeLeft <= 4 ? ' urgent' : '');
     document.getElementById('action-gold').textContent = `+${A.earnedGold}G`;
-    document.getElementById('action-vp').textContent = `+${A.earnedVp}覇権`;
+    document.getElementById('action-vp').textContent = `💎標的:${A.earnedVp}`;
     if (G.baptism) document.getElementById('action-faith').textContent = `Lv.${getFaithLevel()} (+${A.earnedFaith})`;
   }
 
@@ -2411,16 +2463,14 @@
 
     const fLv = getFaithLevel();
     let actionGold = A.earnedGold;
-    if (G.baptism === 'wealth' && fLv >= 5) actionGold = Math.round(actionGold * 1.5);
+    if (G.baptism === 'wealth' && fLv >= 5) actionGold = Math.round(actionGold * 1.6);
     const mineGold = [0, 1, 2, 4][G.facilities.mine];
     const passiveGold = A.stats.roundEndGoldBonus;
-    const wealthBonus = G.baptism === 'wealth' ? (fLv >= 3 ? 2 : 1) : 0;
+    const wealthBonus = G.baptism === 'wealth' ? (fLv >= 5 ? 4 : fLv >= 3 ? 2 : 1) : 0;
     const treatyGold = G.permanentIncomeBonus || 0;
-    const wealthAutoVp = (!A.defeated && G.baptism === 'wealth' && fLv >= 5) ? 1 : 0;
     const totalGold = actionGold + mineGold + passiveGold + wealthBonus + treatyGold;
 
     G.gold += totalGold;
-    G.directVp += A.earnedVp + wealthAutoVp;
 
     if (A.defeated) {
       const lostG = G.gold > 0 ? Math.min(G.gold, Math.max(2, Math.ceil(G.gold * 0.25))) : 0;
@@ -2428,7 +2478,7 @@
       logs.push(`<span style="color:#ff4d6d;">💀 <strong>緊急撤退（敗北）</strong>：HPが0になり戦線離脱！撤退費用として資金 <strong>-${lostG}G</strong> をロストしました…</span>`);
     }
 
-    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong> 撃破 → <strong>+${totalGold}G</strong>（戦場${actionGold}G${mineGold ? `＋採掘場${mineGold}G` : ''}${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋連邦${wealthBonus}G` : ''}）、直接 <strong>+${A.earnedVp + wealthAutoVp}覇権点</strong>${G.baptism ? `、信仰 <strong>+${A.earnedFaith + templeFaith}</strong>（Lv.${fLv}）` : ''}`);
+    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong>（💎資源標的 ${A.earnedVp}体）撃破 → <strong>+${totalGold}G</strong>（戦場${actionGold}G${mineGold ? `＋採掘場${mineGold}G` : ''}${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋連邦${wealthBonus}G` : ''}${treatyGold ? `＋条約${treatyGold}G` : ''}）${G.baptism ? `、信仰 <strong>+${A.earnedFaith + templeFaith}</strong>（Lv.${fLv}）` : ''}`);
 
     const scrapped = processScrapCannon();
     if (scrapped.length > 0) {
@@ -2440,7 +2490,7 @@
     logs.push(...cpuLogs);
 
     const youVp = getPlayerVp();
-    const cpuVp = G.cpu.vp;
+    const cpuVp = getCpuVp();
     const modal = document.getElementById('result-modal');
     const title = document.getElementById('result-title');
     const btn = document.getElementById('btn-result-next');
@@ -2472,14 +2522,14 @@
     c.gold += earned;
 
     if (c.jamBlockTarget) {
-      logs.push('⏱️ 妨害効果：タイムロックで敵国の重要拠点制圧を阻止！');
+      logs.push('⏱️ 妨害効果：敵国の大型資源標的の撃破を阻止！');
     } else {
-      const targetChance = Math.max(0.05, Math.min(0.65, 0.18 + c.combatPower * 0.09 - c.jamTargetPenalty));
+      const targetChance = Math.max(0.05, Math.min(0.65, 0.20 + c.combatPower * 0.09 - c.jamTargetPenalty));
       if (Math.random() < targetChance) {
-        const gain = c.baptism === 'war' ? (c.faithLevel >= 5 ? 3 : 2) : 1;
-        c.vp += gain;
-        if (c.baptism && c.faithLevel < 5 && Math.random() < 0.45) c.faithLevel++;
-        logs.push(`🤖 敵国：重要拠点を制圧（<strong>+${gain}覇権点</strong>）`);
+        const bonusG = c.baptism === 'war' ? 7 : 5;
+        c.gold += bonusG;
+        if (c.baptism && c.faithLevel < 5 && Math.random() < 0.5) c.faithLevel++;
+        logs.push(`🤖 敵国：大型資源標的を撃破（<strong>+${bonusG}G</strong> 獲得）`);
       }
     }
     c.jamGoldPenalty = 0; c.jamBlockTarget = false; c.jamTargetPenalty = 0;
@@ -2508,19 +2558,36 @@
     for (let step = 0; step < 2; step++) {
       const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 6;
       if (rushVp) {
+        // 1. Buy from Market Stock if available
         if (c.baptism && c.gold >= 15 && G.marketStock.ter_citadel > 0) {
-          c.gold -= 15; G.marketStock.ter_citadel--; c.vp += 4;
+          c.gold -= 15; G.marketStock.ter_citadel--; c.territories.ter_citadel++;
           logs.push('🤖 敵国：<strong>王都・聖域要塞（+4覇権点）</strong>を獲得！');
           continue;
         }
         if (c.gold >= 11 && G.marketStock.ter_city > 0) {
-          c.gold -= 11; G.marketStock.ter_city--; c.vp += 2;
+          c.gold -= 11; G.marketStock.ter_city--; c.territories.ter_city++;
           logs.push('🤖 敵国：<strong>資源都市（+2覇権点）</strong>を獲得');
           continue;
         }
-        if (c.gold >= 7 && G.marketStock.ter_outpost > 0 && c.vp + 1 >= TARGET_VP) {
-          c.gold -= 7; G.marketStock.ter_outpost--; c.vp += 1;
+        if (c.gold >= 7 && G.marketStock.ter_outpost > 0 && (getCpuVp() + 1 >= TARGET_VP || G.marketStock.ter_city <= 0)) {
+          c.gold -= 7; G.marketStock.ter_outpost--; c.territories.ter_outpost++;
           logs.push('🤖 敵国：<strong>辺境の前哨地（+1覇権点）</strong>を獲得');
+          continue;
+        }
+        // 2. If sold out, CPU can buy/seize territory directly from Player (+2G premium)!
+        if (c.baptism && G.marketStock.ter_citadel <= 0 && c.gold >= 17 && countPlayerTerritory('ter_citadel') > 0) {
+          c.gold -= 17; removeOnePlayerTerritory('ter_citadel'); c.territories.ter_citadel++;
+          logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>王都・聖域要塞</strong>をあなたから奪取！（自-4/敵+4覇権）</span>');
+          continue;
+        }
+        if (G.marketStock.ter_city <= 0 && c.gold >= 13 && countPlayerTerritory('ter_city') > 0) {
+          c.gold -= 13; removeOnePlayerTerritory('ter_city'); c.territories.ter_city++;
+          logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>資源都市</strong>をあなたから奪取！（自-2/敵+2覇権）</span>');
+          continue;
+        }
+        if (G.marketStock.ter_outpost <= 0 && c.gold >= 9 && countPlayerTerritory('ter_outpost') > 0) {
+          c.gold -= 9; removeOnePlayerTerritory('ter_outpost'); c.territories.ter_outpost++;
+          logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>辺境の前哨地</strong>をあなたから奪取！（自-1/敵+1覇権）</span>');
           continue;
         }
       }
@@ -2545,7 +2612,7 @@
     if (youVp >= TARGET_VP && !G.gameOver) {
       G.gameOver = true;
       const youName = G.baptism ? FACTIONS.find(f => f.id === G.baptism).nation : 'フリー軍事顧問';
-      document.getElementById('result-title').textContent = `🏆 ${youName}の勝利！（${youVp} vs ${G.cpu.vp}）`;
+      document.getElementById('result-title').textContent = `🏆 ${youName}の勝利！（${youVp} vs ${getCpuVp()}）`;
       document.getElementById('result-logs').innerHTML =
         `<div class="log-item">領土拡大で <strong>${youVp} 覇権点</strong> に到達！資源覇権戦争を制しました！</div>`;
       document.getElementById('btn-result-next').textContent = 'もう一度プレイする';
