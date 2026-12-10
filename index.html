@@ -491,7 +491,7 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.3）</h2>
+    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.4）</h2>
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
       <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の25%をロスト</strong>します。</div>
@@ -559,7 +559,7 @@
   const BASE_UNEQUIP_COST = 2;
   const BASE_TRASH_COST = 5;
   const BASE_PRAY_COST = 6;
-  const BASE_JAM_COST = 4;
+  const BASE_JAM_COST = 6;
   const FAITH_THRESHOLDS = [0, 0, 5, 11, 18, 26];
   const UNARMED_WEAPON = { id: 'unarmed', name: '素手（最低出力）', color: 'white', type: 'weapon', cost: 0, dmg: 5, cd: 0.65, kind: 'shot', desc: '武器未装備時の最低出力オート攻撃（威力5）' };
 
@@ -587,9 +587,9 @@
     noise_junk: { id: 'noise_junk', name: '妨害ノイズ', color: 'noise', type: 'noise', cost: 0, desc: '敵国からの妨害（提示枠を1消費・R終了時に消滅）' },
 
     // Territory Expansion (VP Cores with Logistics Load)
-    ter_outpost: { id: 'ter_outpost', name: '辺境の前哨地', color: 'vp', type: 'vp', cost: 4, vp: 1, desc: '+1覇権点（兵站負荷として山に混入）' },
-    ter_city: { id: 'ter_city', name: '資源都市', color: 'vp', type: 'vp', cost: 6, vp: 2, desc: '+2覇権点（兵站負荷として山に混入）' },
-    ter_citadel: { id: 'ter_citadel', name: '王都・聖域要塞', color: 'vp', type: 'vp', cost: 8, vp: 4, requiresBaptism: true, desc: '+4覇権点（陣営契約後に解禁・山に混入）' },
+    ter_outpost: { id: 'ter_outpost', name: '辺境の前哨地', color: 'vp', type: 'vp', cost: 7, vp: 1, desc: '+1覇権点（兵站負荷として山に混入）' },
+    ter_city: { id: 'ter_city', name: '資源都市', color: 'vp', type: 'vp', cost: 11, vp: 2, desc: '+2覇権点（兵站負荷として山に混入）' },
+    ter_citadel: { id: 'ter_citadel', name: '王都・聖域要塞', color: 'vp', type: 'vp', cost: 15, vp: 4, requiresBaptism: true, desc: '+4覇権点（陣営契約後に解禁・山に混入）' },
 
     // Supply Pool (18 items -> 8 chosen per match)
     heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、重要拠点特効' },
@@ -685,7 +685,7 @@
 
   const FACILITIES = [
     {
-      id: 'mine', name: '採掘場・交易港', icon: '⛏️', color: 'yellow', costs: [4, 7, 10],
+      id: 'mine', name: '採掘場・交易港', icon: '⛏️', color: 'yellow', costs: [9, 14, 20],
       levels: [
         '未建設（効果なし）',
         'Lv.1：毎R自動 +1G / 戦場泥率 +10%',
@@ -694,7 +694,7 @@
       ]
     },
     {
-      id: 'arsenal', name: '兵器廠・練兵場', icon: '🏭', color: 'red', costs: [5, 8, 11],
+      id: 'arsenal', name: '兵器廠・練兵場', icon: '🏭', color: 'red', costs: [10, 15, 22],
       levels: [
         '未建設（パッシブ1枠）',
         'Lv.1：パッシブ2枠 / 全武器威力 +15%',
@@ -703,7 +703,7 @@
       ]
     },
     {
-      id: 'temple', name: '神殿・補給基地', icon: '⛩️', color: 'blue', costs: [4, 7, 10],
+      id: 'temple', name: '神殿・補給基地', icon: '⛩️', color: 'blue', costs: [8, 13, 18],
       levels: [
         '未建設（隔離枠 0）',
         'Lv.1：聖域隔離 +1枠 / 毎R自動信仰 +1（契約後）',
@@ -2498,27 +2498,28 @@
       logs.push(`🤖 敵国：<strong>「${pick.nation}」</strong>と陣営契約＆洗礼を完了！`);
     }
 
-    // CPU Facility Expansion (early-mid)
-    if (c.mineLv < 2 && c.gold >= 4 + c.mineLv * 3 && G.round <= 5) {
-      c.gold -= (4 + c.mineLv * 3); c.mineLv++;
+    // CPU Facility Expansion (post-baptism / mid-late)
+    const cpuMineCost = [9, 14, 20][c.mineLv] || 99;
+    if (c.baptism && c.mineLv < 2 && c.gold >= cpuMineCost) {
+      c.gold -= cpuMineCost; c.mineLv++;
       logs.push(`🤖 敵国：採掘場を <strong>Lv.${c.mineLv}</strong> へ拡充`);
     }
 
     for (let step = 0; step < 2; step++) {
-      const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 5;
+      const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 6;
       if (rushVp) {
-        if (c.baptism && c.gold >= 8 && G.marketStock.ter_citadel > 0) {
-          c.gold -= 8; G.marketStock.ter_citadel--; c.vp += 4;
+        if (c.baptism && c.gold >= 15 && G.marketStock.ter_citadel > 0) {
+          c.gold -= 15; G.marketStock.ter_citadel--; c.vp += 4;
           logs.push('🤖 敵国：<strong>王都・聖域要塞（+4覇権点）</strong>を獲得！');
           continue;
         }
-        if (c.gold >= 6 && G.marketStock.ter_city > 0) {
-          c.gold -= 6; G.marketStock.ter_city--; c.vp += 2;
+        if (c.gold >= 11 && G.marketStock.ter_city > 0) {
+          c.gold -= 11; G.marketStock.ter_city--; c.vp += 2;
           logs.push('🤖 敵国：<strong>資源都市（+2覇権点）</strong>を獲得');
           continue;
         }
-        if (c.gold >= 4 && G.marketStock.ter_outpost > 0 && c.vp + 1 >= TARGET_VP) {
-          c.gold -= 4; G.marketStock.ter_outpost--; c.vp += 1;
+        if (c.gold >= 7 && G.marketStock.ter_outpost > 0 && c.vp + 1 >= TARGET_VP) {
+          c.gold -= 7; G.marketStock.ter_outpost--; c.vp += 1;
           logs.push('🤖 敵国：<strong>辺境の前哨地（+1覇権点）</strong>を獲得');
           continue;
         }
