@@ -540,6 +540,7 @@
   const BASE_TRASH_COST = 7;
   const BASE_PRAY_COST = 4;
   const FAITH_THRESHOLDS = [0, 0, 3, 7, 12, 18]; // Lv.1..5
+  const UNARMED_WEAPON = { id: 'unarmed', name: '素手（最低出力）', color: 'white', type: 'weapon', cost: 0, dmg: 5, cd: 0.65, kind: 'shot', desc: '武器未装備時の最低出力オート攻撃（威力5）' };
 
   const COLOR_META = {
     red: { label: '🔴赤', cls: 'c-red' },
@@ -777,7 +778,7 @@
   }
 
   function getMainColor() {
-    return G.equip.main ? CATALOG[G.equip.main.id].color : null;
+    return G.equip.main ? CATALOG[G.equip.main.id].color : 'white';
   }
 
   function canLinkColor(color) {
@@ -1086,7 +1087,8 @@
     if (!inst) {
       el.className = 'slot-box';
       el.style.borderColor = '';
-      el.innerHTML = `<div class="slot-label">${label}</div><div class="slot-name" style="color:var(--muted);">未装備</div>`;
+      const unarmedHint = (slotKey === 'main' && !G.equip.sub) ? '<div class="slot-sub">素手（威力5）で自動攻撃</div>' : '';
+      el.innerHTML = `<div class="slot-label">${label}</div><div class="slot-name" style="color:var(--muted);">${slotKey === 'main' && !G.equip.sub ? '素手（最低出力）' : '未装備'}</div>${unarmedHint}`;
       return;
     }
     const item = CATALOG[inst.id];
@@ -1202,15 +1204,11 @@
       grid.appendChild(tile);
     });
 
-    const canLaunch = !!E.main || !!E.sub;
-    document.getElementById('btn-launch').disabled = !canLaunch;
+    document.getElementById('btn-launch').disabled = false;
     const summary = document.getElementById('launch-summary');
-    if (!canLaunch) {
-      summary.textContent = 'オート武器を1つ以上装備してください';
-    } else {
-      const wCnt = (E.main ? 1 : 0) + (E.sub ? 1 : 0);
-      summary.innerHTML = `自動武器 <strong>${wCnt}</strong> / 使い切りスキル <strong>${G.roundSkills.length}</strong> / ホールド <strong>${G.heldUids.length}/${getHoldLimit()}</strong>`;
-    }
+    const wCnt = (E.main ? 1 : 0) + (E.sub ? 1 : 0);
+    const wLabel = wCnt > 0 ? `自動武器 <strong>${wCnt}</strong>` : `<strong>素手（最低出力）</strong>`;
+    summary.innerHTML = `${wLabel} / 使い切りスキル <strong>${G.roundSkills.length}</strong> / ホールド <strong>${G.heldUids.length}/${getHoldLimit()}</strong>`;
   }
 
   function renderMarket() {
@@ -1424,8 +1422,9 @@
       if (p.id === 'magnet_field') { magnetRange += 135; coinBonus += 1; }
     });
 
+    const hasWeapon = !!E.main || !!E.sub;
     return {
-      mainItem: E.main ? CATALOG[E.main.id] : null,
+      mainItem: E.main ? CATALOG[E.main.id] : (hasWeapon ? null : UNARMED_WEAPON),
       subItem: E.sub ? CATALOG[E.sub.id] : null,
       dmgMult, vpDmgMult, cdMult, speedMult, extraShots, coinBonus, magnetRange, skillMult, allPierce
     };
