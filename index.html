@@ -209,24 +209,16 @@
   /* Bottom Launch Bar */
   .launch-bar {
     background: var(--panel); border-top: 1px solid var(--border);
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-shrink: 0; flex-wrap: wrap;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
   }
-  .launch-info { flex: 1 1 100%; font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .launch-info { font-size: 11px; color: var(--muted); line-height: 1.3; }
   .launch-btn {
-    flex: 1; background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-    border: none; border-radius: 11px; padding: 10px 8px;
-    font-size: 12.5px; font-weight: 900; cursor: pointer;
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    border: none; border-radius: 12px; padding: 11px 16px;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); white-space: nowrap;
   }
   .launch-btn:active { transform: scale(0.97); }
-  .diplo-btn {
-    flex: 1; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
-    border: none; border-radius: 11px; padding: 10px 8px;
-    font-size: 12px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3); white-space: nowrap;
-  }
-  .diplo-btn:active { transform: scale(0.97); }
   .hp-hud-wrap {
     display: flex; align-items: center; gap: 5px;
     background: rgba(11, 15, 26, 0.85); border: 1px solid rgba(52, 211, 153, 0.45);
@@ -445,8 +437,7 @@
 
     <div class="launch-bar">
       <div class="launch-info" id="launch-summary">出撃準備完了</div>
-      <button class="launch-btn" id="btn-launch">⚔️ 戦闘出撃 (領土拡大)</button>
-      <button class="diplo-btn" id="btn-diplo">🕊️ 外交・イベント埋込</button>
+      <button class="launch-btn" id="btn-launch">⚔️ 出撃 (18秒)</button>
     </div>
   </section>
 
@@ -504,7 +495,7 @@
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
       <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の35%をロスト</strong>します。</div>
-      <div class="log-item"><strong>3. 2つの進行ルート分岐：</strong>毎ラウンド<strong>「⚔️ 戦闘出撃（敵・VP拠点を叩いて資金と領土を奪う）」</strong>か<strong>「🕊️ 外交・イベント埋込（安全に山へ国家イベントを埋めて次Rへ進む）」</strong>を選択できます。</div>
+      <div class="log-item"><strong>3. マーケットの外交イベント（即消費）：</strong>闇市に出現する外交イベントは、戦闘に持ち込まず購入時にそのまま消費され、<strong>他国家への妨害や自国家の繁栄（覇権点・永続収入・設備強化など）</strong>が即座に発動します。</div>
       <div class="log-item"><strong>4. 使い切り枠の共有：</strong>基本2枠＋同色リンクの使い切り枠を「戦闘スキル」と「スパイ工作／国家イベント（編成画面で即発動可）」で共有します。</div>
       <div class="log-item"><strong>5. 累進コスト：</strong>装備解除（2G→3G→4G…）とパーツ解体（5G→7G→9G…）は回を重ねるごとに高額化します。</div>
     </div>
@@ -579,7 +570,7 @@
     noise: { label: '⚠️ノイズ', cls: 'c-noise' }
   };
   const TYPE_LABEL = {
-    weapon: 'オート武器', passive: 'パッシブ', skill: '使い切りスキル', vp: '領土負荷', noise: '妨害ノイズ'
+    weapon: 'オート武器', passive: 'パッシブ', skill: '使い切りスキル', diplomacy: '外交イベント(即消費)', vp: '領土負荷', noise: '妨害ノイズ'
   };
 
   const CATALOG = {
@@ -631,10 +622,10 @@
     spy_sabotage: { id: 'spy_sabotage', name: '補給線サボタージュ', color: 'red', type: 'skill', subType: 'spy', cost: 4, skillKind: 'spy_sabotage', desc: '【戦場工作】戦闘中発動：全敵20ダメ＆敵国の拠点HP弱体化' },
     spy_resell: { id: 'spy_resell', name: '裏ルート機密転売', color: 'white', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_resell', desc: '【裏工作・即発動】山/冷却の不要パーツ1個を永久廃棄しつつ+2G' },
 
-    // Nation Events (embedded into deck via Diplomacy or Market)
-    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_pact', desc: '【国家イベント・即発動】覇権点+2＆敵国の次R拠点制圧阻害' },
-    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_monopoly', desc: '【国家イベント・即発動】覇権点+1＆毎R自動収入が永続+1G' },
-    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_intel_net', desc: '【国家イベント・即発動】覇権点+1＆信仰+2＆次R提示+2' },
+    // Diplomacy Events (Market-only consumable: consumed immediately on purchase, never enters deck/combat)
+    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'diplomacy', cost: 6, desc: '【外交・即消費】購入時に即発動：覇権点+2＆敵国の次R拠点制圧を阻害' },
+    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'diplomacy', cost: 6, desc: '【外交・即消費】購入時に即発動：覇権点+1＆毎R自動収入が永続+1G' },
+    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'diplomacy', cost: 5, desc: '【外交・即消費】購入時に即発動：敵国資金-3G＆信仰+2＆次R提示+2' },
 
     // Core Passives
     weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の重要拠点威力 +60%' },
@@ -737,7 +728,7 @@
     shuffle(chosenSupply);
 
     const marketStock = {};
-    chosenSupply.forEach(id => { marketStock[id] = 4; });
+    chosenSupply.forEach(id => { marketStock[id] = CATALOG[id].type === 'diplomacy' ? 2 : 4; });
     marketStock.ter_outpost = 10;
     marketStock.ter_city = 8;
     marketStock.ter_citadel = 8;
@@ -1122,8 +1113,33 @@
     if (G.gold < cost) { showToast('資源が足りません'); return; }
 
     G.gold -= cost;
-    if ((item.type === 'vp') && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
+    if ((item.type === 'vp' || item.type === 'diplomacy') && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
     G.marketStock[id]--;
+
+    if (item.type === 'diplomacy') {
+      if (id === 'ev_pact') {
+        G.directVp += 2;
+        G.cpu.jamTargetPenalty += 0.4;
+        SFX.baptism();
+        showToast('🕊️ 秘密軍事協定を発動！覇権点+2＆敵国拠点制圧を阻害！');
+      } else if (id === 'ev_monopoly') {
+        G.directVp += 1;
+        G.permanentIncomeBonus += 1;
+        SFX.baptism();
+        showToast('🕊️ 資源独占条約を発動！覇権点+1＆毎R自動収入が永続+1G！');
+      } else if (id === 'ev_intel_net') {
+        const steal = Math.min(G.cpu.gold, 3);
+        G.cpu.gold -= steal;
+        if (G.baptism) addFaith(2);
+        G.nextDrawBonus += 2;
+        SFX.jam();
+        showToast(`🕊️ 大陸諜報網構築を発動！敵国資金-${steal}G＆信仰+2＆次R提示+2！`);
+      }
+      renderAll();
+      checkImmediateWin();
+      return;
+    }
+
     const inst = makeInstance(id);
     if (item.type === 'vp' && G.altar.length < getAltarLimit()) {
       G.altar.push(inst);
@@ -1522,7 +1538,7 @@
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
           <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
-          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < cost ? 'disabled' : ''}>${stock <= 0 ? '売切' : '購入'}</button>
+          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < cost ? 'disabled' : ''}>${stock <= 0 ? '売切' : (item.type === 'diplomacy' ? '即発動' : '購入')}</button>
         </div>
       `;
       tile.querySelector('button').addEventListener('click', () => buyItem(id));
@@ -2396,53 +2412,6 @@
   }
 
 
-  function runDiplomacyTurn() {
-    unlockAudio();
-    SFX.baptism();
-    const logs = [];
-    const templeFaith = G.baptism ? [0, 1, 1, 2][G.facilities.temple] : 0;
-    if (templeFaith > 0) addFaith(templeFaith);
-
-    const fLv = getFaithLevel();
-    const mineGold = [0, 1, 2, 4][G.facilities.mine];
-    const wealthBonus = G.baptism === 'wealth' ? (fLv >= 3 ? 2 : 1) : 0;
-    const treatyGold = G.permanentIncomeBonus || 0;
-    const diploBaseGold = 2;
-    const totalGold = diploBaseGold + mineGold + wealthBonus + treatyGold;
-    G.gold += totalGold;
-
-    const pickEvId = NATION_EVENT_IDS[Math.floor(Math.random() * NATION_EVENT_IDS.length)];
-    const evItem = CATALOG[pickEvId];
-    G.cooldown.push(makeInstance(pickEvId));
-
-    logs.push(`🕊️ <strong>外交・国家イベント埋込ルート選択</strong>：戦闘を見送り安全に工作を実行しました。`);
-    logs.push(`📜 山（冷却プール）に国家イベント<strong>「${evItem.name}」</strong>を埋め込み、顧問報酬 <strong>+${totalGold}G</strong> を獲得！`);
-
-    const cpuLogs = runCpuTurn();
-    logs.push(...cpuLogs);
-
-    const youVp = getPlayerVp();
-    const cpuVp = G.cpu.vp;
-    const modal = document.getElementById('result-modal');
-    const title = document.getElementById('result-title');
-    const btn = document.getElementById('btn-result-next');
-
-    if (youVp >= TARGET_VP || cpuVp >= TARGET_VP) {
-      G.gameOver = true;
-      const youWin = youVp > cpuVp || (youVp === cpuVp && G.gold >= G.cpu.gold);
-      const youName = G.baptism ? FACTIONS.find(f => f.id === G.baptism).nation : 'フリー軍事顧問';
-      title.textContent = youWin ? `🏆 ${youName}の勝利！（${youVp} vs ${cpuVp}）` : `💀 敵国陣営の勝利…（${youVp} vs ${cpuVp}）`;
-      logs.push(youWin ? '資源覇権戦争を制しました！' : '敵国に先に覇権点20へ到達されました。');
-      btn.textContent = 'もう一度プレイする';
-    } else {
-      title.textContent = `ラウンド ${G.round} 外交・諜報報告`;
-      btn.textContent = `ラウンド ${G.round + 1} の編成画面へ`;
-    }
-    document.getElementById('result-logs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
-    modal.classList.add('open');
-    renderHud();
-  }
-
   function runCpuTurn() {
     const c = G.cpu;
     const logs = [];
@@ -2540,7 +2509,6 @@
   });
 
   document.getElementById('btn-launch').addEventListener('click', startActionPhase);
-  document.getElementById('btn-diplo').addEventListener('click', runDiplomacyTurn);
   document.getElementById('btn-pray').addEventListener('click', prayForFaith);
 
   document.getElementById('btn-result-next').addEventListener('click', () => {
