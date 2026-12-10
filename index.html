@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LINK ARENA — Pool Builder Prototype v0.2</title>
+<title>LINK ARENA v0.3 — Semi-Auto Pool Builder</title>
 <style>
   :root {
     --bg: #0b0f1a;
@@ -23,6 +23,7 @@
     --vp: #c084fc;
     --vp-bg: rgba(192, 132, 252, 0.18);
     --green: #34d399;
+    --pink: #f472b6;
     --accent: #6366f1;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -45,16 +46,16 @@
     flex-shrink: 0; z-index: 10;
   }
   .top-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap;
   }
-  .brand { font-weight: 800; font-size: 14px; letter-spacing: 0.04em; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .brand { font-weight: 800; font-size: 13px; letter-spacing: 0.03em; color: #fff; display: flex; align-items: center; gap: 5px; overflow: hidden; }
   .pill {
-    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
     background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
     white-space: nowrap;
   }
   .pill.gold { color: var(--yellow); border-color: rgba(251,191,36,0.4); }
-  .pill.baptism { color: #f472b6; border-color: rgba(244,114,182,0.5); background: rgba(244,114,182,0.12); }
+  .pill.baptism { color: var(--pink); border-color: rgba(244,114,182,0.5); background: rgba(244,114,182,0.12); }
   .icon-btn {
     background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
     border-radius: 8px; padding: 4px 8px; font-size: 13px; cursor: pointer; font-weight: 700;
@@ -73,7 +74,7 @@
   .phase { flex: 1; display: none; flex-direction: column; overflow: hidden; position: relative; }
   .phase.active { display: flex; }
 
-  /* Custom & Market Tabs */
+  /* Tabs */
   .tabs {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
     padding: 8px 10px 6px; background: var(--bg); flex-shrink: 0;
@@ -88,71 +89,69 @@
     background: var(--accent); border-color: #818cf8; color: #fff;
     box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
   }
-  .tab-badge {
-    font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 999px;
-  }
+  .tab-badge { font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 999px; }
 
-  .tab-content {
-    flex: 1; overflow-y: auto; padding: 6px 10px 16px;
-    -webkit-overflow-scrolling: touch;
-  }
+  .tab-content { flex: 1; overflow-y: auto; padding: 6px 10px 16px; -webkit-overflow-scrolling: touch; }
   .tab-pane { display: none; flex-direction: column; gap: 10px; }
   .tab-pane.active { display: flex; }
 
-  /* Section Boxes */
   .sec-card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
     padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
   .sec-title {
     font-size: 12px; font-weight: 800; color: var(--muted);
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
   }
 
-  /* Loadout Grid */
-  .loadout-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
-  }
-  @media (min-width: 640px) {
-    .loadout-grid { grid-template-columns: repeat(4, 1fr); }
-  }
+  /* Permanent Equipment Grid */
+  .loadout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (min-width: 640px) { .loadout-grid { grid-template-columns: repeat(4, 1fr); } }
   .slot-box {
     background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
-    padding: 7px 8px; min-height: 62px; display: flex; flex-direction: column; justify-content: center;
-    cursor: pointer; position: relative; transition: border-color 0.15s;
+    padding: 7px 8px; min-height: 70px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
   }
   .slot-box.filled { border-style: solid; }
-  .slot-label { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
-  .slot-name { font-size: 12px; font-weight: 800; line-height: 1.25; }
+  .slot-label { font-size: 10px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .slot-name { font-size: 12px; font-weight: 800; line-height: 1.25; margin-top: 2px; }
   .slot-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .unequip-btn {
+    margin-top: 5px; align-self: flex-end;
+    font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+    border: 1px solid rgba(255,77,109,0.5); background: rgba(255,77,109,0.16); color: #fda4af;
+    cursor: pointer;
+  }
+  .unequip-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
   .link-strip {
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.35);
     border-radius: 10px; padding: 7px 9px; font-size: 11px;
   }
+  .skill-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 10px; padding: 7px 9px; font-size: 11px;
+  }
   .link-chip {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
     border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-    border: 1px solid var(--border); background: var(--panel-2);
+    border: 1px solid var(--border); background: var(--panel-2); color: #fff;
   }
 
-  /* Module Tiles (Non-card tactical equipment chips) */
-  .module-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
-  }
-  @media (min-width: 640px) {
-    .module-grid { grid-template-columns: repeat(3, 1fr); }
-  }
+  /* Module Tiles */
+  .module-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  @media (min-width: 640px) { .module-grid { grid-template-columns: repeat(3, 1fr); } }
   .mod-tile {
     background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 11px;
     padding: 8px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
-    position: relative; transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+    position: relative; transition: transform 0.1s, border-color 0.15s;
   }
   .mod-tile:active { transform: scale(0.97); }
-  .mod-tile.equipped {
+  .mod-tile.selected-skill {
     border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset;
-    background: rgba(52, 211, 153, 0.12);
+    background: rgba(52, 211, 153, 0.14);
   }
   .mod-tile.held {
     border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset;
@@ -162,13 +161,9 @@
     border-color: rgba(192, 132, 252, 0.5); background: var(--vp-bg);
     opacity: 0.85; cursor: default;
   }
-  .mod-tile.linkable {
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.22);
-  }
+  .mod-tile.linkable { box-shadow: 0 0 10px rgba(251, 191, 36, 0.22); }
   .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-  .color-dot {
-    font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
-  }
+  .color-dot { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
   .c-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,77,109,0.4); }
   .c-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); }
   .c-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(251,191,36,0.4); }
@@ -187,20 +182,30 @@
   .mini-btn.buy-btn { background: var(--yellow); color: #0b0f1a; border-color: var(--yellow); }
   .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  /* Baptism Cards */
+  /* Baptism & Faith Ladder */
   .god-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
   @media (min-width: 640px) { .god-grid { grid-template-columns: repeat(3, 1fr); } }
   .god-card {
     background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 12px;
     padding: 12px; display: flex; flex-direction: column; gap: 6px;
   }
-  .god-card.chosen { border-color: #f472b6; background: rgba(244, 114, 182, 0.14); }
+  .god-card.chosen { border-color: var(--pink); background: rgba(244, 114, 182, 0.12); }
   .god-btn {
     margin-top: auto; padding: 9px; border-radius: 9px; border: none;
     background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff;
     font-weight: 800; font-size: 12px; cursor: pointer;
   }
   .god-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .faith-ladder { display: flex; flex-direction: column; gap: 5px; }
+  .faith-step {
+    font-size: 11px; padding: 7px 9px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    display: flex; justify-content: space-between; gap: 8px; align-items: center;
+  }
+  .faith-step.unlocked {
+    border-color: rgba(244, 114, 182, 0.55); background: rgba(244, 114, 182, 0.14); color: #fff;
+  }
 
   /* Bottom Launch Bar */
   .launch-bar {
@@ -222,45 +227,37 @@
   #action-phase { background: #070b14; touch-action: none; }
   .action-hud {
     position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5;
-    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 6px;
   }
   .timer-pill {
     background: rgba(11, 15, 26, 0.85); border: 1.5px solid var(--blue);
-    border-radius: 999px; padding: 5px 14px; font-size: 16px; font-weight: 900; color: #fff;
+    border-radius: 999px; padding: 4px 12px; font-size: 15px; font-weight: 900; color: #fff;
   }
   .timer-pill.urgent { border-color: var(--red); color: var(--red); }
-  .action-stats {
-    display: flex; gap: 6px;
-  }
-  #arena-canvas {
-    width: 100%; height: 100%; display: block; touch-action: none;
-  }
+  .action-stats { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  #arena-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 
-  /* Touch Controls Overlay */
-  .touch-controls {
-    position: absolute; bottom: 14px; right: 14px; z-index: 6;
-    display: flex; gap: 10px; align-items: flex-end;
+  /* Consumable Skill Buttons during Action */
+  .skill-bar {
+    position: absolute; bottom: 14px; right: 12px; z-index: 6;
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 72%;
   }
-  .act-btn {
-    width: 78px; height: 78px; border-radius: 50%;
-    background: rgba(19, 26, 44, 0.85); border: 2.5px solid var(--blue);
+  .skill-act-btn {
+    min-width: 76px; height: 64px; border-radius: 14px;
+    background: rgba(19, 26, 44, 0.9); border: 2px solid var(--green);
     color: #fff; font-weight: 900; font-size: 11px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 4px; cursor: pointer; position: relative;
-    overflow: hidden; touch-action: none;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    padding: 5px 8px; cursor: pointer; touch-action: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5); gap: 2px;
   }
-  .act-btn.sub { width: 66px; height: 66px; border-color: var(--yellow); }
-  .act-btn:active { transform: scale(0.93); }
-  .act-btn .cd-mask {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    background: rgba(0,0,0,0.65); pointer-events: none;
+  .skill-act-btn:active { transform: scale(0.93); }
+  .skill-act-btn:disabled {
+    opacity: 0.32; border-color: #475569; cursor: not-allowed; transform: none;
   }
-  .act-btn span { position: relative; z-index: 2; line-height: 1.15; }
   .stick-hint {
-    position: absolute; bottom: 18px; left: 16px; z-index: 4;
-    font-size: 11px; color: rgba(255,255,255,0.45); pointer-events: none;
-    background: rgba(11,15,26,0.55); padding: 4px 8px; border-radius: 8px;
+    position: absolute; bottom: 16px; left: 12px; z-index: 4;
+    font-size: 10px; color: rgba(255,255,255,0.5); pointer-events: none;
+    background: rgba(11,15,26,0.6); padding: 4px 8px; border-radius: 8px;
   }
 
   /* Modals */
@@ -290,7 +287,6 @@
     border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
 
-  /* Toast */
   #toast {
     position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
     background: #1e293b; color: #fff; border: 1px solid var(--accent);
@@ -312,7 +308,7 @@
         <span class="pill gold" id="gold-pill">💰 0G</span>
         <span class="pill baptism" id="baptism-pill" style="display:none;"></span>
       </div>
-      <div style="display:flex; gap:5px;">
+      <div style="display:flex; gap:5px; flex-shrink:0;">
         <button class="icon-btn" id="btn-stock" title="ストック確認">📦</button>
         <button class="icon-btn" id="btn-mute" title="音声切替">🔊</button>
         <button class="icon-btn" id="btn-help" title="ルール説明">?</button>
@@ -339,46 +335,38 @@
   <!-- PHASE A: CUSTOM & MARKET -->
   <section id="custom-phase" class="phase active">
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="loadout">⚙️ 出撃編成 <span class="tab-badge" id="badge-draw">6</span></button>
+      <button class="tab-btn active" data-tab="loadout">⚙️ 装備＆スキル <span class="tab-badge" id="badge-draw">6</span></button>
       <button class="tab-btn" data-tab="market">🛒 マーケット <span class="tab-badge" id="badge-gold">0G</span></button>
       <button class="tab-btn" data-tab="baptism">✨ 神の洗礼 <span class="tab-badge" id="badge-baptism">8G</span></button>
     </nav>
 
     <div class="tab-content">
-      <!-- Tab 1: Loadout -->
+      <!-- Tab 1: Loadout & Skills -->
       <div id="pane-loadout" class="tab-pane active">
         <div class="sec-card">
           <div class="sec-title">
-            <span>出撃ロードアウト（タップで解除）</span>
+            <span>永続装備（オート攻撃＆バフ・解除は 2G）</span>
             <span id="link-status" style="color:var(--yellow);"></span>
           </div>
           <div class="loadout-grid">
-            <div class="slot-box" id="slot-main" data-slot="main">
-              <div class="slot-label">メイン技 (ボタン1)</div>
-              <div class="slot-name" style="color:var(--muted);">未装備</div>
-            </div>
-            <div class="slot-box" id="slot-sub" data-slot="sub">
-              <div class="slot-label">サブ技 (ボタン2)</div>
-              <div class="slot-name" style="color:var(--muted);">未装備</div>
-            </div>
-            <div class="slot-box" id="slot-mod" data-slot="mod">
-              <div class="slot-label">修飾Mod (基本枠)</div>
-              <div class="slot-name" style="color:var(--muted);">未装備</div>
-            </div>
-            <div class="slot-box" id="slot-passive" data-slot="passive">
-              <div class="slot-label">パッシブ (基本枠)</div>
-              <div class="slot-name" style="color:var(--muted);">未装備</div>
-            </div>
+            <div class="slot-box" id="slot-main"></div>
+            <div class="slot-box" id="slot-sub"></div>
+            <div class="slot-box" id="slot-mod"></div>
+            <div class="slot-box" id="slot-passive"></div>
           </div>
-          <div class="link-strip" id="link-extras-wrap">
-            <span style="font-weight:800; color:#a5b4fc;">🔗 同系統リンク拡張：</span>
-            <span id="link-extras-list" style="color:var(--muted);">メイン技と同色または⚪白のMod/パッシブを枠上限を超えて追加装備できます</span>
+          <div class="link-strip">
+            <span style="font-weight:800; color:#a5b4fc;">🔗 リンク拡張装備（解除 2G）：</span>
+            <span id="link-extras-list" style="color:var(--muted);">メイン武器と同色または⚪白のMod/パッシブを追加装着可</span>
+          </div>
+          <div class="skill-strip">
+            <span style="font-weight:800; color:var(--green);">⚡ 今ラウンドの使い切りスキル（基本2枠＋同色リンク）：</span>
+            <span id="round-skills-list" style="color:var(--muted);">下の提示から選択（着脱無料・使用後冷却へ）</span>
           </div>
         </div>
 
         <div class="sec-card">
           <div class="sec-title">
-            <span>今回のランダム提示（タップで装備）</span>
+            <span>今回のランダム提示（装備は永続装着／スキルは今R持込）</span>
             <span id="pool-counts">ストック: 0 / 冷却: 0</span>
           </div>
           <div class="module-grid" id="offered-grid"></div>
@@ -403,49 +391,56 @@
         </div>
       </div>
 
-      <!-- Tab 3: Baptism -->
+      <!-- Tab 3: Baptism & Faith -->
       <div id="pane-baptism" class="tab-pane">
-        <div class="sec-card">
+        <div class="sec-card" id="baptism-intro-card">
           <div class="sec-title">
-            <span>中盤の転換点：効果を司る神の洗礼（試合中1回・8G）</span>
+            <span>中盤の転換点：神の洗礼 ＆ 信仰レベル（Lv.1〜Lv.5）</span>
           </div>
-          <div style="font-size:12px; color:var(--muted); line-height:1.45;">
-            いずれか1柱の洗礼を受けると永続加護を獲得し、マーケットの<strong style="color:var(--vp);">「高位VPコア（+4VP / 8G）」</strong>が解禁されます。
+          <div style="font-size:12px; color:var(--muted); line-height:1.45;" id="baptism-desc">
+            試合中1回、<strong>8G</strong>を捧げて1柱の洗礼を受けると<strong style="color:var(--vp);">高位VPコア（+4VP）</strong>が解禁され、<strong>信仰レベル</strong>が解放されます。以降、同色スキル使用・VP標的撃破・12体撃破・奉納で信仰を貯めると強力な加護が次々解放されます。
           </div>
           <div class="god-grid" id="god-grid"></div>
+        </div>
+        <div class="sec-card" id="faith-panel" style="display:none;">
+          <div class="sec-title">
+            <span id="faith-title">✨ 信仰ステータス</span>
+            <span id="faith-progress-text" style="color:var(--pink);"></span>
+          </div>
+          <div class="race-track" style="height:10px;">
+            <div id="faith-bar" style="height:100%; background:linear-gradient(90deg, #ec4899, #fbbf24); width:0%; transition:width 0.3s;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11px; color:var(--muted);">同色スキル(+1) / VP標的撃破(+2) / 12体撃破(+1) で信仰UP</span>
+            <button class="mini-btn buy-btn" id="btn-pray" style="padding:7px 12px; font-size:11px;">🙏 奉納する (4G → 信仰+2)</button>
+          </div>
+          <div class="faith-ladder" id="faith-ladder"></div>
         </div>
       </div>
     </div>
 
     <div class="launch-bar">
       <div class="launch-info" id="launch-summary">
-        メイン技を1つ以上セットしてください
+        武器1つ以上を装備して出撃してください
       </div>
       <button class="launch-btn" id="btn-launch">⚔️ 出撃 (18秒)</button>
     </div>
   </section>
 
-  <!-- PHASE B: REALTIME ACTION -->
+  <!-- PHASE B: SEMI-AUTO ACTION (Vampire Survivors style) -->
   <section id="action-phase" class="phase">
     <div class="action-hud">
       <div class="timer-pill" id="action-timer">18.0s</div>
       <div class="action-stats">
+        <span class="pill" id="action-wave" style="color:#fda4af;">Wave 1</span>
         <span class="pill gold" id="action-gold">+0G</span>
         <span class="pill" style="color:var(--vp); border-color:rgba(192,132,252,0.5);" id="action-vp">+0VP</span>
+        <span class="pill baptism" id="action-faith" style="display:none;">+0信仰</span>
       </div>
     </div>
     <canvas id="arena-canvas"></canvas>
-    <div class="stick-hint">左半分ドラッグ / WASDで移動</div>
-    <div class="touch-controls">
-      <button class="act-btn sub" id="btn-act-sub">
-        <div class="cd-mask" id="cd-sub" style="height:0%;"></div>
-        <span id="lbl-act-sub">サブ</span>
-      </button>
-      <button class="act-btn" id="btn-act-main">
-        <div class="cd-mask" id="cd-main" style="height:0%;"></div>
-        <span id="lbl-act-main">メイン</span>
-      </button>
-    </div>
+    <div class="stick-hint">ドラッグ / WASDで移動（武器は自動攻撃！）</div>
+    <div class="skill-bar" id="action-skill-bar"></div>
   </section>
 </div>
 
@@ -461,8 +456,8 @@
 <!-- Trash (Deconstruct) Modal -->
 <div class="modal-backdrop" id="trash-modal">
   <div class="modal-box">
-    <h2 class="modal-title">🔧 パーツ解体（3G）</h2>
-    <div style="font-size:12px; color:var(--muted);">所持プールから永久に削除するパーツを1つ選んでください（VPコアは解体不可）。</div>
+    <h2 class="modal-title" id="trash-modal-title">🔧 パーツ解体（7G）</h2>
+    <div style="font-size:12px; color:var(--muted);">所持プール（ストック／冷却中）から永久削除するパーツを1つ選んでください（VPコア不可）。</div>
     <div class="module-grid" id="trash-list"></div>
     <button class="secondary-btn" id="btn-trash-cancel">キャンセル</button>
   </div>
@@ -481,12 +476,12 @@
 <!-- Help Modal -->
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">⚡ LINK ARENA 遊び方</h2>
+    <h2 class="modal-title">⚡ LINK ARENA v0.3 遊び方</h2>
     <div class="log-list">
-      <div class="log-item"><strong>1. 目標</strong>：CPUライバルより先に <strong>20 VP</strong> に到達すれば勝利！</div>
-      <div class="log-item"><strong>2. カスタム編成</strong>：毎ラウンド、所持ストックからランダム提示されたパーツを組み合わせて出撃します。<strong>メイン技と同色（🔴/🔵/🟡）または⚪白</strong>のMod・パッシブは、枠上限を超えて何個でも<strong>同系統リンク装備</strong>できます！</div>
-      <div class="log-item"><strong>3. アクション（18秒）</strong>：左半分ドラッグ（またはWASD）で移動、右ボタン（Z/X・クリック）で技を発動。雑魚を倒して<strong>資金（コイン）</strong>を拾い、出現する<strong>黄金クリスタル（VPターゲット）</strong>を壊すと直接VPがもらえます。</div>
-      <div class="log-item"><strong>4. 神の洗礼（8G）</strong>：中盤に8G溜まったら「神の洗礼」を受けましょう。強力な永続加護と<strong>高位VPコア（+4VP）</strong>が解禁されます。</div>
+      <div class="log-item"><strong>1. 目標</strong>：CPUより先に <strong>20 VP</strong> に到達すれば勝利！ラウンドが進むほど敵が強く多くなります。</div>
+      <div class="log-item"><strong>2. 永続装備（解除2G）</strong>：武器・Mod・パッシブは一度装着すると次ラウンド以降も維持されます。外すには <strong>2G</strong> かかります。</div>
+      <div class="log-item"><strong>3. セミオート戦闘＆使い切りスキル</strong>：戦闘中は<strong>移動だけ</strong>で装備武器が自動攻撃！ランダム提示された<strong>スキル</strong>は無料で持ち込み、戦闘中に1回限り発動する切り札として使えます。</div>
+      <div class="log-item"><strong>4. 神の洗礼＆信仰レベル</strong>：8Gで洗礼を受けると信仰レベル（Lv.1〜5）が解放。同色スキル使用・VP標的撃破・奉納で信仰を貯めると強力な加護が次々解禁されます！</div>
     </div>
     <button class="primary-btn" id="btn-help-close">わかった！</button>
   </div>
@@ -498,7 +493,7 @@
 (() => {
   'use strict';
 
-  // ==================== AUDIO (Web Audio API) ====================
+  // ==================== AUDIO ====================
   let audioCtx = null;
   let muted = false;
   function unlockAudio() {
@@ -508,7 +503,7 @@
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
-  function beep(freq, dur, type = 'triangle', vol = 0.12, slide = null) {
+  function beep(freq, dur, type = 'triangle', vol = 0.1, slide = null) {
     if (muted || !audioCtx) return;
     try {
       const now = audioCtx.currentTime;
@@ -524,22 +519,27 @@
     } catch (_) {}
   }
   const SFX = {
-    click: () => beep(520, 0.05, 'sine', 0.08),
-    link: () => { beep(660, 0.08, 'triangle', 0.1); setTimeout(() => beep(880, 0.1, 'triangle', 0.1), 50); },
-    buy: () => { beep(780, 0.07, 'sine', 0.1); setTimeout(() => beep(1040, 0.12, 'sine', 0.1), 60); },
-    shoot: () => beep(340, 0.08, 'square', 0.06, 160),
-    heavy: () => beep(180, 0.14, 'sawtooth', 0.1, 70),
-    wave: () => beep(420, 0.15, 'sine', 0.09, 140),
-    hit: () => beep(220, 0.05, 'triangle', 0.06, 120),
-    coin: () => beep(1180, 0.06, 'sine', 0.08, 1500),
-    vpBreak: () => { beep(523, 0.1, 'triangle', 0.13); setTimeout(() => beep(659, 0.1, 'triangle', 0.13), 80); setTimeout(() => beep(1046, 0.22, 'triangle', 0.15), 160); },
-    hurt: () => beep(140, 0.15, 'sawtooth', 0.12, 65),
-    baptism: () => { beep(440, 0.15, 'sine', 0.12); setTimeout(() => beep(554, 0.15, 'sine', 0.12), 110); setTimeout(() => beep(659, 0.15, 'sine', 0.12), 220); setTimeout(() => beep(880, 0.35, 'triangle', 0.15), 330); }
+    click: () => beep(520, 0.05, 'sine', 0.07),
+    link: () => { beep(660, 0.07, 'triangle', 0.09); setTimeout(() => beep(880, 0.09, 'triangle', 0.09), 45); },
+    buy: () => { beep(780, 0.06, 'sine', 0.09); setTimeout(() => beep(1040, 0.11, 'sine', 0.09), 55); },
+    shoot: () => beep(340, 0.06, 'square', 0.035, 160),
+    heavy: () => beep(170, 0.11, 'sawtooth', 0.07, 70),
+    wave: () => beep(420, 0.12, 'sine', 0.06, 140),
+    skill: () => { beep(520, 0.12, 'sawtooth', 0.11, 880); setTimeout(() => beep(880, 0.16, 'triangle', 0.12, 440), 90); },
+    hit: () => beep(210, 0.04, 'triangle', 0.04, 120),
+    coin: () => beep(1180, 0.05, 'sine', 0.06, 1500),
+    vpBreak: () => { beep(523, 0.1, 'triangle', 0.12); setTimeout(() => beep(659, 0.1, 'triangle', 0.12), 75); setTimeout(() => beep(1046, 0.2, 'triangle', 0.14), 150); },
+    hurt: () => beep(140, 0.14, 'sawtooth', 0.1, 65),
+    baptism: () => { beep(440, 0.14, 'sine', 0.11); setTimeout(() => beep(554, 0.14, 'sine', 0.11), 100); setTimeout(() => beep(659, 0.14, 'sine', 0.11), 200); setTimeout(() => beep(880, 0.3, 'triangle', 0.14), 300); }
   };
 
-  // ==================== DATA DEFINITIONS (MVP v0.2) ====================
+  // ==================== CONSTANTS & CATALOG (v0.3) ====================
   const TARGET_VP = 20;
   const ROUND_SECONDS = 18;
+  const UNEQUIP_COST = 2;
+  const BASE_TRASH_COST = 7;
+  const BASE_PRAY_COST = 4;
+  const FAITH_THRESHOLDS = [0, 0, 3, 7, 12, 18]; // Lv.1..5
 
   const COLOR_META = {
     red: { label: '🔴赤', cls: 'c-red' },
@@ -549,15 +549,16 @@
     vp: { label: '💎VP', cls: 'c-vp' }
   };
   const TYPE_LABEL = {
-    active: '技', mod: '修飾', passive: 'パッシブ', vp: 'VPコア'
+    weapon: 'オート武器', mod: '修飾Mod', passive: 'パッシブ', skill: '使い切りスキル', vp: 'VPコア'
   };
 
   const CATALOG = {
     // Starter
-    basic_shot: { id: 'basic_shot', name: '基本ショット', color: 'white', type: 'active', cost: 0, dmg: 10, cd: 0.42, kind: 'shot', desc: '正面へ通常弾（威力10）' },
-    short_dash: { id: 'short_dash', name: 'ショートダッシュ', color: 'white', type: 'active', cost: 0, dmg: 8, cd: 1.0, kind: 'dash', desc: '短距離ダッシュ＋接触小ダメ（威力8）' },
+    basic_shot: { id: 'basic_shot', name: '基本ショット', color: 'white', type: 'weapon', cost: 0, dmg: 10, cd: 0.52, kind: 'shot', desc: '自動で正面/最寄りへ通常弾（威力10）' },
+    spark_burst: { id: 'spark_burst', name: 'スパークバースト', color: 'white', type: 'skill', cost: 0, skillKind: 'burst', desc: '【使い切り】周囲へ衝撃波（威力36）＋小回復' },
+    coin_flare: { id: 'coin_flare', name: 'コインフレア', color: 'yellow', type: 'skill', cost: 0, skillKind: 'coin_flare', desc: '【使い切り】即時 +2G ＆ 周囲コインを全吸引' },
     coin_pouch: { id: 'coin_pouch', name: 'コインポーチ', color: 'yellow', type: 'passive', cost: 0, desc: '敵撃破コイン +1G' },
-    power_up: { id: 'power_up', name: '出力微増', color: 'white', type: 'mod', cost: 0, desc: '装着技の威力 +25%' },
+    power_up: { id: 'power_up', name: '出力微増', color: 'white', type: 'mod', cost: 0, desc: 'オート武器の威力 +25%' },
     vp_shard: { id: 'vp_shard', name: 'VPのかけら', color: 'vp', type: 'vp', cost: 0, vp: 1, desc: '所持で+1VP（提示枠を1つ消費）' },
 
     // Fixed Market VP Cores
@@ -565,48 +566,68 @@
     vp_mid: { id: 'vp_mid', name: '中型VPコア', color: 'vp', type: 'vp', cost: 6, vp: 2, desc: '獲得で+2VP（ストック混入）' },
     vp_high: { id: 'vp_high', name: '高位VPコア', color: 'vp', type: 'vp', cost: 8, vp: 4, requiresBaptism: true, desc: '獲得で+4VP（洗礼後に解禁）' },
 
-    // Supply Pool (10 items -> 8 chosen per game)
-    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'active', cost: 4, dmg: 28, cd: 0.78, kind: 'heavy', vpMult: 1.35, desc: '近距離高威力（28）、VPターゲット特効' },
-    pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'active', cost: 5, dmg: 22, cd: 0.72, kind: 'laser', desc: '直線貫通ビーム（威力22）' },
-    weakpoint_mod: { id: 'weakpoint_mod', name: '急所モジュール', color: 'red', type: 'mod', cost: 4, desc: '装着技のVPターゲット威力 +60%' },
-    berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全技のCD -20%・威力 +20%' },
-    shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'active', cost: 4, dmg: 16, cd: 0.8, kind: 'wave', desc: '周囲360度ノックバック攻撃（威力16）' },
-    blink_slash: { id: 'blink_slash', name: 'ブリンクスラッシュ', color: 'blue', type: 'active', cost: 5, dmg: 18, cd: 0.85, kind: 'blink', desc: '高速移動しながら範囲斬撃（威力18）' },
-    multi_shot: { id: 'multi_shot', name: 'マルチショット', color: 'blue', type: 'mod', cost: 5, desc: '装着技の弾数・攻撃回数 +1' },
-    turbo_boots: { id: 'turbo_boots', name: 'ターボブーツ', color: 'blue', type: 'passive', cost: 3, desc: '移動速度 +35%' },
-    magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: 'コイン広範囲吸引＋撃破資金 +1G' },
-    golden_conv: { id: 'golden_conv', name: 'ゴールデン変換', color: 'yellow', type: 'mod', cost: 5, desc: '装着技で撃破すると確定 +2G' }
+    // Supply Pool (12 items -> 8 randomly selected per match)
+    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、VP標的特効' },
+    pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'weapon', cost: 5, dmg: 20, cd: 0.8, kind: 'laser', desc: '自動貫通ビーム（威力20）' },
+    shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'weapon', cost: 4, dmg: 15, cd: 0.9, kind: 'wave', desc: '周囲360度自動ノックバック（威力15）' },
+    homing_blades: { id: 'homing_blades', name: 'ホーミング刃', color: 'blue', type: 'weapon', cost: 5, dmg: 14, cd: 0.65, kind: 'homing', desc: '2方向へ自動追尾ブレード（威力14×2）' },
+
+    meteor_impact: { id: 'meteor_impact', name: 'メテオインパクト', color: 'red', type: 'skill', cost: 4, skillKind: 'meteor', desc: '【使い切り】広範囲に超大爆発（威力75）' },
+    soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】VP標的に特大ダメ(110)＆撃破で追加+1VP' },
+    overdrive_skill: { id: 'overdrive_skill', name: 'オーバードライブ', color: 'blue', type: 'skill', cost: 4, skillKind: 'overdrive', desc: '【使い切り】5秒間オート連射2倍＆移動速度+40%' },
+    golden_rain: { id: 'golden_rain', name: 'ゴールデンレイン', color: 'yellow', type: 'skill', cost: 4, skillKind: 'golden_rain', desc: '【使い切り】画面内の敵に25ダメ＋確定で +4G 獲得' },
+
+    weakpoint_mod: { id: 'weakpoint_mod', name: '急所モジュール', color: 'red', type: 'mod', cost: 4, desc: 'オート武器のVP標的威力 +60%' },
+    multi_shot: { id: 'multi_shot', name: 'マルチショット', color: 'blue', type: 'mod', cost: 5, desc: 'オート武器の弾数・攻撃回数 +1' },
+    berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全オート武器のCD -20%・威力 +20%' },
+    magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: 'コイン超広範囲吸引＋撃破資金 +1G' }
   };
 
   const SUPPLY_IDS = [
-    'heavy_strike', 'pierce_laser', 'weakpoint_mod', 'berserk_circuit',
-    'shockwave', 'blink_slash', 'multi_shot', 'turbo_boots',
-    'magnet_field', 'golden_conv'
+    'heavy_strike', 'pierce_laser', 'shockwave', 'homing_blades',
+    'meteor_impact', 'soul_hunt', 'overdrive_skill', 'golden_rain',
+    'weakpoint_mod', 'multi_shot', 'berserk_circuit', 'magnet_field'
   ];
 
   const GODS = [
     {
-      id: 'wealth', name: '富の神の洗礼', color: 'yellow',
+      id: 'wealth', name: '富の神の洗礼', short: '富の神', color: 'yellow',
       title: '経済・循環（🟡黄）',
-      desc: '毎ラウンド開始時に +2G。さらに所持VPコアを最大3個まで「祭壇」へ自動奉納し、提示汚染を防ぎます。'
+      perks: [
+        'Lv.1：毎R +2G ＆ VPコア最大3個を祭壇へ隔離',
+        'Lv.2：敵撃破コイン +1G ＆ コイン吸引範囲 +60%',
+        'Lv.3：毎R +4G（計）＆ マーケット全品 1G割引',
+        'Lv.4：祭壇のVP隔離枠が無制限（汚染完全無効）',
+        'Lv.5：アクション獲得資金 2倍 ＆ 毎R自動 +1VP'
+      ]
     },
     {
-      id: 'war', name: '戦の神の洗礼', color: 'red',
+      id: 'war', name: '戦の神の洗礼', short: '戦の神', color: 'red',
       title: '破壊・火力（🔴赤）',
-      desc: 'VPターゲットへのダメージ +40%。さらにVPターゲット撃破時の直接獲得VPが +1VP 増加します。'
+      perks: [
+        'Lv.1：VP標的ダメージ +40% ＆ 撃破時直接 +1VP',
+        'Lv.2：全オート武器の威力 +35%',
+        'Lv.3：VP標的撃破時に周囲爆破＆追加 +4G',
+        'Lv.4：全オート武器CD -30% ＆ VP標的威力 +80%',
+        'Lv.5：VP標的撃破で計 +3VP ＆ 全弾貫通化'
+      ]
     },
     {
-      id: 'craft', name: '技巧の神の洗礼', color: 'blue',
+      id: 'craft', name: '技巧の神の洗礼', short: '技巧の神', color: 'blue',
       title: '共鳴・連鎖（🔵青）',
-      desc: '毎ラウンドのランダム提示数 +1（計7個）、さらにホールド枠が +1（計2枠）に拡張されます。'
+      perks: [
+        'Lv.1：毎R提示数 +1（7枠）＆ ホールド +1（2枠）',
+        'Lv.2：使い切りスキルの威力・効果 +50%',
+        'Lv.3：毎R提示数 +2（8枠）＆ リンク装備数に応じCD短縮',
+        'Lv.4：使い切りスキルの使用回数が 2回 に増加',
+        'Lv.5：全系統がメイン武器と自動リンク ＆ 提示9枠'
+      ]
     }
   ];
 
   // ==================== GAME STATE ====================
   let uidCounter = 1;
-  function makeInstance(catalogId) {
-    return { uid: uidCounter++, id: catalogId };
-  }
+  function makeInstance(catalogId) { return { uid: uidCounter++, id: catalogId }; }
 
   let G = {};
   function initGame() {
@@ -618,12 +639,14 @@
     marketStock.vp_mid = 8;
     marketStock.vp_high = 8;
 
-    const starterIds = [
-      'basic_shot', 'basic_shot', 'short_dash',
-      'coin_pouch', 'coin_pouch', 'coin_pouch', 'coin_pouch',
-      'power_up', 'power_up', 'vp_shard'
+    // Starter: basic_shot is pre-equipped in Main Weapon so player starts battle-ready
+    const starterWeapon = makeInstance('basic_shot');
+    const starterPoolIds = [
+      'spark_burst', 'spark_burst', 'coin_flare', 'coin_flare',
+      'coin_pouch', 'coin_pouch', 'coin_pouch',
+      'power_up', 'vp_shard'
     ];
-    const stock = starterIds.map(makeInstance);
+    const stock = starterPoolIds.map(makeInstance);
     shuffle(stock);
 
     G = {
@@ -631,26 +654,29 @@
       phase: 'custom',
       gold: 0,
       directVp: 0,
-      baptism: null,
-      stock,
-      cooldown: [],
-      altar: [], // VP cores stored safely by Wealth God
-      offered: [],
-      heldUids: [],
-      loadout: {
-        main: null,
+      baptism: null, // 'wealth' | 'war' | 'craft'
+      faith: 0,
+      equip: {
+        main: starterWeapon,
         sub: null,
         baseMod: null,
         basePassive: null,
         linkedMods: [],
         linkedPassives: []
       },
+      stock,
+      cooldown: [],
+      altar: [],
+      offered: [],
+      roundSkills: [], // uids of consumable skills chosen from G.offered for this round
+      heldUids: [],
       supplyIds: shuffledSupply,
       marketStock,
       cpu: {
         vp: 1,
         gold: 0,
         baptism: null,
+        faithLevel: 0,
         econPower: 1,
         combatPower: 1,
         boughtCount: 0
@@ -658,7 +684,6 @@
       gameOver: false
     };
     drawForRound();
-    autoEquipStarterIfEmpty();
     renderAll();
   }
 
@@ -669,14 +694,39 @@
     }
   }
 
+  function getFaithLevel() {
+    if (!G.baptism) return 0;
+    let lv = 1;
+    for (let i = 2; i <= 5; i++) {
+      if (G.faith >= FAITH_THRESHOLDS[i]) lv = i;
+    }
+    return lv;
+  }
+
+  function getDiscount() {
+    return (G.baptism === 'wealth' && getFaithLevel() >= 3) ? 1 : 0;
+  }
+  function getCost(base) {
+    return Math.max(1, base - getDiscount());
+  }
+
+  function getAllEquippedInstances() {
+    const E = G.equip;
+    return [E.main, E.sub, E.baseMod, E.basePassive, ...E.linkedMods, ...E.linkedPassives].filter(Boolean);
+  }
+
   function getPlayerVp() {
-    const allOwned = [...G.stock, ...G.cooldown, ...G.altar, ...G.offered];
+    const allOwned = [...G.stock, ...G.cooldown, ...G.altar, ...G.offered, ...getAllEquippedInstances()];
     const coreVp = allOwned.reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
     return coreVp + G.directVp;
   }
 
   function getDrawCount() {
-    return G.baptism === 'craft' ? 7 : 6;
+    if (G.baptism !== 'craft') return 6;
+    const lv = getFaithLevel();
+    if (lv >= 5) return 9;
+    if (lv >= 3) return 8;
+    return 7;
   }
   function getHoldLimit() {
     return G.baptism === 'craft' ? 2 : 1;
@@ -684,7 +734,7 @@
 
   function moveVpToAltarIfWealth() {
     if (G.baptism !== 'wealth') return;
-    const maxAltar = 3;
+    const maxAltar = getFaithLevel() >= 4 ? 999 : 3;
     const pullFrom = (arr) => {
       for (let i = arr.length - 1; i >= 0 && G.altar.length < maxAltar; i--) {
         if (CATALOG[arr[i].id].type === 'vp') {
@@ -699,19 +749,17 @@
   function drawForRound() {
     moveVpToAltarIfWealth();
     const kept = [];
-    // Keep held items from previous round
     if (G.heldUids.length > 0) {
       G.heldUids.forEach(uid => {
         const idx = G.offered.findIndex(x => x.uid === uid);
         if (idx !== -1) kept.push(G.offered.splice(idx, 1)[0]);
       });
     }
-    // Move any remaining unheld offered items to cooldown
     while (G.offered.length > 0) {
       G.cooldown.push(G.offered.pop());
     }
     G.heldUids = [];
-    G.loadout = { main: null, sub: null, baseMod: null, basePassive: null, linkedMods: [], linkedPassives: [] };
+    G.roundSkills = [];
 
     const need = getDrawCount();
     const drawn = [];
@@ -728,124 +776,146 @@
     G.offered = [...kept, ...drawn];
   }
 
-  function autoEquipStarterIfEmpty() {
-    // Convenience: auto-equip first active into main so player sees how slots work immediately
-    const firstActive = G.offered.find(inst => CATALOG[inst.id].type === 'active');
-    if (firstActive) {
-      G.loadout.main = firstActive.uid;
-    }
+  function getMainColor() {
+    return G.equip.main ? CATALOG[G.equip.main.id].color : null;
+  }
+
+  function canLinkColor(color) {
+    if (G.baptism === 'craft' && getFaithLevel() >= 5) return true;
+    const mc = getMainColor();
+    if (!mc) return false;
+    return color === 'white' || color === mc;
   }
 
   function findOffered(uid) {
     return G.offered.find(x => x.uid === uid) || null;
   }
 
-  function getMainColor() {
-    if (!G.loadout.main) return null;
-    const inst = findOffered(G.loadout.main);
-    return inst ? CATALOG[inst.id].color : null;
-  }
-
-  function canLinkWithMain(inst) {
-    const mainColor = getMainColor();
-    if (!mainColor) return false;
-    const item = CATALOG[inst.id];
-    if (item.type !== 'mod' && item.type !== 'passive') return false;
-    return item.color === 'white' || item.color === mainColor;
-  }
-
-  function isEquipped(uid) {
-    const L = G.loadout;
-    return L.main === uid || L.sub === uid || L.baseMod === uid || L.basePassive === uid ||
-      L.linkedMods.includes(uid) || L.linkedPassives.includes(uid);
-  }
-
-  function unequipUid(uid) {
-    const L = G.loadout;
-    if (L.main === uid) {
-      L.main = null;
-      // Re-validate linked items when main is removed
-      revalidateLinks();
-    } else if (L.sub === uid) {
-      L.sub = null;
-    } else if (L.baseMod === uid) {
-      L.baseMod = null;
-    } else if (L.basePassive === uid) {
-      L.basePassive = null;
-    } else {
-      L.linkedMods = L.linkedMods.filter(x => x !== uid);
-      L.linkedPassives = L.linkedPassives.filter(x => x !== uid);
-    }
-  }
-
-  function revalidateLinks() {
-    const L = G.loadout;
-    L.linkedMods = L.linkedMods.filter(uid => {
-      const inst = findOffered(uid);
-      return inst && canLinkWithMain(inst);
-    });
-    L.linkedPassives = L.linkedPassives.filter(uid => {
-      const inst = findOffered(uid);
-      return inst && canLinkWithMain(inst);
-    });
-  }
-
-  function toggleEquip(uid) {
+  // ==================== EQUIP / UNEQUIP (2G) / SKILL SELECT ====================
+  function onOfferedTap(uid) {
     unlockAudio();
-    const inst = findOffered(uid);
-    if (!inst) return;
+    const idx = G.offered.findIndex(x => x.uid === uid);
+    if (idx === -1) return;
+    const inst = G.offered[idx];
     const item = CATALOG[inst.id];
+
     if (item.type === 'vp') {
       showToast('VPコアは装備できません（提示枠を圧迫中）');
       return;
     }
-    if (isEquipped(uid)) {
-      unequipUid(uid);
-      SFX.click();
+
+    // Consumable skill: free toggle for this round!
+    if (item.type === 'skill') {
+      if (G.roundSkills.includes(uid)) {
+        G.roundSkills = G.roundSkills.filter(x => x !== uid);
+        SFX.click();
+        renderCustom();
+        return;
+      }
+      G.heldUids = G.heldUids.filter(x => x !== uid);
+      const baseLimit = 2;
+      if (G.roundSkills.length < baseLimit) {
+        G.roundSkills.push(uid);
+        SFX.click();
+      } else if (canLinkColor(item.color)) {
+        G.roundSkills.push(uid);
+        SFX.link();
+        showToast('🔗 同系統リンクで使い切りスキルを追加持込！');
+      } else {
+        showToast('スキル基本枠(2)が満杯です（同色/⚪白ならリンク拡張可）');
+      }
       renderCustom();
       return;
     }
-    // Remove from hold if held
+
+    // Permanent Equipment: mounts from G.offered into G.equip!
+    const E = G.equip;
     G.heldUids = G.heldUids.filter(x => x !== uid);
 
-    const L = G.loadout;
-    if (item.type === 'active') {
-      if (!L.main) {
-        L.main = uid;
+    if (item.type === 'weapon') {
+      if (!E.main) {
+        E.main = G.offered.splice(idx, 1)[0];
         SFX.click();
-      } else if (!L.sub) {
-        L.sub = uid;
+        showToast(`${item.name}をメイン武器に装着！（解除には2G）`);
+      } else if (!E.sub) {
+        E.sub = G.offered.splice(idx, 1)[0];
         SFX.click();
+        showToast(`${item.name}をサブ武器に装着！（解除には2G）`);
       } else {
-        // Swap into main
-        L.main = uid;
-        revalidateLinks();
-        SFX.click();
+        showToast('武器枠が満杯です。既存武器を2Gで解除してください');
       }
     } else if (item.type === 'mod') {
-      if (!L.baseMod) {
-        L.baseMod = uid;
+      if (!E.baseMod) {
+        E.baseMod = G.offered.splice(idx, 1)[0];
         SFX.click();
-      } else if (canLinkWithMain(inst)) {
-        L.linkedMods.push(uid);
+        showToast(`${item.name}を装着！（解除には2G）`);
+      } else if (canLinkColor(item.color)) {
+        E.linkedMods.push(G.offered.splice(idx, 1)[0]);
         SFX.link();
-        showToast('🔗 同系統リンクで修飾パーツを追加接続！');
+        showToast('🔗 同系統リンクで修飾Modを追加装着！');
       } else {
-        showToast('修飾枠が満杯です（メイン技と同色か⚪白ならリンク拡張可能）');
+        showToast('修飾枠が満杯です（解除2G／同色・⚪白はリンク拡張可）');
       }
     } else if (item.type === 'passive') {
-      if (!L.basePassive) {
-        L.basePassive = uid;
+      if (!E.basePassive) {
+        E.basePassive = G.offered.splice(idx, 1)[0];
         SFX.click();
-      } else if (canLinkWithMain(inst)) {
-        L.linkedPassives.push(uid);
+        showToast(`${item.name}を装着！（解除には2G）`);
+      } else if (canLinkColor(item.color)) {
+        E.linkedPassives.push(G.offered.splice(idx, 1)[0]);
         SFX.link();
-        showToast('🔗 同系統リンクでパッシブを追加接続！');
+        showToast('🔗 同系統リンクでパッシブを追加装着！');
       } else {
-        showToast('パッシブ枠が満杯です（メイン技と同色か⚪白ならリンク拡張可能）');
+        showToast('パッシブ枠が満杯です（解除2G／同色・⚪白はリンク拡張可）');
       }
     }
-    renderCustom();
+    renderAll();
+  }
+
+  function unequipSlot(slotKey, linkedUid = null) {
+    unlockAudio();
+    if (G.gold < UNEQUIP_COST) {
+      showToast(`装備解除には ${UNEQUIP_COST}G 必要です`);
+      return;
+    }
+    const E = G.equip;
+    let removed = null;
+    if (slotKey === 'main' && E.main) {
+      removed = E.main; E.main = null;
+      // Return incompatible linked items to cooldown for free when main changes
+      revalidateLinkedEquipment();
+    } else if (slotKey === 'sub' && E.sub) {
+      removed = E.sub; E.sub = null;
+    } else if (slotKey === 'baseMod' && E.baseMod) {
+      removed = E.baseMod; E.baseMod = null;
+    } else if (slotKey === 'basePassive' && E.basePassive) {
+      removed = E.basePassive; E.basePassive = null;
+    } else if (slotKey === 'linkedMod') {
+      const i = E.linkedMods.findIndex(x => x.uid === linkedUid);
+      if (i !== -1) removed = E.linkedMods.splice(i, 1)[0];
+    } else if (slotKey === 'linkedPassive') {
+      const i = E.linkedPassives.findIndex(x => x.uid === linkedUid);
+      if (i !== -1) removed = E.linkedPassives.splice(i, 1)[0];
+    }
+    if (!removed) return;
+    G.gold -= UNEQUIP_COST;
+    G.cooldown.push(removed);
+    SFX.click();
+    showToast(`${CATALOG[removed.id].name}を解除（-${UNEQUIP_COST}G → 冷却プールへ）`);
+    renderAll();
+  }
+
+  function revalidateLinkedEquipment() {
+    const E = G.equip;
+    const keepMod = [], dropMod = [];
+    E.linkedMods.forEach(inst => (canLinkColor(CATALOG[inst.id].color) ? keepMod : dropMod).push(inst));
+    E.linkedMods = keepMod;
+    dropMod.forEach(inst => G.cooldown.push(inst));
+
+    const keepPas = [], dropPas = [];
+    E.linkedPassives.forEach(inst => (canLinkColor(CATALOG[inst.id].color) ? keepPas : dropPas).push(inst));
+    E.linkedPassives = keepPas;
+    dropPas.forEach(inst => G.cooldown.push(inst));
   }
 
   function toggleHold(uid, e) {
@@ -857,10 +927,8 @@
       G.heldUids = G.heldUids.filter(x => x !== uid);
       SFX.click();
     } else {
-      if (isEquipped(uid)) unequipUid(uid);
-      if (G.heldUids.length >= getHoldLimit()) {
-        G.heldUids.shift();
-      }
+      G.roundSkills = G.roundSkills.filter(x => x !== uid);
+      if (G.heldUids.length >= getHoldLimit()) G.heldUids.shift();
       G.heldUids.push(uid);
       SFX.click();
       showToast('次ラウンドへホールド設定しました');
@@ -868,26 +936,21 @@
     renderCustom();
   }
 
+  // ==================== MARKET & BAPTISM & FAITH ====================
   function buyItem(id) {
     unlockAudio();
     const item = CATALOG[id];
     if (!item) return;
-    if (item.requiresBaptism && !G.baptism) {
-      showToast('神の洗礼を受けると解禁されます');
-      return;
-    }
-    if ((G.marketStock[id] || 0) <= 0) {
-      showToast('在庫切れです');
-      return;
-    }
-    if (G.gold < item.cost) {
-      showToast('資金が足りません');
-      return;
-    }
-    G.gold -= item.cost;
+    if (item.requiresBaptism && !G.baptism) { showToast('神の洗礼後に解禁されます'); return; }
+    if ((G.marketStock[id] || 0) <= 0) { showToast('在庫切れです'); return; }
+    const cost = getCost(item.cost);
+    if (G.gold < cost) { showToast('資金が足りません'); return; }
+
+    G.gold -= cost;
     G.marketStock[id]--;
     const inst = makeInstance(id);
-    if (item.type === 'vp' && G.baptism === 'wealth' && G.altar.length < 3) {
+    const maxAltar = (G.baptism === 'wealth') ? (getFaithLevel() >= 4 ? 999 : 3) : 0;
+    if (item.type === 'vp' && G.altar.length < maxAltar) {
       G.altar.push(inst);
       showToast(`${item.name}を購入 → 祭壇へ奉納（汚染なし！）`);
     } else {
@@ -902,35 +965,53 @@
   function takeBaptism(godId) {
     unlockAudio();
     if (G.baptism) return;
-    if (G.gold < 8) {
-      showToast('洗礼には 8G 必要です');
-      return;
-    }
+    if (G.gold < 8) { showToast('洗礼には 8G 必要です'); return; }
     G.gold -= 8;
     G.baptism = godId;
+    G.faith = 0;
     SFX.baptism();
     const god = GODS.find(g => g.id === godId);
-    if (godId === 'wealth') {
-      moveVpToAltarIfWealth();
+    if (godId === 'wealth') moveVpToAltarIfWealth();
+    showToast(`✨ ${god.name}を受洗！信仰Lv.1＆高位VP解禁！`);
+    renderAll();
+  }
+
+  function addFaith(amount) {
+    if (!G.baptism || amount <= 0) return false;
+    const prevLv = getFaithLevel();
+    G.faith += amount;
+    const nextLv = getFaithLevel();
+    if (nextLv > prevLv) {
+      if (G.baptism === 'wealth' && nextLv >= 4) moveVpToAltarIfWealth();
+      SFX.baptism();
+      return true;
     }
-    showToast(`✨ ${god.name}を受けました！高位VPコア解禁！`);
+    return false;
+  }
+
+  function prayForFaith() {
+    unlockAudio();
+    if (!G.baptism) return;
+    const cost = getCost(BASE_PRAY_COST);
+    if (G.gold < cost) { showToast(`奉納には ${cost}G 必要です`); return; }
+    if (getFaithLevel() >= 5) { showToast('信仰レベルは最大（Lv.5）です！'); return; }
+    G.gold -= cost;
+    const leveled = addFaith(2);
+    SFX.buy();
+    showToast(leveled ? `✨ 信仰レベルが Lv.${getFaithLevel()} に上昇！` : '🙏 奉納完了（信仰 +2）');
     renderAll();
   }
 
   function openTrashModal() {
     unlockAudio();
-    if (G.gold < 3) {
-      showToast('パーツ解体には 3G 必要です');
-      return;
-    }
+    const cost = getCost(BASE_TRASH_COST);
+    if (G.gold < cost) { showToast(`パーツ解体には ${cost}G 必要です`); return; }
     const candidates = [
       ...G.stock.map(x => ({ inst: x, where: 'ストック' })),
       ...G.cooldown.map(x => ({ inst: x, where: '冷却中' }))
     ].filter(x => CATALOG[x.inst.id].type !== 'vp');
-    if (candidates.length === 0) {
-      showToast('解体できるパーツがありません');
-      return;
-    }
+    if (candidates.length === 0) { showToast('解体できるパーツがありません'); return; }
+    document.getElementById('trash-modal-title').textContent = `🔧 パーツ解体（${cost}G）`;
     const list = document.getElementById('trash-list');
     list.innerHTML = '';
     candidates.forEach(({ inst, where }) => {
@@ -939,20 +1020,17 @@
       const el = document.createElement('div');
       el.className = 'mod-tile';
       el.innerHTML = `
-        <div class="mod-top">
-          <span class="color-dot ${cm.cls}">${cm.label}</span>
-          <span class="mod-type">${where}</span>
-        </div>
+        <div class="mod-top"><span class="color-dot ${cm.cls}">${cm.label}</span><span class="mod-type">${where}</span></div>
         <div class="mod-name">${item.name}</div>
         <div class="mod-desc">${item.desc}</div>
       `;
       el.addEventListener('click', () => {
-        G.gold -= 3;
+        G.gold -= cost;
         G.stock = G.stock.filter(x => x.uid !== inst.uid);
         G.cooldown = G.cooldown.filter(x => x.uid !== inst.uid);
         SFX.click();
         document.getElementById('trash-modal').classList.remove('open');
-        showToast(`${item.name}を解体しました（圧縮完了）`);
+        showToast(`${item.name}を解体しました（-${cost}G）`);
         renderAll();
       });
       list.appendChild(el);
@@ -967,7 +1045,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   function renderAll() {
@@ -993,22 +1071,22 @@
     const bb = document.getElementById('badge-baptism');
     if (G.baptism) {
       const god = GODS.find(g => g.id === G.baptism);
+      const lv = getFaithLevel();
       bp.style.display = 'inline-block';
-      bp.textContent = `✨ ${god.name.replace('の洗礼', '')}`;
-      bb.textContent = '済';
+      bp.textContent = `✨ ${god.short} Lv.${lv}`;
+      bb.textContent = `Lv.${lv}`;
     } else {
       bp.style.display = 'none';
       bb.textContent = G.gold >= 8 ? '可能!' : '8G';
     }
   }
 
-  function renderSlot(slotId, uid, label) {
-    const el = document.getElementById(slotId);
-    const inst = uid ? findOffered(uid) : null;
+  function renderEquipSlot(elId, inst, label, slotKey) {
+    const el = document.getElementById(elId);
     if (!inst) {
       el.className = 'slot-box';
+      el.style.borderColor = '';
       el.innerHTML = `<div class="slot-label">${label}</div><div class="slot-name" style="color:var(--muted);">未装備</div>`;
-      el.onclick = null;
       return;
     }
     const item = CATALOG[inst.id];
@@ -1016,39 +1094,69 @@
     el.className = 'slot-box filled';
     el.style.borderColor = item.color === 'red' ? 'var(--red)' : item.color === 'blue' ? 'var(--blue)' : item.color === 'yellow' ? 'var(--yellow)' : 'var(--white)';
     el.innerHTML = `
-      <div class="slot-label">${label} <span class="color-dot ${cm.cls}" style="padding:1px 4px;">${cm.label}</span></div>
-      <div class="slot-name">${item.name}</div>
-      <div class="slot-sub">${item.desc}</div>
+      <div>
+        <div class="slot-label"><span>${label}</span><span class="color-dot ${cm.cls}" style="padding:1px 4px;">${cm.label}</span></div>
+        <div class="slot-name">${item.name}</div>
+        <div class="slot-sub">${item.desc}</div>
+      </div>
+      <button class="unequip-btn" ${G.gold < UNEQUIP_COST ? 'disabled' : ''}>解除 ${UNEQUIP_COST}G</button>
     `;
-    el.onclick = () => toggleEquip(uid);
+    el.querySelector('.unequip-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      unequipSlot(slotKey);
+    });
   }
 
   function renderCustom() {
-    const L = G.loadout;
-    renderSlot('slot-main', L.main, 'メイン技 (1)');
-    renderSlot('slot-sub', L.sub, 'サブ技 (2)');
-    renderSlot('slot-mod', L.baseMod, '修飾Mod (基本)');
-    renderSlot('slot-passive', L.basePassive, 'パッシブ (基本)');
+    const E = G.equip;
+    renderEquipSlot('slot-main', E.main, 'メイン武器', 'main');
+    renderEquipSlot('slot-sub', E.sub, 'サブ武器', 'sub');
+    renderEquipSlot('slot-mod', E.baseMod, '修飾Mod', 'baseMod');
+    renderEquipSlot('slot-passive', E.basePassive, 'パッシブ', 'basePassive');
 
-    const linkCount = L.linkedMods.length + L.linkedPassives.length;
-    const mainColor = getMainColor();
-    const linkStatus = document.getElementById('link-status');
-    linkStatus.textContent = linkCount > 0 ? `🔗 リンク拡張 +${linkCount}個` : (mainColor ? `リンク色: ${mainColor === 'white' ? '⚪白' : COLOR_META[mainColor].label + ' / ⚪白'}` : '');
+    const linkCount = E.linkedMods.length + E.linkedPassives.length;
+    const mc = getMainColor();
+    const craftMax = G.baptism === 'craft' && getFaithLevel() >= 5;
+    document.getElementById('link-status').textContent = craftMax
+      ? '🔗 全色自動リンク!'
+      : (mc ? `リンク色: ${mc === 'white' ? '⚪白' : COLOR_META[mc].label + ' / ⚪白'}` : '');
 
     const extrasEl = document.getElementById('link-extras-list');
     if (linkCount === 0) {
-      extrasEl.innerHTML = '<span style="color:var(--muted);">メイン技と同色または⚪白のMod/パッシブを枠上限を超えて追加装備できます</span>';
+      extrasEl.innerHTML = '<span style="color:var(--muted);">メイン武器と同色または⚪白のMod/パッシブを追加装着可</span>';
     } else {
       extrasEl.innerHTML = '';
-      [...L.linkedMods, ...L.linkedPassives].forEach(uid => {
+      E.linkedMods.forEach(inst => {
+        const chip = document.createElement('span');
+        chip.className = 'link-chip';
+        chip.textContent = `${COLOR_META[CATALOG[inst.id].color].label} ${CATALOG[inst.id].name} (解除2G)`;
+        chip.addEventListener('click', () => unequipSlot('linkedMod', inst.uid));
+        extrasEl.appendChild(chip);
+      });
+      E.linkedPassives.forEach(inst => {
+        const chip = document.createElement('span');
+        chip.className = 'link-chip';
+        chip.textContent = `${COLOR_META[CATALOG[inst.id].color].label} ${CATALOG[inst.id].name} (解除2G)`;
+        chip.addEventListener('click', () => unequipSlot('linkedPassive', inst.uid));
+        extrasEl.appendChild(chip);
+      });
+    }
+
+    const skillsEl = document.getElementById('round-skills-list');
+    if (G.roundSkills.length === 0) {
+      skillsEl.innerHTML = '<span style="color:var(--muted);">下の提示から選択（着脱無料・使用後冷却へ）</span>';
+    } else {
+      skillsEl.innerHTML = '';
+      G.roundSkills.forEach(uid => {
         const inst = findOffered(uid);
         if (!inst) return;
         const item = CATALOG[inst.id];
         const chip = document.createElement('span');
         chip.className = 'link-chip';
+        chip.style.borderColor = 'var(--green)';
         chip.textContent = `${COLOR_META[item.color].label} ${item.name} ×`;
-        chip.addEventListener('click', () => toggleEquip(uid));
-        extrasEl.appendChild(chip);
+        chip.addEventListener('click', () => onOfferedTap(uid));
+        skillsEl.appendChild(chip);
       });
     }
 
@@ -1060,16 +1168,21 @@
     G.offered.forEach(inst => {
       const item = CATALOG[inst.id];
       const cm = COLOR_META[item.color];
-      const eq = isEquipped(inst.uid);
+      const isSkillSel = G.roundSkills.includes(inst.uid);
       const held = G.heldUids.includes(inst.uid);
-      const linkable = !eq && canLinkWithMain(inst);
+      const linkable = !isSkillSel && (item.type !== 'vp' && item.type !== 'weapon') && canLinkColor(item.color);
 
       const tile = document.createElement('div');
       tile.className = 'mod-tile' +
         (item.type === 'vp' ? ' vp-pollute' : '') +
-        (eq ? ' equipped' : '') +
+        (isSkillSel ? ' selected-skill' : '') +
         (held ? ' held' : '') +
         (linkable ? ' linkable' : '');
+
+      let actionLabel = 'タップで装着';
+      if (item.type === 'vp') actionLabel = '汚染中';
+      else if (item.type === 'skill') actionLabel = isSkillSel ? '✓ 今R持込中' : (linkable ? '🔗 リンク持込可' : 'タップで持込');
+      else if (linkable) actionLabel = '🔗 リンク装着可';
 
       tile.innerHTML = `
         <div class="mod-top">
@@ -1079,33 +1192,30 @@
         <div class="mod-name">${item.name}</div>
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
-          <span style="font-size:10px; font-weight:800; color:${eq ? 'var(--green)' : linkable ? 'var(--yellow)' : 'var(--muted)'};">
-            ${item.type === 'vp' ? '汚染中' : eq ? '✓ 装備中' : linkable ? '🔗 リンク可' : 'タップで装備'}
-          </span>
+          <span style="font-size:10px; font-weight:800; color:${isSkillSel ? 'var(--green)' : linkable ? 'var(--yellow)' : 'var(--muted)'};">${actionLabel}</span>
           ${item.type !== 'vp' ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
         </div>
       `;
-      tile.addEventListener('click', () => toggleEquip(inst.uid));
+      tile.addEventListener('click', () => onOfferedTap(inst.uid));
       const holdBtn = tile.querySelector('[data-hold]');
       if (holdBtn) holdBtn.addEventListener('click', (e) => toggleHold(inst.uid, e));
       grid.appendChild(tile);
     });
 
-    const launchBtn = document.getElementById('btn-launch');
+    const canLaunch = !!E.main || !!E.sub;
+    document.getElementById('btn-launch').disabled = !canLaunch;
     const summary = document.getElementById('launch-summary');
-    const canLaunch = !!L.main || !!L.sub;
-    launchBtn.disabled = !canLaunch;
     if (!canLaunch) {
-      summary.textContent = 'メイン技またはサブ技を1つ以上装備してください';
+      summary.textContent = 'オート武器を1つ以上装備してください';
     } else {
-      const mods = (L.baseMod ? 1 : 0) + L.linkedMods.length;
-      const passives = (L.basePassive ? 1 : 0) + L.linkedPassives.length;
-      summary.innerHTML = `装備完了：Mod <strong>${mods}</strong> / パッシブ <strong>${passives}</strong> / ホールド <strong>${G.heldUids.length}/${getHoldLimit()}</strong>`;
+      const wCnt = (E.main ? 1 : 0) + (E.sub ? 1 : 0);
+      summary.innerHTML = `自動武器 <strong>${wCnt}</strong> / 使い切りスキル <strong>${G.roundSkills.length}</strong> / ホールド <strong>${G.heldUids.length}/${getHoldLimit()}</strong>`;
     }
   }
 
   function renderMarket() {
-    document.getElementById('market-gold-note').textContent = `所持資金: ${G.gold}G`;
+    const disc = getDiscount();
+    document.getElementById('market-gold-note').textContent = `所持資金: ${G.gold}G` + (disc > 0 ? '（富の神1G割引中!）' : '');
     const fixedGrid = document.getElementById('market-fixed-grid');
     fixedGrid.innerHTML = '';
 
@@ -1113,18 +1223,16 @@
       const item = CATALOG[id];
       const stock = G.marketStock[id] || 0;
       const locked = item.requiresBaptism && !G.baptism;
+      const cost = getCost(item.cost);
       const tile = document.createElement('div');
       tile.className = 'mod-tile';
       tile.innerHTML = `
-        <div class="mod-top">
-          <span class="color-dot c-vp">💎VP</span>
-          <span class="mod-type">残 ${stock}</span>
-        </div>
+        <div class="mod-top"><span class="color-dot c-vp">💎VP</span><span class="mod-type">残 ${stock}</span></div>
         <div class="mod-name">${item.name}</div>
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
-          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${item.cost}G</span>
-          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < item.cost ? 'disabled' : ''}>
+          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
+          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < cost ? 'disabled' : ''}>
             ${locked ? '🔒 洗礼後' : stock <= 0 ? '売切' : '購入'}
           </button>
         </div>
@@ -1133,19 +1241,16 @@
       fixedGrid.appendChild(tile);
     });
 
-    // Trash action tile
+    const trashCost = getCost(BASE_TRASH_COST);
     const trashTile = document.createElement('div');
     trashTile.className = 'mod-tile';
     trashTile.innerHTML = `
-      <div class="mod-top">
-        <span class="color-dot c-white">🔧 圧縮</span>
-        <span class="mod-type">常設</span>
-      </div>
+      <div class="mod-top"><span class="color-dot c-white">🔧 圧縮</span><span class="mod-type">常設</span></div>
       <div class="mod-name">パーツ解体</div>
       <div class="mod-desc">不要パーツを1個永久削除して抽選効率を上げる</div>
       <div class="mod-actions">
-        <span style="font-size:12px; font-weight:900; color:var(--yellow);">3G</span>
-        <button class="mini-btn buy-btn" ${G.gold < 3 ? 'disabled' : ''}>解体する</button>
+        <span style="font-size:12px; font-weight:900; color:var(--yellow);">${trashCost}G</span>
+        <button class="mini-btn buy-btn" ${G.gold < trashCost ? 'disabled' : ''}>解体する</button>
       </div>
     `;
     trashTile.querySelector('button').addEventListener('click', openTrashModal);
@@ -1157,20 +1262,16 @@
       const item = CATALOG[id];
       const cm = COLOR_META[item.color];
       const stock = G.marketStock[id] || 0;
+      const cost = getCost(item.cost);
       const tile = document.createElement('div');
       tile.className = 'mod-tile';
       tile.innerHTML = `
-        <div class="mod-top">
-          <span class="color-dot ${cm.cls}">${cm.label}</span>
-          <span class="mod-type">${TYPE_LABEL[item.type]}・残${stock}</span>
-        </div>
+        <div class="mod-top"><span class="color-dot ${cm.cls}">${cm.label}</span><span class="mod-type">${TYPE_LABEL[item.type]}・残${stock}</span></div>
         <div class="mod-name">${item.name}</div>
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
-          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${item.cost}G</span>
-          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < item.cost ? 'disabled' : ''}>
-            ${stock <= 0 ? '売切' : '購入'}
-          </button>
+          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
+          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < cost ? 'disabled' : ''}>${stock <= 0 ? '売切' : '購入'}</button>
         </div>
       `;
       tile.querySelector('button').addEventListener('click', () => buyItem(id));
@@ -1180,45 +1281,73 @@
 
   function renderBaptism() {
     const grid = document.getElementById('god-grid');
+    const faithPanel = document.getElementById('faith-panel');
     grid.innerHTML = '';
+
+    if (G.baptism) {
+      document.getElementById('baptism-intro-card').style.display = 'none';
+      faithPanel.style.display = 'flex';
+      const god = GODS.find(g => g.id === G.baptism);
+      const lv = getFaithLevel();
+      const nextReq = lv < 5 ? FAITH_THRESHOLDS[lv + 1] : FAITH_THRESHOLDS[5];
+      const prevReq = FAITH_THRESHOLDS[lv];
+      const pct = lv >= 5 ? 100 : Math.min(100, ((G.faith - prevReq) / Math.max(1, nextReq - prevReq)) * 100);
+
+      document.getElementById('faith-title').textContent = `✨ ${god.name}（信仰 Lv.${lv}）`;
+      document.getElementById('faith-progress-text').textContent = lv >= 5 ? `MAX (${G.faith})` : `信仰 ${G.faith} / ${nextReq}`;
+      document.getElementById('faith-bar').style.width = `${pct}%`;
+
+      const prayCost = getCost(BASE_PRAY_COST);
+      const prayBtn = document.getElementById('btn-pray');
+      prayBtn.textContent = lv >= 5 ? '信仰レベルMAX' : `🙏 奉納する (${prayCost}G → 信仰+2)`;
+      prayBtn.disabled = lv >= 5 || G.gold < prayCost;
+
+      const ladder = document.getElementById('faith-ladder');
+      ladder.innerHTML = god.perks.map((txt, idx) => {
+        const reqLv = idx + 1;
+        const unlocked = lv >= reqLv;
+        return `<div class="faith-step ${unlocked ? 'unlocked' : ''}"><span>${txt}</span><span style="font-weight:800; white-space:nowrap;">${unlocked ? '✓ 発動中' : `必要信仰 ${FAITH_THRESHOLDS[reqLv]}`}</span></div>`;
+      }).join('');
+      return;
+    }
+
+    document.getElementById('baptism-intro-card').style.display = 'flex';
+    faithPanel.style.display = 'none';
     GODS.forEach(god => {
       const cm = COLOR_META[god.color];
-      const isChosen = G.baptism === god.id;
       const card = document.createElement('div');
-      card.className = 'god-card' + (isChosen ? ' chosen' : '');
+      card.className = 'god-card';
       card.innerHTML = `
-        <div class="mod-top">
-          <span class="color-dot ${cm.cls}">${god.title}</span>
-          ${isChosen ? '<span style="font-size:11px; font-weight:800; color:#f472b6;">✨ 受洗済</span>' : ''}
-        </div>
+        <div class="mod-top"><span class="color-dot ${cm.cls}">${god.title}</span></div>
         <div style="font-size:15px; font-weight:900; color:#fff;">${god.name}</div>
-        <div style="font-size:12px; color:var(--muted); line-height:1.45;">${god.desc}</div>
-        <button class="god-btn" ${G.baptism || G.gold < 8 ? 'disabled' : ''}>
-          ${isChosen ? '洗礼の加護が発動中' : G.baptism ? '他神の洗礼を受済' : '8Gを捧げて洗礼を受ける'}
-        </button>
+        <div style="font-size:11px; color:var(--muted); line-height:1.45;">
+          ${god.perks.slice(0, 2).join('<br>')}<br><span style="color:var(--pink);">…Lv.5までさらに強化！</span>
+        </div>
+        <button class="god-btn" ${G.gold < 8 ? 'disabled' : ''}>8Gを捧げて洗礼を受ける</button>
       `;
       card.querySelector('button').addEventListener('click', () => takeBaptism(god.id));
       grid.appendChild(card);
     });
   }
 
-  // ==================== ACTION PHASE ENGINE (HTML5 Canvas) ====================
+  // ==================== SEMI-AUTO ACTION ENGINE (Vampire Survivors Style) ====================
   const canvas = document.getElementById('arena-canvas');
   const ctx = canvas.getContext('2d');
   let rafId = null;
-  let A = null; // Action state
+  let A = null;
 
   const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (G.phase === 'action') {
-      if (e.code === 'KeyZ' || e.code === 'Space') { e.preventDefault(); triggerSkill('main'); }
-      if (e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerSkill('sub'); }
+    if (G.phase === 'action' && A) {
+      if (e.code === 'Digit1' || e.code === 'KeyZ') triggerConsumableSkill(0);
+      if (e.code === 'Digit2' || e.code === 'KeyX') triggerConsumableSkill(1);
+      if (e.code === 'Digit3' || e.code === 'KeyC') triggerConsumableSkill(2);
+      if (e.code === 'Digit4' || e.code === 'KeyV') triggerConsumableSkill(3);
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-  // Touch Virtual Joystick (Left half of canvas)
   let joy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
   canvas.addEventListener('pointerdown', e => {
     unlockAudio();
@@ -1226,15 +1355,10 @@
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    if (e.pointerType === 'mouse') {
-      if (e.button === 0) triggerSkill('main', x, y);
-      else if (e.button === 2) triggerSkill('sub', x, y);
-      return;
-    }
-    if (!joy.active && x < rect.width * 0.65) {
+    if (!joy.active) {
       joy.active = true; joy.id = e.pointerId;
       joy.sx = x; joy.sy = y; joy.cx = x; joy.cy = y; joy.dx = 0; joy.dy = 0;
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     }
   });
   canvas.addEventListener('pointermove', e => {
@@ -1242,33 +1366,20 @@
     const rect = canvas.getBoundingClientRect();
     joy.cx = e.clientX - rect.left;
     joy.cy = e.clientY - rect.top;
-    const vx = joy.cx - joy.sx;
-    const vy = joy.cy - joy.sy;
+    const vx = joy.cx - joy.sx, vy = joy.cy - joy.sy;
     const dist = Math.hypot(vx, vy);
-    const maxR = 48;
+    const maxR = 46;
     if (dist > 4) {
       const clamped = Math.min(dist, maxR) / maxR;
       joy.dx = (vx / dist) * clamped;
       joy.dy = (vy / dist) * clamped;
-    } else {
-      joy.dx = 0; joy.dy = 0;
-    }
+    } else { joy.dx = 0; joy.dy = 0; }
   });
   function endJoy(e) {
-    if (joy.active && e.pointerId === joy.id) {
-      joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
-    }
+    if (joy.active && e.pointerId === joy.id) { joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; }
   }
   canvas.addEventListener('pointerup', endJoy);
   canvas.addEventListener('pointercancel', endJoy);
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
-
-  document.getElementById('btn-act-main').addEventListener('pointerdown', e => {
-    e.preventDefault(); unlockAudio(); triggerSkill('main');
-  });
-  document.getElementById('btn-act-sub').addEventListener('pointerdown', e => {
-    e.preventDefault(); unlockAudio(); triggerSkill('sub');
-  });
 
   function resizeCanvas() {
     const parent = document.getElementById('action-phase');
@@ -1282,36 +1393,42 @@
   }
   window.addEventListener('resize', () => { if (G.phase === 'action') resizeCanvas(); });
 
-  function buildLoadoutStats() {
-    const L = G.loadout;
-    const mainItem = L.main ? CATALOG[findOffered(L.main).id] : null;
-    const subItem = L.sub ? CATALOG[findOffered(L.sub).id] : null;
-    const mods = [L.baseMod, ...L.linkedMods].filter(Boolean).map(u => CATALOG[findOffered(u).id]);
-    const passives = [L.basePassive, ...L.linkedPassives].filter(Boolean).map(u => CATALOG[findOffered(u).id]);
+  function buildCombatStats() {
+    const E = G.equip;
+    const fLv = getFaithLevel();
+    const mods = [E.baseMod, ...E.linkedMods].filter(Boolean).map(i => CATALOG[i.id]);
+    const passives = [E.basePassive, ...E.linkedPassives].filter(Boolean).map(i => CATALOG[i.id]);
 
-    let dmgMult = 1.0;
-    let vpDmgMult = G.baptism === 'war' ? 1.4 : 1.0;
-    let cdMult = 1.0;
+    let dmgMult = 1.0 + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0);
+    let vpDmgMult = 1.0 + (G.baptism === 'war' ? (fLv >= 4 ? 0.8 : 0.4) : 0);
+    let cdMult = 1.0 * (G.baptism === 'war' && fLv >= 4 ? 0.7 : 1.0);
+    if (G.baptism === 'craft' && fLv >= 3) {
+      const links = E.linkedMods.length + E.linkedPassives.length;
+      cdMult *= Math.max(0.55, 1.0 - links * 0.12 - 0.1);
+    }
     let speedMult = 1.0;
     let extraShots = 0;
-    let coinBonus = 0;
-    let modKillGold = 0;
-    let magnetRange = 64;
+    let coinBonus = (G.baptism === 'wealth' && fLv >= 2) ? 1 : 0;
+    let magnetRange = 68 * ((G.baptism === 'wealth' && fLv >= 2) ? 1.6 : 1.0);
+    let skillMult = (G.baptism === 'craft' && fLv >= 2) ? 1.5 : 1.0;
+    let allPierce = (G.baptism === 'war' && fLv >= 5);
 
     mods.forEach(m => {
       if (m.id === 'power_up') dmgMult += 0.25;
       if (m.id === 'weakpoint_mod') vpDmgMult += 0.6;
       if (m.id === 'multi_shot') extraShots += 1;
-      if (m.id === 'golden_conv') modKillGold += 2;
     });
     passives.forEach(p => {
       if (p.id === 'coin_pouch') coinBonus += 1;
       if (p.id === 'berserk_circuit') { cdMult *= 0.8; dmgMult += 0.2; }
-      if (p.id === 'turbo_boots') speedMult += 0.35;
-      if (p.id === 'magnet_field') { magnetRange += 130; coinBonus += 1; }
+      if (p.id === 'magnet_field') { magnetRange += 135; coinBonus += 1; }
     });
 
-    return { mainItem, subItem, dmgMult, vpDmgMult, cdMult, speedMult, extraShots, coinBonus, modKillGold, magnetRange };
+    return {
+      mainItem: E.main ? CATALOG[E.main.id] : null,
+      subItem: E.sub ? CATALOG[E.sub.id] : null,
+      dmgMult, vpDmgMult, cdMult, speedMult, extraShots, coinBonus, magnetRange, skillMult, allPierce
+    };
   }
 
   function startActionPhase() {
@@ -1321,9 +1438,12 @@
     document.getElementById('action-phase').classList.add('active');
     resizeCanvas();
 
-    const stats = buildLoadoutStats();
-    document.getElementById('lbl-act-main').textContent = stats.mainItem ? stats.mainItem.name : 'なし';
-    document.getElementById('lbl-act-sub').textContent = stats.subItem ? stats.subItem.name : 'なし';
+    const stats = buildCombatStats();
+    const usesPerSkill = (G.baptism === 'craft' && getFaithLevel() >= 4) ? 2 : 1;
+    const activeSkills = G.roundSkills.map(uid => {
+      const inst = findOffered(uid);
+      return inst ? { item: CATALOG[inst.id], uses: usesPerSkill } : null;
+    }).filter(Boolean);
 
     const w = canvas.clientWidth || 400;
     const h = canvas.clientHeight || 500;
@@ -1332,68 +1452,169 @@
       timeLeft: ROUND_SECONDS,
       elapsed: 0,
       stats,
+      skills: activeSkills,
       earnedGold: 0,
       earnedVp: 0,
-      player: { x: w / 2, y: h / 2, r: 15, vx: 0, vy: 0, fx: 1, fy: 0, invuln: 0, mainCd: 0, subCd: 0 },
+      earnedFaith: 0,
+      kills: 0,
+      overdriveTimer: 0,
+      player: { x: w / 2, y: h / 2, r: 15, fx: 1, fy: 0, invuln: 0, mainCd: 0.2, subCd: 0.45 },
       enemies: [],
       projectiles: [],
       effects: [],
       coins: [],
       floatTexts: [],
-      spawnTimer: 0.4,
+      spawnTimer: 0.35,
       vpSpawned1: false,
       vpSpawned2: false,
       lastTs: performance.now()
     };
 
-    // Initial wave
-    for (let i = 0; i < 5; i++) spawnEnemy(false);
+    document.getElementById('action-wave').textContent = `Wave ${G.round}`;
+    document.getElementById('action-faith').style.display = G.baptism ? 'inline-block' : 'none';
+    renderActionSkillBar();
+
+    // Initial wave scales with round!
+    const initCount = Math.min(14, 4 + G.round);
+    for (let i = 0; i < initCount; i++) spawnEnemy(false);
 
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(actionLoop);
   }
 
+  function renderActionSkillBar() {
+    const bar = document.getElementById('action-skill-bar');
+    bar.innerHTML = '';
+    if (!A || A.skills.length === 0) {
+      bar.innerHTML = '<div style="font-size:10px; color:rgba(255,255,255,0.4); background:rgba(11,15,26,0.6); padding:6px 10px; border-radius:10px;">使い切りスキル未持込</div>';
+      return;
+    }
+    A.skills.forEach((sk, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'skill-act-btn';
+      btn.disabled = sk.uses <= 0;
+      const cm = COLOR_META[sk.item.color];
+      btn.style.borderColor = sk.item.color === 'red' ? 'var(--red)' : sk.item.color === 'blue' ? 'var(--blue)' : sk.item.color === 'yellow' ? 'var(--yellow)' : 'var(--green)';
+      btn.innerHTML = `
+        <span style="font-size:10px; opacity:0.85;">${cm.label} [${idx + 1}]</span>
+        <span>${sk.item.name}</span>
+        <span style="font-size:10px; color:var(--yellow);">${sk.uses > 0 ? `残${sk.uses}回` : '使用済'}</span>
+      `;
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation(); unlockAudio();
+        triggerConsumableSkill(idx);
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function grantActionFaith(amount, x, y) {
+    if (!G.baptism || amount <= 0) return;
+    A.earnedFaith += amount;
+    const leveled = addFaith(amount);
+    A.stats = buildCombatStats(); // Apply new faith level perks immediately!
+    A.floatTexts.push({
+      x, y: y - 24,
+      text: leveled ? `✨ 信仰 Lv.${getFaithLevel()} UP!` : `✨ +${amount}信仰`,
+      color: '#f472b6', life: leveled ? 1.4 : 0.85
+    });
+  }
+
+  function triggerConsumableSkill(idx) {
+    if (!A || G.phase !== 'action') return;
+    const sk = A.skills[idx];
+    if (!sk || sk.uses <= 0) return;
+    sk.uses--;
+    SFX.skill();
+
+    const p = A.player;
+    const S = A.stats;
+    const mult = S.skillMult;
+    const kind = sk.item.skillKind;
+
+    // Matching god color grants +1 Faith!
+    if (G.baptism) {
+      const god = GODS.find(g => g.id === G.baptism);
+      if (god && god.color === sk.item.color) {
+        grantActionFaith(1, p.x, p.y);
+      }
+    }
+
+    if (kind === 'burst') {
+      A.effects.push({ x: p.x, y: p.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#e2e8f0' });
+      damageCircle(p.x, p.y, 125, 36 * mult, S.vpDmgMult, true);
+    } else if (kind === 'coin_flare') {
+      const gain = Math.round(2 * mult);
+      A.earnedGold += gain;
+      A.coins.forEach(c => { c.x = p.x; c.y = p.y; });
+      A.effects.push({ x: p.x, y: p.y, r: 140, maxR: 140, life: 0.3, maxLife: 0.3, color: '#fbbf24' });
+      A.floatTexts.push({ x: p.x, y: p.y - 20, text: `+${gain}G 吸引!`, color: '#fbbf24', life: 1.0 });
+    } else if (kind === 'meteor') {
+      A.effects.push({ x: p.x, y: p.y, r: 175, maxR: 175, life: 0.38, maxLife: 0.38, color: '#ff4d6d' });
+      damageCircle(p.x, p.y, 180, 75 * mult, S.vpDmgMult, true);
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '☄️ METEOR!', color: '#ff4d6d', life: 0.9 });
+    } else if (kind === 'soul_hunt') {
+      const target = A.enemies.find(e => e.isVp) || A.enemies[0];
+      if (target) {
+        const idxE = A.enemies.indexOf(target);
+        A.effects.push({ x: target.x, y: target.y, r: 85, maxR: 85, life: 0.35, maxLife: 0.35, color: '#c084fc' });
+        const wasVp = target.isVp;
+        applyDamage(target, idxE, 110 * mult, S.vpDmgMult, wasVp ? 1 : 0);
+      } else {
+        A.floatTexts.push({ x: p.x, y: p.y - 20, text: '標的なし', color: '#94a3b8', life: 0.7 });
+      }
+    } else if (kind === 'overdrive') {
+      A.overdriveTimer = 5.0 * mult;
+      A.effects.push({ x: p.x, y: p.y, r: 90, maxR: 90, life: 0.3, maxLife: 0.3, color: '#38bdf8' });
+      A.floatTexts.push({ x: p.x, y: p.y - 20, text: '⚡ OVERDRIVE!', color: '#38bdf8', life: 1.0 });
+    } else if (kind === 'golden_rain') {
+      const bonusG = Math.round(4 * mult);
+      A.earnedGold += bonusG;
+      A.effects.push({ x: A.w / 2, y: A.h / 2, r: Math.max(A.w, A.h) * 0.6, maxR: Math.max(A.w, A.h) * 0.6, life: 0.35, maxLife: 0.35, color: '#fbbf24' });
+      for (let i = A.enemies.length - 1; i >= 0; i--) {
+        applyDamage(A.enemies[i], i, 25 * mult, S.vpDmgMult);
+      }
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: `💰 GOLDEN +${bonusG}G!`, color: '#fbbf24', life: 1.0 });
+    }
+    renderActionSkillBar();
+  }
+
   function spawnEnemy(isVpTarget) {
-    const pad = 28;
-    let x, y;
+    const pad = 24;
     if (isVpTarget) {
-      // Spawn inside arena away from player
       const angle = Math.random() * Math.PI * 2;
       const dist = Math.min(A.w, A.h) * 0.32;
-      x = Math.max(40, Math.min(A.w - 40, A.w / 2 + Math.cos(angle) * dist));
-      y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
-      A.enemies.push({
-        x, y, r: 22, hp: 58 + G.round * 8, maxHp: 58 + G.round * 8,
-        speed: 38, isVp: true, flash: 0
-      });
+      const x = Math.max(40, Math.min(A.w - 40, A.w / 2 + Math.cos(angle) * dist));
+      const y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
+      const hp = 56 + G.round * 14;
+      A.enemies.push({ x, y, r: 22, hp, maxHp: hp, speed: 36 + G.round * 2, isVp: true, tier: 'vp', flash: 0 });
       A.floatTexts.push({ x, y: y - 26, text: '💎 VPターゲット出現!', color: '#c084fc', life: 1.2 });
       SFX.vpBreak();
       return;
     }
     const edge = Math.floor(Math.random() * 4);
+    let x, y;
     if (edge === 0) { x = Math.random() * A.w; y = pad; }
     else if (edge === 1) { x = A.w - pad; y = Math.random() * A.h; }
     else if (edge === 2) { x = Math.random() * A.w; y = A.h - pad; }
     else { x = pad; y = Math.random() * A.h; }
-    const big = Math.random() < 0.25;
-    A.enemies.push({
-      x, y, r: big ? 16 : 12,
-      hp: (big ? 26 : 14) + G.round * 2,
-      maxHp: (big ? 26 : 14) + G.round * 2,
-      speed: big ? 58 : 78,
-      isVp: false, big, flash: 0
-    });
+
+    // Round-based scaling: stronger & more varied enemies as rounds progress!
+    const roll = Math.random();
+    let tier = 'normal', r = 11, hp = 12 + G.round * 5, speed = 74 + G.round * 4;
+    if (G.round >= 5 && roll < 0.22) {
+      tier = 'elite'; r = 18; hp = 42 + G.round * 11; speed = 58 + G.round * 3;
+    } else if (G.round >= 3 && roll < 0.45) {
+      tier = 'fast'; r = 10; hp = 10 + G.round * 4; speed = 112 + G.round * 5;
+    } else if (roll < 0.25) {
+      tier = 'big'; r = 15; hp = 24 + G.round * 7; speed = 62 + G.round * 3;
+    }
+    A.enemies.push({ x, y, r, hp, maxHp: hp, speed, isVp: false, tier, flash: 0 });
   }
 
-  function findAimDir(targetX, targetY) {
+  function findNearestDir() {
     const p = A.player;
-    if (typeof targetX === 'number' && typeof targetY === 'number') {
-      const dx = targetX - p.x, dy = targetY - p.y;
-      const d = Math.hypot(dx, dy);
-      if (d > 1) return { x: dx / d, y: dy / d };
-    }
-    // Auto-aim to nearest enemy within 280px (Pokemon Rumble feel!)
-    let best = null, bestD = 290;
+    let best = null, bestD = 360;
     for (const en of A.enemies) {
       const d = Math.hypot(en.x - p.x, en.y - p.y);
       if (d < bestD) { bestD = d; best = en; }
@@ -1405,67 +1626,58 @@
     return { x: p.fx, y: p.fy };
   }
 
-  function triggerSkill(slot, tx, ty) {
-    if (!A || G.phase !== 'action') return;
+  function fireAutoWeapon(weapon) {
     const p = A.player;
     const S = A.stats;
-    const skill = slot === 'main' ? S.mainItem : S.subItem;
-    if (!skill) return;
-    if (slot === 'main' && p.mainCd > 0) return;
-    if (slot === 'sub' && p.subCd > 0) return;
-
-    const cd = Math.max(0.15, skill.cd * S.cdMult);
-    if (slot === 'main') p.mainCd = cd; else p.subCd = cd;
-
-    const dir = findAimDir(tx, ty);
-    p.fx = dir.x; p.fy = dir.y;
-    const baseDmg = skill.dmg * S.dmgMult;
+    const dir = findNearestDir();
+    const baseDmg = weapon.dmg * S.dmgMult;
     const count = 1 + S.extraShots;
 
-    if (skill.kind === 'shot') {
+    if (weapon.kind === 'shot') {
       SFX.shoot();
       for (let i = 0; i < count; i++) {
         const spread = (i - (count - 1) / 2) * 0.18;
         const a = Math.atan2(dir.y, dir.x) + spread;
         A.projectiles.push({
-          x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16,
+          x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 14,
           vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
-          r: 6, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: false, life: 0.75, color: '#e2e8f0', hitSet: new Set()
+          r: 5.5, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: S.allPierce, life: 0.72, color: '#e2e8f0', hitSet: new Set()
         });
       }
-    } else if (skill.kind === 'laser') {
+    } else if (weapon.kind === 'laser') {
       SFX.shoot();
       for (let i = 0; i < count; i++) {
         const spread = (i - (count - 1) / 2) * 0.14;
         const a = Math.atan2(dir.y, dir.x) + spread;
         A.projectiles.push({
-          x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18,
+          x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16,
           vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
-          r: 8, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: true, life: 0.55, color: '#ff4d6d', hitSet: new Set()
+          r: 7.5, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: true, life: 0.55, color: '#ff4d6d', hitSet: new Set()
         });
       }
-    } else if (skill.kind === 'heavy') {
+    } else if (weapon.kind === 'heavy') {
       SFX.heavy();
-      const hits = count;
-      for (let h = 0; h < hits; h++) {
+      for (let h = 0; h < count; h++) {
         const ax = p.x + dir.x * (36 + h * 18);
         const ay = p.y + dir.y * (36 + h * 18);
-        A.effects.push({ x: ax, y: ay, r: 44, maxR: 44, life: 0.22, maxLife: 0.22, color: '#ff4d6d' });
-        damageCircle(ax, ay, 48, baseDmg, S.vpDmgMult * (skill.vpMult || 1));
+        A.effects.push({ x: ax, y: ay, r: 44, maxR: 44, life: 0.2, maxLife: 0.2, color: '#ff4d6d' });
+        damageCircle(ax, ay, 48, baseDmg, S.vpDmgMult * (weapon.vpMult || 1));
       }
-    } else if (skill.kind === 'wave') {
+    } else if (weapon.kind === 'wave') {
       SFX.wave();
-      const rad = 82 + (count - 1) * 22;
-      A.effects.push({ x: p.x, y: p.y, r: rad, maxR: rad, life: 0.25, maxLife: 0.25, color: '#38bdf8' });
+      const rad = 84 + (count - 1) * 20;
+      A.effects.push({ x: p.x, y: p.y, r: rad, maxR: rad, life: 0.22, maxLife: 0.22, color: '#38bdf8' });
       damageCircle(p.x, p.y, rad, baseDmg, S.vpDmgMult, true);
-    } else if (skill.kind === 'dash' || skill.kind === 'blink') {
-      SFX.wave();
-      const dist = skill.kind === 'blink' ? 115 : 85;
-      p.x = Math.max(p.r, Math.min(A.w - p.r, p.x + dir.x * dist));
-      p.y = Math.max(p.r + 36, Math.min(A.h - p.r, p.y + dir.y * dist));
-      const rad = skill.kind === 'blink' ? 68 : 42;
-      A.effects.push({ x: p.x, y: p.y, r: rad, maxR: rad, life: 0.22, maxLife: 0.22, color: skill.kind === 'blink' ? '#38bdf8' : '#cbd5e1' });
-      damageCircle(p.x, p.y, rad, baseDmg * (1 + (count - 1) * 0.5), S.vpDmgMult, true);
+    } else if (weapon.kind === 'homing') {
+      SFX.shoot();
+      const total = count * 2;
+      for (let i = 0; i < total; i++) {
+        const a = Math.atan2(dir.y, dir.x) + (i - (total - 1) / 2) * 0.35;
+        A.projectiles.push({
+          x: p.x, y: p.y, vx: Math.cos(a) * 380, vy: Math.sin(a) * 380,
+          r: 6, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: S.allPierce, homing: true, life: 0.9, color: '#38bdf8', hitSet: new Set()
+        });
+      }
     }
   }
 
@@ -1476,48 +1688,58 @@
       if (d <= rad + en.r) {
         applyDamage(en, i, dmg, vpMult);
         if (knockback && en.hp > 0 && d > 0.1) {
-          en.x += ((en.x - cx) / d) * 24;
-          en.y += ((en.y - cy) / d) * 24;
+          en.x += ((en.x - cx) / d) * 22;
+          en.y += ((en.y - cy) / d) * 22;
         }
       }
     }
   }
 
-  function applyDamage(en, idx, dmg, vpMult) {
+  function applyDamage(en, idx, dmg, vpMult, extraVpOnKill = 0) {
     const finalDmg = Math.round(dmg * (en.isVp ? vpMult : 1));
     en.hp -= finalDmg;
-    en.flash = 0.1;
-    A.floatTexts.push({ x: en.x, y: en.y - en.r, text: `${finalDmg}`, color: en.isVp ? '#f472b6' : '#fff', life: 0.45 });
+    en.flash = 0.09;
+    A.floatTexts.push({ x: en.x, y: en.y - en.r, text: `${finalDmg}`, color: en.isVp ? '#f472b6' : '#fff', life: 0.4 });
     SFX.hit();
     if (en.hp <= 0) {
       const S = A.stats;
+      const fLv = getFaithLevel();
+      A.kills++;
+      if (A.kills % 12 === 0) grantActionFaith(1, A.player.x, A.player.y);
+
       if (en.isVp) {
-        const vpGain = G.baptism === 'war' ? 2 : 1;
+        let vpGain = 1 + extraVpOnKill;
+        if (G.baptism === 'war') vpGain += (fLv >= 5 ? 2 : 1);
         A.earnedVp += vpGain;
         A.floatTexts.push({ x: en.x, y: en.y - 16, text: `+${vpGain} VP!`, color: '#c084fc', life: 1.1 });
-        spawnCoins(en.x, en.y, 3 + S.coinBonus + S.modKillGold);
+        let goldDrop = 3 + S.coinBonus;
+        if (G.baptism === 'war' && fLv >= 3) {
+          goldDrop += 4;
+          A.effects.push({ x: en.x, y: en.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#ff4d6d' });
+          damageCircle(en.x, en.y, 120, 45, 1, true);
+        }
+        spawnCoins(en.x, en.y, goldDrop);
+        grantActionFaith(2, en.x, en.y);
         SFX.vpBreak();
       } else {
-        const baseCoin = en.big ? 2 : 1;
-        spawnCoins(en.x, en.y, baseCoin + S.coinBonus + S.modKillGold);
+        const baseCoin = en.tier === 'elite' ? 3 : en.tier === 'big' ? 2 : 1;
+        spawnCoins(en.x, en.y, baseCoin + S.coinBonus);
       }
-      A.effects.push({ x: en.x, y: en.y, r: en.r * 1.8, maxR: en.r * 1.8, life: 0.2, maxLife: 0.2, color: en.isVp ? '#c084fc' : '#fbbf24' });
-      A.enemies.splice(idx, 1);
+      A.effects.push({ x: en.x, y: en.y, r: en.r * 1.6, maxR: en.r * 1.6, life: 0.18, maxLife: 0.18, color: en.isVp ? '#c084fc' : '#fbbf24' });
+      const curIdx = A.enemies.indexOf(en);
+      if (curIdx !== -1) A.enemies.splice(curIdx, 1);
     }
   }
 
   function spawnCoins(x, y, totalVal) {
-    const count = Math.min(5, Math.max(1, totalVal));
+    const count = Math.min(4, Math.max(1, totalVal));
     const per = Math.floor(totalVal / count);
     let rem = totalVal - per * count;
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const val = per + (rem > 0 ? 1 : 0);
       if (rem > 0) rem--;
-      A.coins.push({
-        x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14,
-        val, r: 7, life: 9
-      });
+      A.coins.push({ x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, val, r: 6.5, life: 9 });
     }
   }
 
@@ -1525,28 +1747,24 @@
     if (G.phase !== 'action' || !A) return;
     const dt = Math.min(0.05, (ts - A.lastTs) / 1000);
     A.lastTs = ts;
-
     updateAction(dt);
     drawAction();
-
-    if (A.timeLeft <= 0) {
-      finishActionPhase();
-      return;
-    }
+    if (A.timeLeft <= 0) { finishActionPhase(); return; }
     rafId = requestAnimationFrame(actionLoop);
   }
 
   function updateAction(dt) {
     A.timeLeft = Math.max(0, A.timeLeft - dt);
     A.elapsed += dt;
+    A.overdriveTimer = Math.max(0, A.overdriveTimer - dt);
     const p = A.player;
     const S = A.stats;
+    const odSpeed = A.overdriveTimer > 0 ? 1.4 : 1.0;
+    const odRate = A.overdriveTimer > 0 ? 2.0 : 1.0;
 
-    p.mainCd = Math.max(0, p.mainCd - dt);
-    p.subCd = Math.max(0, p.subCd - dt);
     p.invuln = Math.max(0, p.invuln - dt);
 
-    // Movement input (Keyboard + Virtual Joystick)
+    // Movement
     let mx = 0, my = 0;
     if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) my += 1;
@@ -1556,7 +1774,7 @@
     const mLen = Math.hypot(mx, my);
     if (mLen > 0.05) {
       const norm = Math.min(1, mLen);
-      const speed = 205 * S.speedMult;
+      const speed = 215 * S.speedMult * odSpeed;
       p.fx = mx / mLen; p.fy = my / mLen;
       p.x += p.fx * speed * norm * dt;
       p.y += p.fy * speed * norm * dt;
@@ -1564,11 +1782,30 @@
     p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x));
     p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y));
 
-    // Spawning
+    // SEMI-AUTO WEAPONS (Vampire Survivors style)
+    if (S.mainItem) {
+      p.mainCd -= dt * odRate;
+      if (p.mainCd <= 0 && A.enemies.length > 0) {
+        fireAutoWeapon(S.mainItem);
+        p.mainCd = Math.max(0.16, S.mainItem.cd * S.cdMult);
+      }
+    }
+    if (S.subItem) {
+      p.subCd -= dt * odRate;
+      if (p.subCd <= 0 && A.enemies.length > 0) {
+        fireAutoWeapon(S.subItem);
+        p.subCd = Math.max(0.18, S.subItem.cd * S.cdMult);
+      }
+    }
+
+    // Round-scaling swarm spawning!
+    const maxEnemies = Math.min(38, 9 + G.round * 4);
+    const spawnInterval = Math.max(0.32, 1.15 - G.round * 0.11);
+    const spawnBatch = G.round >= 6 ? 3 : G.round >= 3 ? 2 : 1;
     A.spawnTimer -= dt;
-    if (A.spawnTimer <= 0 && A.enemies.length < 14) {
-      spawnEnemy(false);
-      A.spawnTimer = 1.25;
+    if (A.spawnTimer <= 0 && A.enemies.length < maxEnemies) {
+      for (let b = 0; b < spawnBatch && A.enemies.length < maxEnemies; b++) spawnEnemy(false);
+      A.spawnTimer = spawnInterval;
     }
     if (!A.vpSpawned1 && A.elapsed >= 3.0) { A.vpSpawned1 = true; spawnEnemy(true); }
     if (!A.vpSpawned2 && A.elapsed >= 10.0) { A.vpSpawned2 = true; spawnEnemy(true); }
@@ -1576,6 +1813,21 @@
     // Projectiles
     for (let i = A.projectiles.length - 1; i >= 0; i--) {
       const pr = A.projectiles[i];
+      if (pr.homing && A.enemies.length > 0) {
+        let best = null, bd = 260;
+        for (const en of A.enemies) {
+          if (pr.hitSet.has(en)) continue;
+          const d = Math.hypot(en.x - pr.x, en.y - pr.y);
+          if (d < bd) { bd = d; best = en; }
+        }
+        if (best) {
+          const sp = Math.hypot(pr.vx, pr.vy) || 380;
+          const tx = ((best.x - pr.x) / Math.max(1, bd)) * sp;
+          const ty = ((best.y - pr.y) / Math.max(1, bd)) * sp;
+          pr.vx += (tx - pr.vx) * 6 * dt;
+          pr.vy += (ty - pr.vy) * 6 * dt;
+        }
+      }
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
       if (pr.life <= 0 || pr.x < -20 || pr.x > A.w + 20 || pr.y < -20 || pr.y > A.h + 20) {
         A.projectiles.splice(i, 1); continue;
@@ -1600,9 +1852,9 @@
       en.x += (dx / d) * en.speed * dt;
       en.y += (dy / d) * en.speed * dt;
       if (d < p.r + en.r && p.invuln <= 0) {
-        p.invuln = 0.8;
-        p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 28));
-        p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 28));
+        p.invuln = 0.75;
+        p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 26));
+        p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 26));
         if (A.earnedGold > 0) {
           A.earnedGold = Math.max(0, A.earnedGold - 1);
           A.floatTexts.push({ x: p.x, y: p.y - 20, text: '-1G', color: '#ff4d6d', life: 0.7 });
@@ -1617,20 +1869,14 @@
       c.life -= dt;
       const dx = p.x - c.x, dy = p.y - c.y;
       const d = Math.hypot(dx, dy) || 1;
-      if (d < S.magnetRange) {
-        c.x += (dx / d) * 340 * dt;
-        c.y += (dy / d) * 340 * dt;
-      }
+      if (d < S.magnetRange) { c.x += (dx / d) * 360 * dt; c.y += (dy / d) * 360 * dt; }
       if (d < p.r + c.r + 6) {
         A.earnedGold += c.val;
         SFX.coin();
         A.coins.splice(i, 1);
-      } else if (c.life <= 0) {
-        A.coins.splice(i, 1);
-      }
+      } else if (c.life <= 0) A.coins.splice(i, 1);
     }
 
-    // Effects & float texts
     for (let i = A.effects.length - 1; i >= 0; i--) {
       A.effects[i].life -= dt;
       if (A.effects[i].life <= 0) A.effects.splice(i, 1);
@@ -1641,109 +1887,89 @@
       if (A.floatTexts[i].life <= 0) A.floatTexts.splice(i, 1);
     }
 
-    // Update Action HUD
     const timerEl = document.getElementById('action-timer');
     timerEl.textContent = `${A.timeLeft.toFixed(1)}s`;
     timerEl.className = 'timer-pill' + (A.timeLeft <= 4 ? ' urgent' : '');
     document.getElementById('action-gold').textContent = `+${A.earnedGold}G`;
     document.getElementById('action-vp').textContent = `+${A.earnedVp}VP`;
-
-    const mainMax = S.mainItem ? Math.max(0.15, S.mainItem.cd * S.cdMult) : 1;
-    const subMax = S.subItem ? Math.max(0.15, S.subItem.cd * S.cdMult) : 1;
-    document.getElementById('cd-main').style.height = `${(p.mainCd / mainMax) * 100}%`;
-    document.getElementById('cd-sub').style.height = `${(p.subCd / subMax) * 100}%`;
+    if (G.baptism) {
+      document.getElementById('action-faith').textContent = `Lv.${getFaithLevel()} (+${A.earnedFaith})`;
+    }
   }
 
   function drawAction() {
     ctx.clearRect(0, 0, A.w, A.h);
-    // Subtle tactical grid
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
     ctx.lineWidth = 1;
-    const step = 40;
-    for (let x = 0; x < A.w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, A.h); ctx.stroke(); }
-    for (let y = 0; y < A.h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(A.w, y); ctx.stroke(); }
+    for (let x = 0; x < A.w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, A.h); ctx.stroke(); }
+    for (let y = 0; y < A.h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(A.w, y); ctx.stroke(); }
 
-    // Effects
     A.effects.forEach(ef => {
       const alpha = Math.max(0, ef.life / ef.maxLife);
-      ctx.save();
-      ctx.globalAlpha = alpha * 0.45;
-      ctx.fillStyle = ef.color;
-      ctx.beginPath();
-      ctx.arc(ef.x, ef.y, ef.r * (1.15 - alpha * 0.2), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = alpha * 0.42; ctx.fillStyle = ef.color;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (1.15 - alpha * 0.2), 0, Math.PI * 2); ctx.fill(); ctx.restore();
     });
 
-    // Coins
     A.coins.forEach(c => {
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.5; ctx.stroke();
     });
 
-    // Enemies
     A.enemies.forEach(en => {
-      ctx.save();
-      ctx.translate(en.x, en.y);
+      ctx.save(); ctx.translate(en.x, en.y);
       if (en.isVp) {
-        // Golden Diamond VP Target
         ctx.fillStyle = en.flash > 0 ? '#fff' : '#c084fc';
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(0, -en.r); ctx.lineTo(en.r, 0); ctx.lineTo(0, en.r); ctx.lineTo(-en.r, 0);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -en.r); ctx.lineTo(en.r, 0); ctx.lineTo(0, en.r); ctx.lineTo(-en.r, 0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (en.tier === 'elite') {
+        ctx.fillStyle = en.flash > 0 ? '#fff' : '#ef4444';
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.fillRect(-en.r, -en.r, en.r * 2, en.r * 2);
+        ctx.strokeRect(-en.r, -en.r, en.r * 2, en.r * 2);
+      } else if (en.tier === 'fast') {
+        ctx.fillStyle = en.flash > 0 ? '#fff' : '#facc15';
+        ctx.beginPath(); ctx.moveTo(0, -en.r); ctx.lineTo(en.r, en.r); ctx.lineTo(-en.r, en.r); ctx.closePath(); ctx.fill();
       } else {
-        ctx.fillStyle = en.flash > 0 ? '#fff' : (en.big ? '#f97316' : '#fb7185');
+        ctx.fillStyle = en.flash > 0 ? '#fff' : (en.tier === 'big' ? '#f97316' : '#fb7185');
         ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
       }
-      // HP bar
       const bw = en.r * 2;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(-bw / 2, -en.r - 9, bw, 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(-bw / 2, -en.r - 8, bw, 3.5);
       ctx.fillStyle = en.isVp ? '#fbbf24' : '#34d399';
-      ctx.fillRect(-bw / 2, -en.r - 9, bw * Math.max(0, en.hp / en.maxHp), 4);
+      ctx.fillRect(-bw / 2, -en.r - 8, bw * Math.max(0, en.hp / en.maxHp), 3.5);
       ctx.restore();
     });
 
-    // Projectiles
     A.projectiles.forEach(pr => {
       ctx.fillStyle = pr.color;
       ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Player
     const p = A.player;
-    ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.save(); ctx.translate(p.x, p.y);
+    if (A.overdriveTimer > 0) {
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, p.r + 7, 0, Math.PI * 2); ctx.stroke();
+    }
     if (p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0) ctx.globalAlpha = 0.45;
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-    // Facing indicator
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(p.fx * 11, p.fy * 11, 4, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Floating texts
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     A.floatTexts.forEach(ft => {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, ft.life * 2);
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x, ft.y);
-      ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 2); ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
     });
 
-    // Virtual joystick indicator
     if (joy.active) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 44, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
-      ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 46, joy.sy + joy.dy * 46, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 44, joy.sy + joy.dy * 44, 17, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   }
@@ -1756,13 +1982,18 @@
     document.getElementById('action-phase').classList.remove('active');
     document.getElementById('custom-phase').classList.add('active');
 
+    const fLv = getFaithLevel();
     const logs = [];
-    const roundGold = A.earnedGold + (G.baptism === 'wealth' ? 2 : 0);
-    G.gold += roundGold;
-    G.directVp += A.earnedVp;
-    logs.push(`🎮 あなた：アクションで <strong>+${A.earnedGold}G</strong>${G.baptism === 'wealth' ? '（富の神+2G）' : ''}、直接 <strong>+${A.earnedVp}VP</strong> を獲得！`);
+    let actionGold = A.earnedGold;
+    if (G.baptism === 'wealth' && fLv >= 5) actionGold *= 2;
+    const wealthBonus = G.baptism === 'wealth' ? (fLv >= 3 ? 4 : 2) : 0;
+    const wealthAutoVp = (G.baptism === 'wealth' && fLv >= 5) ? 1 : 0;
 
-    // CPU Rival Turn
+    G.gold += actionGold + wealthBonus;
+    G.directVp += A.earnedVp + wealthAutoVp;
+
+    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong> 撃破 → <strong>+${actionGold}G</strong>${wealthBonus ? `（富の神+${wealthBonus}G）` : ''}、直接 <strong>+${A.earnedVp + wealthAutoVp}VP</strong>${G.baptism ? `、信仰 <strong>+${A.earnedFaith}</strong>（現在Lv.${fLv}）` : ''}`);
+
     const cpuLogs = runCpuTurn();
     logs.push(...cpuLogs);
 
@@ -1780,11 +2011,10 @@
       btn.textContent = 'もう一度プレイする';
     } else {
       title.textContent = `ラウンド ${G.round} リザルト`;
-      btn.textContent = `ラウンド ${G.round + 1} のカスタム画面へ`;
+      btn.textContent = `ラウンド ${G.round + 1} の編成画面へ`;
     }
 
-    const logBox = document.getElementById('result-logs');
-    logBox.innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+    document.getElementById('result-logs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
     modal.classList.add('open');
     renderHud();
   }
@@ -1792,27 +2022,24 @@
   function runCpuTurn() {
     const c = G.cpu;
     const logs = [];
-    const earned = 3 + Math.floor(c.econPower * 1.6) + Math.floor(Math.random() * 3) + (c.baptism === 'wealth' ? 2 : 0);
+    const earned = 3 + Math.floor(c.econPower * 1.6) + Math.floor(Math.random() * 3) + (c.baptism === 'wealth' ? 2 + c.faithLevel : 0);
     c.gold += earned;
 
-    // CPU direct VP from VP target based on combat power
     const targetChance = Math.min(0.85, 0.25 + c.combatPower * 0.14);
     if (Math.random() < targetChance) {
-      const gain = c.baptism === 'war' ? 2 : 1;
+      const gain = c.baptism === 'war' ? (c.faithLevel >= 5 ? 3 : 2) : 1;
       c.vp += gain;
-      logs.push(`🤖 CPU：アクションでVPターゲットを撃破（<strong>+${gain}VP</strong>）`);
+      if (c.baptism && c.faithLevel < 5 && Math.random() < 0.6) c.faithLevel++;
+      logs.push(`🤖 CPU：VPターゲットを撃破（<strong>+${gain}VP</strong>）`);
     }
 
-    // CPU Baptism at >= 8G
     if (!c.baptism && c.gold >= 8) {
       c.gold -= 8;
       const pick = ['wealth', 'war', 'craft'][Math.floor(Math.random() * 3)];
-      c.baptism = pick;
-      const gName = GODS.find(g => g.id === pick).name;
-      logs.push(`🤖 CPU：8Gを捧げて<strong>「${gName}」</strong>を受けた！`);
+      c.baptism = pick; c.faithLevel = 1;
+      logs.push(`🤖 CPU：8Gを捧げて<strong>「${GODS.find(g => g.id === pick).name}」</strong>を受けた！`);
     }
 
-    // CPU Market purchases (up to 2 buys per turn)
     for (let step = 0; step < 2; step++) {
       const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 5;
       if (rushVp) {
@@ -1832,18 +2059,14 @@
           continue;
         }
       }
-      // Otherwise buy a supply item
       const affordable = G.supplyIds.filter(id => G.marketStock[id] > 0 && CATALOG[id].cost <= c.gold);
       if (affordable.length > 0 && c.boughtCount < 6) {
         const pickId = affordable[Math.floor(Math.random() * affordable.length)];
         const item = CATALOG[pickId];
         c.gold -= item.cost; G.marketStock[pickId]--; c.boughtCount++;
-        if (item.color === 'yellow') c.econPower += 1.2;
-        else c.combatPower += 1.1;
+        if (item.color === 'yellow') c.econPower += 1.2; else c.combatPower += 1.1;
         logs.push(`🤖 CPU：マーケットから「${item.name}」を購入`);
-      } else {
-        break;
-      }
+      } else break;
     }
     if (logs.length === 0) logs.push('🤖 CPU：資金を温存した');
     return logs;
@@ -1872,18 +2095,14 @@
   });
 
   document.getElementById('btn-launch').addEventListener('click', startActionPhase);
+  document.getElementById('btn-pray').addEventListener('click', prayForFaith);
 
   document.getElementById('btn-result-next').addEventListener('click', () => {
     unlockAudio(); SFX.click();
     document.getElementById('result-modal').classList.remove('open');
-    if (G.gameOver) {
-      initGame();
-      return;
-    }
+    if (G.gameOver) { initGame(); return; }
     G.round++;
     drawForRound();
-    autoEquipStarterIfEmpty();
-    // Switch back to loadout tab
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-loadout'));
     renderAll();
@@ -1895,16 +2114,17 @@
 
   document.getElementById('btn-stock').addEventListener('click', () => {
     unlockAudio(); SFX.click();
+    const eqList = getAllEquippedInstances();
     document.getElementById('stock-summary').textContent =
-      `ストック:${G.stock.length} / 提示中:${G.offered.length} / 冷却中:${G.cooldown.length} / 祭壇:${G.altar.length}`;
-    const list = document.getElementById('stock-list');
+      `装備中:${eqList.length} / ストック:${G.stock.length} / 提示中:${G.offered.length} / 冷却中:${G.cooldown.length} / 祭壇:${G.altar.length}`;
     const groups = [
+      { label: '⚙️ 永続装備中（解除2G）', arr: eqList },
       { label: '📦 ストック（未抽選）', arr: G.stock },
       { label: '⚡ 提示中', arr: G.offered },
       { label: '❄️ クールダウン（使用済）', arr: G.cooldown },
       { label: '⛩️ 祭壇（汚染回避VP）', arr: G.altar }
     ];
-    list.innerHTML = groups.map(g => {
+    document.getElementById('stock-list').innerHTML = groups.map(g => {
       const names = g.arr.length ? g.arr.map(x => `${COLOR_META[CATALOG[x.id].color].label}${CATALOG[x.id].name}`).join('、') : 'なし';
       return `<div class="log-item"><strong>${g.label} (${g.arr.length})</strong><br>${names}</div>`;
     }).join('');
@@ -1913,13 +2133,10 @@
   document.getElementById('btn-stock-close').addEventListener('click', () => {
     document.getElementById('stock-modal').classList.remove('open');
   });
-
   document.getElementById('btn-mute').addEventListener('click', () => {
-    unlockAudio();
-    muted = !muted;
+    unlockAudio(); muted = !muted;
     document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
   });
-
   document.getElementById('btn-help').addEventListener('click', () => {
     unlockAudio(); SFX.click();
     document.getElementById('help-modal').classList.add('open');
@@ -1928,9 +2145,7 @@
     document.getElementById('help-modal').classList.remove('open');
   });
 
-  window.onload = () => {
-    initGame();
-  };
+  window.onload = () => { initGame(); };
 })();
 </script>
 </body>
