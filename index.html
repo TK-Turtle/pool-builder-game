@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LINK ARENA v0.4 — Pool Builder</title>
+<title>LINK ARENA v0.5 — 資源覇権の傭兵</title>
 <style>
   :root {
     --bg: #0b0f1a;
@@ -44,13 +44,13 @@
   /* Top HUD */
   .top-bar {
     background: var(--panel); border-bottom: 1px solid var(--border);
-    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    padding: 7px 10px; display: flex; flex-direction: column; gap: 5px;
     flex-shrink: 0; z-index: 10;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .brand { font-weight: 800; font-size: 13px; color: #fff; display: flex; align-items: center; gap: 5px; overflow: hidden; }
   .pill {
-    font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
     background: var(--panel-2); border: 1px solid var(--border); color: var(--text); white-space: nowrap;
   }
   .pill.gold { color: var(--yellow); border-color: rgba(251,191,36,0.4); }
@@ -62,33 +62,32 @@
   }
   .icon-btn:active { transform: scale(0.95); }
 
-  /* VP Race Bar */
+  /* Hegemony Race Bar */
   .race-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .race-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
-  .race-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+  .race-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; margin-bottom: 3px; gap: 4px; }
   .race-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
   .race-fill-you { height: 100%; background: linear-gradient(90deg, #38bdf8, #c084fc); transition: width 0.3s; }
   .race-fill-cpu { height: 100%; background: linear-gradient(90deg, #fb7185, #f97316); transition: width 0.3s; }
 
-  /* Phases */
   .phase { flex: 1; display: none; flex-direction: column; overflow: hidden; position: relative; }
   .phase.active { display: flex; }
 
-  /* Tabs */
+  /* 4 Compact Tabs */
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-    padding: 8px 10px 6px; background: var(--bg); flex-shrink: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    padding: 7px 10px 5px; background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
     background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-    padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.15s;
+    padding: 8px 4px; border-radius: 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 3px; transition: all 0.15s; white-space: nowrap;
   }
   .tab-btn.active {
     background: var(--accent); border-color: #818cf8; color: #fff;
     box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
   }
-  .tab-badge { font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 999px; }
+  .tab-badge { font-size: 9.5px; background: rgba(0,0,0,0.3); padding: 1px 4px; border-radius: 999px; }
 
   .tab-content { flex: 1; overflow-y: auto; padding: 6px 10px 16px; -webkit-overflow-scrolling: touch; }
   .tab-pane { display: none; flex-direction: column; gap: 10px; }
@@ -99,18 +98,22 @@
     padding: 10px; display: flex; flex-direction: column; gap: 8px;
   }
   .sec-title {
-    font-size: 12px; font-weight: 800; color: var(--muted);
+    font-size: 11.5px; font-weight: 800; color: var(--muted);
     display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
   }
 
-  /* Loadout Grids */
+  /* Grids */
   .weapon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .passive-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  @media (min-width: 640px) { .passive-grid { grid-template-columns: repeat(4, 1fr); } }
+  .facility-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+  @media (min-width: 640px) {
+    .passive-grid { grid-template-columns: repeat(4, 1fr); }
+    .facility-grid { grid-template-columns: repeat(3, 1fr); }
+  }
 
   .slot-box {
     background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
-    padding: 7px 8px; min-height: 68px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 7px 8px; min-height: 66px; display: flex; flex-direction: column; justify-content: space-between;
   }
   .slot-box.filled { border-style: solid; }
   .slot-label { font-size: 10px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
@@ -126,12 +129,12 @@
   .link-strip {
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.35);
-    border-radius: 10px; padding: 7px 9px; font-size: 11px;
+    border-radius: 10px; padding: 6px 9px; font-size: 11px;
   }
   .skill-strip {
     display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
     background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
-    border-radius: 10px; padding: 7px 9px; font-size: 11px;
+    border-radius: 10px; padding: 6px 9px; font-size: 11px;
   }
   .link-chip {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
@@ -148,14 +151,8 @@
     transition: transform 0.1s, border-color 0.15s;
   }
   .mod-tile:active { transform: scale(0.97); }
-  .mod-tile.selected-skill {
-    border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset;
-    background: rgba(52, 211, 153, 0.14);
-  }
-  .mod-tile.held {
-    border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset;
-    background: rgba(56, 189, 248, 0.12);
-  }
+  .mod-tile.selected-skill { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; background: rgba(52, 211, 153, 0.14); }
+  .mod-tile.held { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; background: rgba(56, 189, 248, 0.12); }
   .mod-tile.vp-pollute { border-color: rgba(192, 132, 252, 0.5); background: var(--vp-bg); opacity: 0.85; cursor: default; }
   .mod-tile.noise-pollute { border-color: rgba(148, 163, 184, 0.5); background: var(--noise-bg); opacity: 0.85; cursor: default; }
   .mod-tile.linkable { box-shadow: 0 0 10px rgba(251, 191, 36, 0.22); }
@@ -169,9 +166,9 @@
   .c-noise { background: var(--noise-bg); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.5); }
 
   .mod-type { font-size: 10px; font-weight: 700; color: var(--muted); }
-  .mod-name { font-size: 13px; font-weight: 800; color: #fff; }
-  .mod-desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
-  .mod-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 4px; }
+  .mod-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .mod-desc { font-size: 10.5px; color: var(--muted); line-height: 1.32; }
+  .mod-actions { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 4px; gap: 4px; }
   .mini-btn {
     font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 6px;
     border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
@@ -180,6 +177,13 @@
   .mini-btn.buy-btn { background: var(--yellow); color: #0b0f1a; border-color: var(--yellow); }
   .mini-btn.jam-btn { background: #fb923c; color: #0b0f1a; border-color: #fb923c; }
   .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Facility Card */
+  .fac-card {
+    background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .fac-lv { font-size: 11px; font-weight: 900; color: var(--green); }
 
   /* Baptism & Faith */
   .god-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
@@ -210,8 +214,8 @@
   .launch-info { font-size: 11px; color: var(--muted); line-height: 1.3; }
   .launch-btn {
     background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-    border: none; border-radius: 12px; padding: 12px 18px;
-    font-size: 14px; font-weight: 900; cursor: pointer;
+    border: none; border-radius: 12px; padding: 11px 16px;
+    font-size: 13.5px; font-weight: 900; cursor: pointer;
     box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); white-space: nowrap;
   }
   .launch-btn:active { transform: scale(0.97); }
@@ -289,14 +293,14 @@
   <header class="top-bar">
     <div class="top-row">
       <div class="brand">
-        <span>⚡ LINK ARENA</span>
+        <span>⚔️ 資源覇権の傭兵</span>
         <span class="pill" id="round-pill">R1</span>
         <span class="pill gold" id="gold-pill">💰 0G</span>
         <span class="pill baptism" id="baptism-pill" style="display:none;"></span>
         <span class="pill jam" id="jam-pill" style="display:none;">⚡妨害中</span>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
-        <button class="icon-btn" id="btn-stock" title="ストック確認">📦</button>
+        <button class="icon-btn" id="btn-stock" title="山・プール確認">📦</button>
         <button class="icon-btn" id="btn-mute" title="音声切替">🔊</button>
         <button class="icon-btn" id="btn-help" title="ルール説明">?</button>
       </div>
@@ -304,101 +308,119 @@
     <div class="race-wrap">
       <div class="race-box">
         <div class="race-head">
-          <span style="color:#38bdf8;">YOU</span>
-          <span id="you-vp-text">1 / 20 VP</span>
+          <span style="color:#38bdf8;" id="you-nation-label">フリー傭兵</span>
+          <span id="you-vp-text">1 / 20 覇権</span>
         </div>
         <div class="race-track"><div class="race-fill-you" id="you-vp-bar" style="width:5%;"></div></div>
       </div>
       <div class="race-box">
         <div class="race-head">
-          <span style="color:#fb7185;">CPUライバル <span id="cpu-gold-hint" style="color:var(--yellow); font-weight:700;"></span></span>
-          <span id="cpu-vp-text">1 / 20 VP</span>
+          <span style="color:#fb7185;" id="cpu-nation-label">敵国陣営 <span id="cpu-gold-hint" style="color:var(--yellow);"></span></span>
+          <span id="cpu-vp-text">1 / 20 覇権</span>
         </div>
         <div class="race-track"><div class="race-fill-cpu" id="cpu-vp-bar" style="width:5%;"></div></div>
       </div>
     </div>
   </header>
 
-  <!-- PHASE A: CUSTOM & MARKET -->
+  <!-- PHASE A: CUSTOM / NATION / MARKET / FACTION -->
   <section id="custom-phase" class="phase active">
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="loadout">⚙️ 装備＆スキル <span class="tab-badge" id="badge-draw">6</span></button>
-      <button class="tab-btn" data-tab="market">🛒 マーケット <span class="tab-badge" id="badge-gold">0G</span></button>
-      <button class="tab-btn" data-tab="baptism">✨ 神の洗礼 <span class="tab-badge" id="badge-baptism">8G</span></button>
+      <button class="tab-btn active" data-tab="loadout">⚙️ 編成 <span class="tab-badge" id="badge-draw">6</span></button>
+      <button class="tab-btn" data-tab="nation">🏰 国家 <span class="tab-badge" id="badge-fac">Lv0</span></button>
+      <button class="tab-btn" data-tab="market">🛒 闇市 <span class="tab-badge" id="badge-gold">0G</span></button>
+      <button class="tab-btn" data-tab="baptism">✨ 陣営 <span class="tab-badge" id="badge-baptism">8G</span></button>
     </nav>
 
     <div class="tab-content">
-      <!-- Tab 1: Loadout & Skills -->
+      <!-- Tab 1: Loadout -->
       <div id="pane-loadout" class="tab-pane active">
         <div class="sec-card">
           <div class="sec-title">
-            <span>永続装備：メイン武器・サブ武器・パッシブ（解除 2G）</span>
+            <span>傭兵装備（解除 2G）</span>
             <span id="link-status" style="color:var(--yellow);"></span>
           </div>
           <div class="weapon-grid">
             <div class="slot-box" id="slot-main"></div>
             <div class="slot-box" id="slot-sub"></div>
           </div>
-          <div style="font-size:11px; font-weight:800; color:var(--muted); margin-top:2px;" id="passive-slots-header">
-            パッシブスキル枠（1 / 1・マーケットで拡張可）
+          <div style="font-size:11px; font-weight:800; color:var(--muted);" id="passive-slots-header">
+            パッシブ枠（0 / 1・兵器廠で最大4枠へ拡張）
           </div>
           <div class="passive-grid" id="passive-slots-grid"></div>
           <div class="link-strip">
-            <span style="font-weight:800; color:#a5b4fc;">🔗 同系統リンク拡張パッシブ（解除 2G）：</span>
-            <span id="link-extras-list" style="color:var(--muted);">メイン武器と同色または⚪白のパッシブを枠上限を超えて追加装着可</span>
+            <span style="font-weight:800; color:#a5b4fc;">🔗 リンク拡張パッシブ（解除2G）：</span>
+            <span id="link-extras-list" style="color:var(--muted);">メイン武器と同色/⚪白を追加装着可</span>
           </div>
           <div class="skill-strip">
-            <span style="font-weight:800; color:var(--green);">⚡ 今ラウンドの使い切りスキル（基本2枠＋同色リンク）：</span>
+            <span style="font-weight:800; color:var(--green);">⚡ 今Rの使い切りスキル（基本2枠＋同色リンク）：</span>
             <span id="round-skills-list" style="color:var(--muted);">下の提示から選択（着脱無料・使用後冷却へ）</span>
           </div>
         </div>
 
         <div class="sec-card">
           <div class="sec-title">
-            <span>今回のランダム提示（装備は永続装着／スキルは今R持込）</span>
-            <span id="pool-counts">ストック: 0 / 冷却: 0</span>
+            <span>今回のランダム提示</span>
+            <span id="pool-counts" style="color:var(--text);">山: 0</span>
           </div>
           <div class="module-grid" id="offered-grid"></div>
         </div>
       </div>
 
-      <!-- Tab 2: Market -->
-      <div id="pane-market" class="tab-pane">
+      <!-- Tab 2: Nation (Facilities, Territory Expansion, Sabotage) -->
+      <div id="pane-nation" class="tab-pane">
         <div class="sec-card">
           <div class="sec-title">
-            <span>常設：VPコア・枠拡張・妨害工作・解体</span>
-            <span style="color:var(--yellow);" id="market-gold-note">所持: 0G</span>
+            <span>🏭 生産設備の拡充（内政＆戦場支援を永続強化）</span>
+            <span style="color:var(--yellow);" id="nation-gold-note">所持: 0G</span>
           </div>
-          <div class="module-grid" id="market-fixed-grid"></div>
+          <div class="facility-grid" id="facility-grid"></div>
         </div>
         <div class="sec-card">
           <div class="sec-title">
-            <span>今回のランダムサプライ（8種・CPUと共有）</span>
-            <span>在庫各4</span>
+            <span>🚩 領土拡大（覇権点獲得・兵站負荷が山に混入） ＆ 敵国妨害</span>
           </div>
-          <div class="module-grid" id="market-supply-grid"></div>
+          <div class="module-grid" id="territory-grid"></div>
         </div>
       </div>
 
-      <!-- Tab 3: Baptism & Faith -->
+      <!-- Tab 3: Black Market (Random Supply + Trash) -->
+      <div id="pane-market" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>🛒 闇市ランダムサプライ（8種・敵国と共有）</span>
+            <span style="color:var(--yellow);" id="market-gold-note">所持: 0G</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">
+            薄山（圧縮・回転率）で攻めるか、強パーツを大量投入して厚山（高比率・物量）で押すかを見極めましょう。
+          </div>
+          <div class="module-grid" id="market-supply-grid"></div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-title"><span>🔧 山の圧縮（パーツ解体）</span></div>
+          <div id="trash-card-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Faction Contract & Baptism & Faith -->
       <div id="pane-baptism" class="tab-pane">
         <div class="sec-card" id="baptism-intro-card">
-          <div class="sec-title"><span>中盤の転換点：神の洗礼 ＆ 信仰レベル（Lv.1〜Lv.5）</span></div>
+          <div class="sec-title"><span>✨ 陣営契約 ＆ 神の洗礼（試合中1回・8G）</span></div>
           <div style="font-size:12px; color:var(--muted); line-height:1.45;">
-            試合中1回、<strong>8G</strong>を捧げて1柱の洗礼を受けると<strong style="color:var(--vp);">高位VPコア（+4VP）</strong>が解禁され、<strong>信仰レベル</strong>が解放されます。以降、同色スキル使用・VP標的撃破・25体撃破・奉納で信仰を貯めると強力な加護が解放されます。
+            いずれかの国家と契約し、その国が奉じる神の洗礼を受けると<strong style="color:var(--vp);">「王都・聖域要塞（+4覇権点）」</strong>と<strong>信仰レベル（Lv.1〜Lv.5）</strong>が解禁されます。所属した国が先に覇権点20へ到達すると勝利です。
           </div>
           <div class="god-grid" id="god-grid"></div>
         </div>
         <div class="sec-card" id="faith-panel" style="display:none;">
           <div class="sec-title">
-            <span id="faith-title">✨ 信仰ステータス</span>
+            <span id="faith-title">✨ 陣営＆信仰ステータス</span>
             <span id="faith-progress-text" style="color:var(--pink);"></span>
           </div>
           <div class="race-track" style="height:10px;">
             <div id="faith-bar" style="height:100%; background:linear-gradient(90deg, #ec4899, #fbbf24); width:0%; transition:width 0.3s;"></div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span style="font-size:11px; color:var(--muted);">同色スキル(+1/R最大2) / VP標的(+1) / 25体撃破(+1)</span>
+            <span style="font-size:11px; color:var(--muted);">同色スキル(+1/R上限2) / 拠点制圧(+1) / 25体撃破(+1) / 神殿自動信仰</span>
             <button class="mini-btn buy-btn" id="btn-pray" style="padding:7px 12px; font-size:11px;">🙏 奉納する (6G → 信仰+2)</button>
           </div>
           <div class="faith-ladder" id="faith-ladder"></div>
@@ -407,7 +429,7 @@
     </div>
 
     <div class="launch-bar">
-      <div class="launch-info" id="launch-summary">準備完了</div>
+      <div class="launch-info" id="launch-summary">出撃準備完了</div>
       <button class="launch-btn" id="btn-launch">⚔️ 出撃 (18秒)</button>
     </div>
   </section>
@@ -419,12 +441,12 @@
       <div class="action-stats">
         <span class="pill" id="action-wave" style="color:#fda4af;">Wave 1</span>
         <span class="pill gold" id="action-gold">+0G</span>
-        <span class="pill" style="color:var(--vp); border-color:rgba(192,132,252,0.5);" id="action-vp">+0VP</span>
-        <span class="pill baptism" id="action-faith" style="display:none;">+0信仰</span>
+        <span class="pill" style="color:var(--vp); border-color:rgba(192,132,252,0.5);" id="action-vp">+0覇権</span>
+        <span class="pill baptism" id="action-faith" style="display:none;">Lv.1</span>
       </div>
     </div>
     <canvas id="arena-canvas"></canvas>
-    <div class="stick-hint">ドラッグ / WASDで移動（武器は自動攻撃！）</div>
+    <div class="stick-hint">ドラッグ / WASDで移動（武器＆支援ドローン自動攻撃）</div>
     <div class="skill-bar" id="action-skill-bar"></div>
   </section>
 </div>
@@ -434,14 +456,14 @@
   <div class="modal-box">
     <h2 class="modal-title" id="result-title">ラウンド終了</h2>
     <div class="log-list" id="result-logs"></div>
-    <button class="primary-btn" id="btn-result-next">次のカスタムフェーズへ</button>
+    <button class="primary-btn" id="btn-result-next">次の編成画面へ</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="trash-modal">
   <div class="modal-box">
     <h2 class="modal-title" id="trash-modal-title">🔧 パーツ解体（7G）</h2>
-    <div style="font-size:12px; color:var(--muted);">所持プール（ストック／冷却中）から永久削除するパーツを1つ選んでください（VPコア不可）。</div>
+    <div style="font-size:12px; color:var(--muted);">ストック／冷却中から永久削除するパーツを1つ選んでください（領土・ノイズ不可）。</div>
     <div class="module-grid" id="trash-list"></div>
     <button class="secondary-btn" id="btn-trash-cancel">キャンセル</button>
   </div>
@@ -449,7 +471,7 @@
 
 <div class="modal-backdrop" id="stock-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📦 所持プール一覧</h2>
+    <h2 class="modal-title">📦 山・所持プール一覧</h2>
     <div id="stock-summary" style="font-size:12px; color:var(--muted);"></div>
     <div class="log-list" id="stock-list"></div>
     <button class="primary-btn" id="btn-stock-close">閉じる</button>
@@ -458,12 +480,12 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">⚡ LINK ARENA v0.4 遊び方</h2>
+    <h2 class="modal-title">⚔️ 資源覇権の傭兵 v0.5 遊び方</h2>
     <div class="log-list">
-      <div class="log-item"><strong>1. 4種構成</strong>：<strong>メイン武器・サブ武器・パッシブスキル</strong>（永続装備・解除2G）と、<strong>使い切りスキル</strong>（着脱無料・1回限り発動）を組み合わせて戦います。未装備でも「素手」で自動攻撃できます。</div>
-      <div class="log-item"><strong>2. パッシブ枠拡張</strong>：マーケットの「パッシブ枠拡張（5G/8G/11G）」で基本パッシブ枠を最大4枠まで増やせます。さらにメイン武器と同色／⚪白のパッシブはリンク拡張で何個でも追加装備可能です。</div>
-      <div class="log-item"><strong>3. 進行妨害</strong>：マーケットの「妨害工作（4G）」や妨害系使い切りスキル（ノイズジャマー／ゴールドドレイン／タイムロック）でCPUの資金やVP獲得を妨害できます。CPUからも一時ノイズが飛んでくることがあります。</div>
-      <div class="log-item"><strong>4. 神の洗礼＆信仰レベル</strong>：8Gで洗礼後、同色スキル・VP標的撃破・25体撃破・奉納（6G）で信仰を貯めてLv.5を目指しましょう。</div>
+      <div class="log-item"><strong>1. 目標</strong>：フリー傭兵として資源を稼ぎ、中盤に8Gで<strong>陣営契約＆神の洗礼</strong>を実行。所属した国が敵国より先に<strong>覇権点 20</strong>へ到達すれば勝利！</div>
+      <div class="log-item"><strong>2. 国家拡充（🏰国家タブ）</strong>：<strong>採掘場</strong>（毎R自動資源＆泥率UP）、<strong>兵器廠</strong>（パッシブ枠拡張＆<strong>戦場へ味方ドローン出撃</strong>）、<strong>神殿</strong>（自動信仰＆領土汚染の隔離枠）を育てて戦闘と内政を連動強化します。</div>
+      <div class="log-item"><strong>3. 薄山（圧縮）vs 厚山（高比率）</strong>：初期の旧式パーツや領土拡大の兵站負荷で山が膨らみます。解体や「スクラップ砲」で山を薄くして最強スキルを回すか、強パーツを買い集めて「総力戦プロトコル」「大補給船団」等の物量コンボで押し切るかを選びましょう。</div>
+      <div class="log-item"><strong>4. 戦闘＆妨害</strong>：18秒のセミオート戦闘（移動＋使い切りスキル発動）。妨害工作や妨害スキルで敵国の資源や拠点制圧を妨害できます。</div>
     </div>
     <button class="primary-btn" id="btn-help-close">わかった！</button>
   </div>
@@ -485,7 +507,7 @@
     }
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
-  function beep(freq, dur, type = 'triangle', vol = 0.1, slide = null) {
+  function beep(freq, dur, type = 'triangle', vol = 0.09, slide = null) {
     if (muted || !audioCtx) return;
     try {
       const now = audioCtx.currentTime;
@@ -505,26 +527,26 @@
     link: () => { beep(660, 0.07, 'triangle', 0.09); setTimeout(() => beep(880, 0.09, 'triangle', 0.09), 45); },
     buy: () => { beep(780, 0.06, 'sine', 0.09); setTimeout(() => beep(1040, 0.11, 'sine', 0.09), 55); },
     jam: () => { beep(260, 0.09, 'sawtooth', 0.09, 130); setTimeout(() => beep(190, 0.12, 'sawtooth', 0.09, 95), 70); },
-    shoot: () => beep(340, 0.06, 'square', 0.035, 160),
+    shoot: () => beep(340, 0.05, 'square', 0.03, 160),
+    drone: () => beep(620, 0.04, 'sine', 0.025, 420),
     heavy: () => beep(170, 0.11, 'sawtooth', 0.07, 70),
     wave: () => beep(420, 0.12, 'sine', 0.06, 140),
     skill: () => { beep(520, 0.12, 'sawtooth', 0.11, 880); setTimeout(() => beep(880, 0.16, 'triangle', 0.12, 440), 90); },
-    hit: () => beep(210, 0.04, 'triangle', 0.04, 120),
+    hit: () => beep(210, 0.04, 'triangle', 0.035, 120),
     coin: () => beep(1180, 0.05, 'sine', 0.06, 1500),
     vpBreak: () => { beep(523, 0.1, 'triangle', 0.12); setTimeout(() => beep(659, 0.1, 'triangle', 0.12), 75); setTimeout(() => beep(1046, 0.2, 'triangle', 0.14), 150); },
     hurt: () => beep(140, 0.14, 'sawtooth', 0.1, 65),
     baptism: () => { beep(440, 0.14, 'sine', 0.11); setTimeout(() => beep(554, 0.14, 'sine', 0.11), 100); setTimeout(() => beep(659, 0.14, 'sine', 0.11), 200); setTimeout(() => beep(880, 0.3, 'triangle', 0.14), 300); }
   };
 
-  // ==================== CONSTANTS & CATALOG (v0.4) ====================
+  // ==================== CONSTANTS & CATALOG (v0.5) ====================
   const TARGET_VP = 20;
   const ROUND_SECONDS = 18;
   const UNEQUIP_COST = 2;
   const BASE_TRASH_COST = 7;
   const BASE_PRAY_COST = 6;
   const BASE_JAM_COST = 4;
-  const MAX_PASSIVE_SLOTS = 4;
-  const FAITH_THRESHOLDS = [0, 0, 5, 11, 18, 26]; // Tightened Lv.1..5
+  const FAITH_THRESHOLDS = [0, 0, 5, 11, 18, 26];
   const UNARMED_WEAPON = { id: 'unarmed', name: '素手（最低出力）', color: 'white', type: 'weapon', cost: 0, dmg: 5, cd: 0.65, kind: 'shot', desc: '武器未装備時の最低出力オート攻撃（威力5）' };
 
   const COLOR_META = {
@@ -532,89 +554,132 @@
     blue: { label: '🔵青', cls: 'c-blue' },
     yellow: { label: '🟡黄', cls: 'c-yellow' },
     white: { label: '⚪白', cls: 'c-white' },
-    vp: { label: '💎VP', cls: 'c-vp' },
+    vp: { label: '🚩領土', cls: 'c-vp' },
     noise: { label: '⚠️ノイズ', cls: 'c-noise' }
   };
   const TYPE_LABEL = {
-    weapon: 'オート武器', passive: 'パッシブ', skill: '使い切りスキル', vp: 'VPコア', noise: '妨害ノイズ'
+    weapon: 'オート武器', passive: 'パッシブ', skill: '使い切りスキル', vp: '領土負荷', noise: '妨害ノイズ'
   };
 
   const CATALOG = {
-    // Starter
+    // Starter (includes weak "old" items so thinning vs thickening genuinely matters!)
     basic_shot: { id: 'basic_shot', name: '基本ショット', color: 'white', type: 'weapon', cost: 0, dmg: 10, cd: 0.52, kind: 'shot', desc: '自動で正面/最寄りへ通常弾（威力10）' },
+    old_ammo: { id: 'old_ammo', name: '旧式弾薬', color: 'white', type: 'skill', cost: 0, isJunk: true, skillKind: 'old_ammo', desc: '【使い切り・旧式】周囲に小衝撃波（威力16・圧縮候補）' },
+    old_pouch: { id: 'old_pouch', name: '旧式ポーチ', color: 'yellow', type: 'passive', cost: 0, isJunk: true, desc: '【旧式】資源泥率 +5%（圧縮候補）' },
     spark_burst: { id: 'spark_burst', name: 'スパークバースト', color: 'white', type: 'skill', cost: 0, skillKind: 'burst', desc: '【使い切り】周囲へ衝撃波（威力36）' },
-    coin_flare: { id: 'coin_flare', name: 'コインフレア', color: 'yellow', type: 'skill', cost: 0, skillKind: 'coin_flare', desc: '【使い切り】即時 +1G ＆ 周囲コインを全吸引' },
-    coin_pouch: { id: 'coin_pouch', name: 'コインポーチ', color: 'yellow', type: 'passive', cost: 0, desc: 'コイン泥率 +15% ＆ ラウンド終了時 +1G' },
+    coin_flare: { id: 'coin_flare', name: 'コインフレア', color: 'yellow', type: 'skill', cost: 0, skillKind: 'coin_flare', desc: '【使い切り】即時 +1G ＆ 周囲資源を全吸引' },
+    coin_pouch: { id: 'coin_pouch', name: 'コインポーチ', color: 'yellow', type: 'passive', cost: 0, desc: '資源泥率 +15% ＆ ラウンド終了時 +1G' },
     power_up: { id: 'power_up', name: '出力微増', color: 'white', type: 'passive', cost: 0, desc: '全オート武器の威力 +25%' },
-    vp_shard: { id: 'vp_shard', name: 'VPのかけら', color: 'vp', type: 'vp', cost: 0, vp: 1, desc: '所持で+1VP（提示枠を1つ消費）' },
-    noise_junk: { id: 'noise_junk', name: '妨害ノイズ', color: 'noise', type: 'noise', cost: 0, desc: 'CPUからの妨害（提示枠を1消費・R終了時に自動消滅）' },
+    noise_junk: { id: 'noise_junk', name: '妨害ノイズ', color: 'noise', type: 'noise', cost: 0, desc: '敵国からの妨害（提示枠を1消費・R終了時に消滅）' },
 
-    // Fixed Market VP Cores
-    vp_small: { id: 'vp_small', name: '小型VPコア', color: 'vp', type: 'vp', cost: 4, vp: 1, desc: '獲得で+1VP（ストック混入）' },
-    vp_mid: { id: 'vp_mid', name: '中型VPコア', color: 'vp', type: 'vp', cost: 6, vp: 2, desc: '獲得で+2VP（ストック混入）' },
-    vp_high: { id: 'vp_high', name: '高位VPコア', color: 'vp', type: 'vp', cost: 8, vp: 4, requiresBaptism: true, desc: '獲得で+4VP（洗礼後に解禁）' },
+    // Territory Expansion (VP Cores with Logistics Load)
+    ter_outpost: { id: 'ter_outpost', name: '辺境の前哨地', color: 'vp', type: 'vp', cost: 4, vp: 1, desc: '+1覇権点（兵站負荷として山に混入）' },
+    ter_city: { id: 'ter_city', name: '資源都市', color: 'vp', type: 'vp', cost: 6, vp: 2, desc: '+2覇権点（兵站負荷として山に混入）' },
+    ter_citadel: { id: 'ter_citadel', name: '王都・聖域要塞', color: 'vp', type: 'vp', cost: 8, vp: 4, requiresBaptism: true, desc: '+4覇権点（陣営契約後に解禁・山に混入）' },
 
-    // Supply Pool (14 items -> 8 randomly selected per match; unified into Weapon / Passive / Skill)
-    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、VP標的特効' },
+    // Supply Pool (18 items -> 8 chosen per match)
+    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、重要拠点特効' },
     pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'weapon', cost: 5, dmg: 20, cd: 0.8, kind: 'laser', desc: '自動貫通ビーム（威力20）' },
     shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'weapon', cost: 4, dmg: 15, cd: 0.9, kind: 'wave', desc: '周囲360度自動ノックバック（威力15）' },
     homing_blades: { id: 'homing_blades', name: 'ホーミング刃', color: 'blue', type: 'weapon', cost: 5, dmg: 14, cd: 0.65, kind: 'homing', desc: '2方向へ自動追尾ブレード（威力14×2）' },
 
-    // Consumable Skills (including 3 Sabotage skills!)
+    // Consumable Skills: Standard, Sabotage, Thin-Deck, Thick-Deck!
     meteor_impact: { id: 'meteor_impact', name: 'メテオインパクト', color: 'red', type: 'skill', cost: 4, skillKind: 'meteor', desc: '【使い切り】広範囲に超大爆発（威力75）' },
-    soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】VP標的に特大ダメ(110)＆撃破で追加+1VP' },
-    overdrive_skill: { id: 'overdrive_skill', name: 'オーバードライブ', color: 'blue', type: 'skill', cost: 4, skillKind: 'overdrive', desc: '【使い切り】5秒間オート連射2倍＆移動速度+40%' },
-    golden_rain: { id: 'golden_rain', name: 'ゴールデンレイン', color: 'yellow', type: 'skill', cost: 4, skillKind: 'golden_rain', desc: '【使い切り】画面内敵に20ダメ＋即時 +3G 獲得' },
-    noise_jammer: { id: 'noise_jammer', name: 'ノイズジャマー', color: 'red', type: 'skill', cost: 4, skillKind: 'noise_jammer', desc: '【妨害・使い切り】周囲25ダメ＋CPUの次R資金-2G＆VP阻害' },
-    gold_drain: { id: 'gold_drain', name: 'ゴールドドレイン', color: 'yellow', type: 'skill', cost: 5, skillKind: 'gold_drain', desc: '【妨害・使い切り】コイン吸引＋CPUの所持金を最大2G強奪' },
-    time_lock: { id: 'time_lock', name: 'タイムロック', color: 'blue', type: 'skill', cost: 5, skillKind: 'time_lock', desc: '【妨害・使い切り】敵3.5秒スロー＋CPUの次R標的撃破を完全阻止' },
+    soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】重要拠点に特大ダメ(110)＆制圧で追加+1覇権' },
+    overdrive_skill: { id: 'overdrive_skill', name: 'オーバードライブ', color: 'blue', type: 'skill', cost: 4, skillKind: 'overdrive', desc: '【使い切り】5秒間オート連射2倍＆移動+40%' },
+    golden_rain: { id: 'golden_rain', name: 'ゴールデンレイン', color: 'yellow', type: 'skill', cost: 4, skillKind: 'golden_rain', desc: '【使い切り】画面内敵に20ダメ＋即時 +3G' },
 
-    // Passive Skills (former Mods merged cleanly here!)
-    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器のVP標的威力 +60%' },
+    // Sabotage Skills
+    noise_jammer: { id: 'noise_jammer', name: 'ノイズジャマー', color: 'red', type: 'skill', cost: 4, skillKind: 'noise_jammer', desc: '【妨害】周囲25ダメ＋敵国の次R資源-2G＆制圧阻害' },
+    gold_drain: { id: 'gold_drain', name: 'ゴールドドレイン', color: 'yellow', type: 'skill', cost: 5, skillKind: 'gold_drain', desc: '【妨害】資源吸引＋敵国の備蓄資源を最大2G強奪' },
+    time_lock: { id: 'time_lock', name: 'タイムロック', color: 'blue', type: 'skill', cost: 5, skillKind: 'time_lock', desc: '【妨害】敵3.5秒スロー＋敵国の次R拠点制圧を完全阻止' },
+
+    // Thin-Deck (Compression) Skills
+    scrap_cannon: { id: 'scrap_cannon', name: 'スクラップ砲', color: 'red', type: 'skill', cost: 4, skillKind: 'scrap_cannon', desc: '【圧縮】周囲45ダメ＋戦闘後に旧式/不要パーツ1個を永久廃棄' },
+    elite_call: { id: 'elite_call', name: '精鋭招集', color: 'blue', type: 'skill', cost: 4, skillKind: 'elite_call', desc: '【回転】周囲25ダメ＋次ラウンドの提示数 +2' },
+
+    // Thick-Deck (High-Ratio / Volume) Skills & Passives
+    total_war: { id: 'total_war', name: '総力戦プロトコル', color: 'red', type: 'skill', cost: 5, skillKind: 'total_war', desc: '【物量】周囲大爆発（35ダメ＋全所持🔴赤1個につき威力+20%）' },
+    grand_convoy: { id: 'grand_convoy', name: '大補給船団', color: 'yellow', type: 'skill', cost: 5, skillKind: 'grand_convoy', desc: '【物量】即時 +2G（山総数15個以上ならさらに +3G）' },
+    volume_link: { id: 'volume_link', name: '物量リンク制御', color: 'blue', type: 'passive', cost: 5, desc: '【物量】全所持🔵青パーツ4個以上で全武器CD-25%＆威力+20%' },
+
+    // Core Passives
+    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の重要拠点威力 +60%' },
     multi_pass: { id: 'multi_pass', name: 'マルチリンク砲', color: 'blue', type: 'passive', cost: 5, desc: '全オート武器の弾数・攻撃回数 +1' },
     berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全オート武器のCD -20%・威力 +20%' },
-    magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: 'コイン超広範囲吸引＋コイン泥率 +20%' }
+    magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: '資源超広範囲吸引＋資源泥率 +20%' }
   };
 
   const SUPPLY_IDS = [
     'heavy_strike', 'pierce_laser', 'shockwave', 'homing_blades',
     'meteor_impact', 'soul_hunt', 'overdrive_skill', 'golden_rain',
     'noise_jammer', 'gold_drain', 'time_lock',
+    'scrap_cannon', 'elite_call', 'total_war', 'grand_convoy', 'volume_link',
     'weakpoint_pass', 'multi_pass', 'berserk_circuit', 'magnet_field'
   ];
 
-  const GODS = [
+  const FACTIONS = [
     {
-      id: 'wealth', name: '富の神の洗礼', short: '富の神', color: 'yellow',
-      title: '経済・循環（🟡黄）',
+      id: 'wealth', nation: '黄金交易連邦', godName: '富の神の洗礼', short: '黄金連邦', color: 'yellow',
+      title: '富の神（🟡経済・循環）',
       perks: [
-        'Lv.1：毎R +1G ＆ VPコア最大3個を祭壇へ隔離',
-        'Lv.2：コイン泥率 +20% ＆ 吸引範囲 +50%',
-        'Lv.3：毎R +2G（計）＆ マーケット全品 1G割引',
-        'Lv.4：祭壇のVP隔離枠が無制限（汚染完全無効）',
-        'Lv.5：アクション獲得資金 1.5倍 ＆ 毎R自動 +1VP'
+        'Lv.1：毎R +1G ＆ 兵站負荷を2枠まで聖域隔離',
+        'Lv.2：資源泥率 +20% ＆ 吸引範囲 +50%',
+        'Lv.3：毎R +2G（計）＆ 全購入・設備 1G割引',
+        'Lv.4：兵站負荷の聖域隔離枠を 4枠 に拡張',
+        'Lv.5：戦場獲得資源 1.5倍 ＆ 毎R自動 +1覇権点'
       ]
     },
     {
-      id: 'war', name: '戦の神の洗礼', short: '戦の神', color: 'red',
-      title: '破壊・火力（🔴赤）',
+      id: 'war', nation: '紅蓮軍事帝国', godName: '戦の神の洗礼', short: '紅蓮帝国', color: 'red',
+      title: '戦の神（🔴破壊・火力）',
       perks: [
-        'Lv.1：VP標的ダメージ +40% ＆ 撃破時直接 +1VP',
+        'Lv.1：重要拠点ダメージ +40% ＆ 制圧時 +1覇権点',
         'Lv.2：全オート武器の威力 +35%',
-        'Lv.3：VP標的撃破時に周囲爆破＆追加 +2G',
-        'Lv.4：全オート武器CD -30% ＆ VP標的威力 +80%',
-        'Lv.5：VP標的撃破で計 +3VP ＆ 全弾貫通化'
+        'Lv.3：拠点制圧時に周囲爆破＆追加 +2G',
+        'Lv.4：全オート武器CD -30% ＆ 拠点威力 +80%',
+        'Lv.5：拠点制圧で計 +3覇権点 ＆ 全弾貫通化'
       ]
     },
     {
-      id: 'craft', name: '技巧の神の洗礼', short: '技巧の神', color: 'blue',
-      title: '共鳴・連鎖（🔵青）',
+      id: 'craft', nation: '蒼穹技巧公国', godName: '技巧の神の洗礼', short: '蒼穹公国', color: 'blue',
+      title: '技巧の神（🔵共鳴・連鎖）',
       perks: [
         'Lv.1：毎R提示数 +1（7枠）＆ ホールド +1（2枠）',
         'Lv.2：使い切りスキルの威力・効果 +50%',
         'Lv.3：毎R提示数 +2（8枠）＆ リンク数に応じCD短縮',
         'Lv.4：使い切りスキルの使用回数が 2回 に増加',
         'Lv.5：全系統がメイン武器と自動リンク ＆ 提示9枠'
+      ]
+    }
+  ];
+
+  const FACILITIES = [
+    {
+      id: 'mine', name: '採掘場・交易港', icon: '⛏️', color: 'yellow', costs: [4, 7, 10],
+      levels: [
+        '未建設（効果なし）',
+        'Lv.1：毎R自動 +1G / 戦場泥率 +10%',
+        'Lv.2：毎R自動 +2G / 戦場泥率 +20%',
+        'Lv.3：毎R自動 +4G / 戦場泥率 +30%'
+      ]
+    },
+    {
+      id: 'arsenal', name: '兵器廠・練兵場', icon: '🏭', color: 'red', costs: [5, 8, 11],
+      levels: [
+        '未建設（パッシブ1枠）',
+        'Lv.1：パッシブ2枠 / 全武器威力 +15%',
+        'Lv.2：パッシブ3枠 / 威力+25% / 味方ドローン1機出撃',
+        'Lv.3：パッシブ4枠 / 威力+40% / 味方ドローン2機出撃'
+      ]
+    },
+    {
+      id: 'temple', name: '神殿・補給基地', icon: '⛩️', color: 'blue', costs: [4, 7, 10],
+      levels: [
+        '未建設（隔離枠 0）',
+        'Lv.1：聖域隔離 +1枠 / 毎R自動信仰 +1（契約後）',
+        'Lv.2：聖域隔離 +2枠 / 毎R自動信仰 +1（契約後）',
+        'Lv.3：聖域隔離 +3枠 / 毎R自動信仰 +2（契約後）'
       ]
     }
   ];
@@ -626,24 +691,28 @@
   let G = {};
   function initGame() {
     uidCounter = 1;
-    // Guarantee at least 2 sabotage skills appear in every match's 8-item supply!
+    // Guarantee balanced archetypes in every match's 8-item supply!
     const saboPool = ['noise_jammer', 'gold_drain', 'time_lock'];
-    const otherPool = SUPPLY_IDS.filter(id => !saboPool.includes(id));
-    shuffle(saboPool); shuffle(otherPool);
-    const chosenSupply = [...saboPool.slice(0, 2), ...otherPool.slice(0, 6)];
+    const deckStylePool = ['scrap_cannon', 'elite_call', 'total_war', 'grand_convoy', 'volume_link'];
+    const corePool = SUPPLY_IDS.filter(id => !saboPool.includes(id) && !deckStylePool.includes(id));
+    shuffle(saboPool); shuffle(deckStylePool); shuffle(corePool);
+    const chosenSupply = [...saboPool.slice(0, 2), ...deckStylePool.slice(0, 2), ...corePool.slice(0, 4)];
     shuffle(chosenSupply);
 
     const marketStock = {};
     chosenSupply.forEach(id => { marketStock[id] = 4; });
-    marketStock.vp_small = 10;
-    marketStock.vp_mid = 8;
-    marketStock.vp_high = 8;
+    marketStock.ter_outpost = 10;
+    marketStock.ter_city = 8;
+    marketStock.ter_citadel = 8;
 
     const starterWeapon = makeInstance('basic_shot');
+    // 12-item starter pool with weak old items to make thinning vs thickening meaningful!
     const starterPoolIds = [
-      'spark_burst', 'spark_burst', 'coin_flare', 'coin_flare',
-      'coin_pouch', 'coin_pouch', 'coin_pouch',
-      'power_up', 'vp_shard'
+      'old_ammo', 'old_ammo', 'old_ammo',
+      'old_pouch', 'old_pouch',
+      'coin_pouch', 'coin_pouch',
+      'spark_burst', 'spark_burst',
+      'coin_flare', 'power_up', 'ter_outpost'
     ];
     const stock = starterPoolIds.map(makeInstance);
     shuffle(stock);
@@ -655,12 +724,13 @@
       directVp: 0,
       baptism: null,
       faith: 0,
-      passiveSlots: 1, // Expandable up to 4!
+      facilities: { mine: 0, arsenal: 0, temple: 0 },
+      nextDrawBonus: 0,
       jammedThisRound: false,
       equip: {
         main: starterWeapon,
         sub: null,
-        basePassives: [], // up to G.passiveSlots
+        basePassives: [],
         linkedPassives: []
       },
       stock,
@@ -676,6 +746,8 @@
         gold: 0,
         baptism: null,
         faithLevel: 0,
+        mineLv: 0,
+        arsenalLv: 0,
         econPower: 1,
         combatPower: 1,
         boughtCount: 0,
@@ -699,41 +771,52 @@
   function getFaithLevel() {
     if (!G.baptism) return 0;
     let lv = 1;
-    for (let i = 2; i <= 5; i++) {
-      if (G.faith >= FAITH_THRESHOLDS[i]) lv = i;
-    }
+    for (let i = 2; i <= 5; i++) if (G.faith >= FAITH_THRESHOLDS[i]) lv = i;
     return lv;
   }
 
+  function getPassiveSlotLimit() { return 1 + G.facilities.arsenal; }
+  function getAltarLimit() {
+    let lim = G.facilities.temple;
+    if (G.baptism === 'wealth') lim += (getFaithLevel() >= 4 ? 4 : 2);
+    return lim;
+  }
   function getDiscount() { return (G.baptism === 'wealth' && getFaithLevel() >= 3) ? 1 : 0; }
   function getCost(base) { return Math.max(1, base - getDiscount()); }
-  function getPassiveExpandCost() { return getCost(5 + (G.passiveSlots - 1) * 3); }
 
   function getAllEquippedInstances() {
     const E = G.equip;
     return [E.main, E.sub, ...E.basePassives, ...E.linkedPassives].filter(Boolean);
   }
-
+  function getAllOwnedInstances() {
+    return [...G.stock, ...G.cooldown, ...G.altar, ...G.offered, ...getAllEquippedInstances()];
+  }
+  function getDeckPoolCount() {
+    return G.stock.length + G.cooldown.length + G.offered.length;
+  }
+  function countOwnedColor(color) {
+    return getAllOwnedInstances().filter(inst => CATALOG[inst.id].color === color).length;
+  }
   function getPlayerVp() {
-    const allOwned = [...G.stock, ...G.cooldown, ...G.altar, ...G.offered, ...getAllEquippedInstances()];
-    const coreVp = allOwned.reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
+    const coreVp = getAllOwnedInstances().reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
     return coreVp + G.directVp;
   }
 
   function getDrawCount() {
-    if (G.baptism !== 'craft') return 6;
-    const lv = getFaithLevel();
-    if (lv >= 5) return 9;
-    if (lv >= 3) return 8;
-    return 7;
+    let base = 6;
+    if (G.baptism === 'craft') {
+      const lv = getFaithLevel();
+      base = lv >= 5 ? 9 : lv >= 3 ? 8 : 7;
+    }
+    return base + G.nextDrawBonus;
   }
   function getHoldLimit() { return G.baptism === 'craft' ? 2 : 1; }
 
-  function moveVpToAltarIfWealth() {
-    if (G.baptism !== 'wealth') return;
-    const maxAltar = getFaithLevel() >= 4 ? 999 : 3;
+  function moveVpToAltarIfPossible() {
+    const lim = getAltarLimit();
+    if (lim <= G.altar.length) return;
     const pullFrom = (arr) => {
-      for (let i = arr.length - 1; i >= 0 && G.altar.length < maxAltar; i--) {
+      for (let i = arr.length - 1; i >= 0 && G.altar.length < lim; i--) {
         if (CATALOG[arr[i].id].type === 'vp') G.altar.push(arr.splice(i, 1)[0]);
       }
     };
@@ -742,7 +825,7 @@
   }
 
   function drawForRound() {
-    moveVpToAltarIfWealth();
+    moveVpToAltarIfPossible();
     const kept = [];
     if (G.heldUids.length > 0) {
       G.heldUids.forEach(uid => {
@@ -750,7 +833,6 @@
         if (idx !== -1) kept.push(G.offered.splice(idx, 1)[0]);
       });
     }
-    // Discard remaining offered items; temporary noise_junk vanishes once drawn!
     while (G.offered.length > 0) {
       const item = G.offered.pop();
       if (CATALOG[item.id].type !== 'noise') G.cooldown.push(item);
@@ -760,13 +842,14 @@
     G.jammedThisRound = false;
 
     const need = getDrawCount();
+    G.nextDrawBonus = 0;
     const drawn = [];
     for (let i = 0; i < need; i++) {
       if (G.stock.length === 0) {
         if (G.cooldown.length === 0) break;
         G.stock = G.cooldown.splice(0);
         shuffle(G.stock);
-        moveVpToAltarIfWealth();
+        moveVpToAltarIfPossible();
         if (G.stock.length === 0) break;
       }
       drawn.push(G.stock.pop());
@@ -781,7 +864,7 @@
   }
   function findOffered(uid) { return G.offered.find(x => x.uid === uid) || null; }
 
-  // ==================== EQUIP / UNEQUIP (2G) / SKILL SELECT ====================
+  // ==================== EQUIP / UNEQUIP / SKILL ====================
   function onOfferedTap(uid) {
     unlockAudio();
     const idx = G.offered.findIndex(x => x.uid === uid);
@@ -789,10 +872,9 @@
     const inst = G.offered[idx];
     const item = CATALOG[inst.id];
 
-    if (item.type === 'vp') { showToast('VPコアは装備できません（提示枠を圧迫中）'); return; }
-    if (item.type === 'noise') { showToast('CPUからの妨害ノイズです（ラウンド終了時に消滅）'); return; }
+    if (item.type === 'vp') { showToast('領土の兵站負荷です（神殿や富の神の聖域で隔離可能）'); return; }
+    if (item.type === 'noise') { showToast('敵国からの妨害ノイズです（R終了時に自動消滅）'); return; }
 
-    // Consumable skill: free toggle
     if (item.type === 'skill') {
       if (G.roundSkills.includes(uid)) {
         G.roundSkills = G.roundSkills.filter(x => x !== uid);
@@ -815,33 +897,31 @@
       return;
     }
 
-    // Permanent Equipment (Weapon / Passive)
     const E = G.equip;
     G.heldUids = G.heldUids.filter(x => x !== uid);
-
     if (item.type === 'weapon') {
       if (!E.main) {
         E.main = G.offered.splice(idx, 1)[0];
         SFX.click();
-        showToast(`${item.name}をメイン武器に装着！（解除には2G）`);
+        showToast(`${item.name}をメイン武器に装着！（解除2G）`);
       } else if (!E.sub) {
         E.sub = G.offered.splice(idx, 1)[0];
         SFX.click();
-        showToast(`${item.name}をサブ武器に装着！（解除には2G）`);
+        showToast(`${item.name}をサブ武器に装着！（解除2G）`);
       } else {
         showToast('武器枠が満杯です。既存武器を2Gで解除してください');
       }
     } else if (item.type === 'passive') {
-      if (E.basePassives.length < G.passiveSlots) {
+      if (E.basePassives.length < getPassiveSlotLimit()) {
         E.basePassives.push(G.offered.splice(idx, 1)[0]);
         SFX.click();
-        showToast(`${item.name}をパッシブ枠に装着！（解除には2G）`);
+        showToast(`${item.name}をパッシブ枠に装着！（解除2G）`);
       } else if (canLinkColor(item.color)) {
         E.linkedPassives.push(G.offered.splice(idx, 1)[0]);
         SFX.link();
         showToast('🔗 同系統リンクでパッシブを追加装着！');
       } else {
-        showToast(`パッシブ枠(${G.passiveSlots})が満杯です（マーケットで枠拡張 or 解除2G）`);
+        showToast(`パッシブ枠(${getPassiveSlotLimit()})が満杯（🏰国家タブの兵器廠で拡張可）`);
       }
     }
     renderAll();
@@ -854,7 +934,10 @@
     let removed = null;
     if (slotKey === 'main' && E.main) {
       removed = E.main; E.main = null;
-      revalidateLinkedEquipment();
+      const keep = [], drop = [];
+      E.linkedPassives.forEach(inst => (canLinkColor(CATALOG[inst.id].color) ? keep : drop).push(inst));
+      E.linkedPassives = keep;
+      drop.forEach(inst => G.cooldown.push(inst));
     } else if (slotKey === 'sub' && E.sub) {
       removed = E.sub; E.sub = null;
     } else if (slotKey === 'basePassive') {
@@ -868,16 +951,8 @@
     G.gold -= UNEQUIP_COST;
     G.cooldown.push(removed);
     SFX.click();
-    showToast(`${CATALOG[removed.id].name}を解除（-${UNEQUIP_COST}G → 冷却プールへ）`);
+    showToast(`${CATALOG[removed.id].name}を解除（-${UNEQUIP_COST}G → 冷却へ）`);
     renderAll();
-  }
-
-  function revalidateLinkedEquipment() {
-    const E = G.equip;
-    const keep = [], drop = [];
-    E.linkedPassives.forEach(inst => (canLinkColor(CATALOG[inst.id].color) ? keep : drop).push(inst));
-    E.linkedPassives = keep;
-    drop.forEach(inst => G.cooldown.push(inst));
   }
 
   function toggleHold(uid, e) {
@@ -898,42 +973,44 @@
     renderCustom();
   }
 
-  // ==================== MARKET, EXPANSION, JAMMING, BAPTISM ====================
+  // ==================== NATION FACILITIES, TERRITORY, MARKET, FACTION ====================
+  function upgradeFacility(facId) {
+    unlockAudio();
+    const fac = FACILITIES.find(f => f.id === facId);
+    const lv = G.facilities[facId];
+    if (lv >= 3) { showToast('最大レベル（Lv.3）です'); return; }
+    const cost = getCost(fac.costs[lv]);
+    if (G.gold < cost) { showToast(`${fac.name}の拡張には ${cost}G 必要です`); return; }
+    G.gold -= cost;
+    G.facilities[facId]++;
+    if (facId === 'temple') moveVpToAltarIfPossible();
+    SFX.baptism();
+    showToast(`${fac.icon} ${fac.name}を Lv.${G.facilities[facId]} へ拡充しました！`);
+    renderAll();
+  }
+
   function buyItem(id) {
     unlockAudio();
     const item = CATALOG[id];
     if (!item) return;
-    if (item.requiresBaptism && !G.baptism) { showToast('神の洗礼後に解禁されます'); return; }
+    if (item.requiresBaptism && !G.baptism) { showToast('陣営契約＆神の洗礼後に解禁されます'); return; }
     if ((G.marketStock[id] || 0) <= 0) { showToast('在庫切れです'); return; }
     const cost = getCost(item.cost);
-    if (G.gold < cost) { showToast('資金が足りません'); return; }
+    if (G.gold < cost) { showToast('資源が足りません'); return; }
 
     G.gold -= cost;
     G.marketStock[id]--;
     const inst = makeInstance(id);
-    const maxAltar = (G.baptism === 'wealth') ? (getFaithLevel() >= 4 ? 999 : 3) : 0;
-    if (item.type === 'vp' && G.altar.length < maxAltar) {
+    if (item.type === 'vp' && G.altar.length < getAltarLimit()) {
       G.altar.push(inst);
-      showToast(`${item.name}を購入 → 祭壇へ奉納（汚染なし！）`);
+      showToast(`${item.name}を獲得 → 聖域へ隔離（汚染回避！）`);
     } else {
       G.cooldown.push(inst);
-      showToast(`${item.name}を購入（冷却プールへ追加）`);
+      showToast(`${item.name}を獲得（冷却プールへ追加）`);
     }
     SFX.buy();
     renderAll();
     checkImmediateWin();
-  }
-
-  function expandPassiveSlot() {
-    unlockAudio();
-    if (G.passiveSlots >= MAX_PASSIVE_SLOTS) { showToast('パッシブ枠は最大（4枠）です'); return; }
-    const cost = getPassiveExpandCost();
-    if (G.gold < cost) { showToast(`枠拡張には ${cost}G 必要です`); return; }
-    G.gold -= cost;
-    G.passiveSlots++;
-    SFX.baptism();
-    showToast(`🧩 パッシブ枠を ${G.passiveSlots}枠 に拡張しました！`);
-    renderAll();
   }
 
   function buyJamming() {
@@ -946,20 +1023,21 @@
     G.cpu.jamGoldPenalty += 3;
     G.cpu.jamTargetPenalty += 0.45;
     SFX.jam();
-    showToast('⚡ 妨害工作を実行！CPUの次R資金-3G＆標的撃破率ダウン！');
+    showToast('⚡ 敵国の補給線をジャミング！次R資源-3G＆拠点制圧阻害');
     renderAll();
   }
 
-  function takeBaptism(godId) {
+  function takeBaptism(facId) {
     unlockAudio();
     if (G.baptism) return;
-    if (G.gold < 8) { showToast('洗礼には 8G 必要です'); return; }
+    if (G.gold < 8) { showToast('陣営契約＆洗礼には 8G 必要です'); return; }
     G.gold -= 8;
-    G.baptism = godId;
+    G.baptism = facId;
     G.faith = 0;
     SFX.baptism();
-    if (godId === 'wealth') moveVpToAltarIfWealth();
-    showToast(`✨ ${GODS.find(g => g.id === godId).name}を受洗！信仰Lv.1＆高位VP解禁！`);
+    moveVpToAltarIfPossible();
+    const f = FACTIONS.find(x => x.id === facId);
+    showToast(`✨ ${f.nation}と契約！${f.godName}を受洗しました！`);
     renderAll();
   }
 
@@ -969,7 +1047,7 @@
     G.faith += amount;
     const nextLv = getFaithLevel();
     if (nextLv > prevLv) {
-      if (G.baptism === 'wealth' && nextLv >= 4) moveVpToAltarIfWealth();
+      if (G.baptism === 'wealth' && nextLv >= 4) moveVpToAltarIfPossible();
       SFX.baptism();
       return true;
     }
@@ -1035,7 +1113,7 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  function renderAll() { renderHud(); renderCustom(); renderMarket(); renderBaptism(); }
+  function renderAll() { renderHud(); renderCustom(); renderNation(); renderMarket(); renderBaptism(); }
 
   function renderHud() {
     const youVp = getPlayerVp();
@@ -1044,23 +1122,28 @@
     document.getElementById('gold-pill').textContent = `💰 ${G.gold}G`;
     document.getElementById('badge-gold').textContent = `${G.gold}G`;
     document.getElementById('badge-draw').textContent = G.offered.length;
-    document.getElementById('you-vp-text').textContent = `${youVp} / ${TARGET_VP} VP`;
-    document.getElementById('cpu-vp-text').textContent = `${cpuVp} / ${TARGET_VP} VP`;
-    document.getElementById('cpu-gold-hint').textContent = `(💰${G.cpu.gold}G)`;
+    const facSum = G.facilities.mine + G.facilities.arsenal + G.facilities.temple;
+    document.getElementById('badge-fac').textContent = `計Lv${facSum}`;
+
+    const youFac = G.baptism ? FACTIONS.find(f => f.id === G.baptism) : null;
+    const cpuFac = G.cpu.baptism ? FACTIONS.find(f => f.id === G.cpu.baptism) : null;
+    document.getElementById('you-nation-label').textContent = youFac ? `👑 ${youFac.short}` : 'フリー傭兵';
+    document.getElementById('cpu-nation-label').innerHTML = `${cpuFac ? cpuFac.short : '敵国陣営'} <span style="color:var(--yellow);">(💰${G.cpu.gold}G)</span>`;
+    document.getElementById('you-vp-text').textContent = `${youVp} / ${TARGET_VP} 覇権`;
+    document.getElementById('cpu-vp-text').textContent = `${cpuVp} / ${TARGET_VP} 覇権`;
     document.getElementById('you-vp-bar').style.width = `${Math.min(100, (youVp / TARGET_VP) * 100)}%`;
     document.getElementById('cpu-vp-bar').style.width = `${Math.min(100, (cpuVp / TARGET_VP) * 100)}%`;
 
     const bp = document.getElementById('baptism-pill');
     const bb = document.getElementById('badge-baptism');
-    if (G.baptism) {
-      const god = GODS.find(g => g.id === G.baptism);
+    if (youFac) {
       const lv = getFaithLevel();
       bp.style.display = 'inline-block';
-      bp.textContent = `✨ ${god.short} Lv.${lv}`;
+      bp.textContent = `✨ Lv.${lv}`;
       bb.textContent = `Lv.${lv}`;
     } else {
       bp.style.display = 'none';
-      bb.textContent = G.gold >= 8 ? '可能!' : '8G';
+      bb.textContent = G.gold >= 8 ? '契約可!' : '8G';
     }
     const hasJam = G.cpu.jamGoldPenalty > 0 || G.cpu.jamBlockTarget || G.cpu.jamTargetPenalty > 0;
     document.getElementById('jam-pill').style.display = hasJam ? 'inline-block' : 'none';
@@ -1095,11 +1178,12 @@
     renderWeaponSlot('slot-main', E.main, 'メイン武器', 'main');
     renderWeaponSlot('slot-sub', E.sub, 'サブ武器', 'sub');
 
+    const pLim = getPassiveSlotLimit();
     document.getElementById('passive-slots-header').textContent =
-      `パッシブスキル枠（${E.basePassives.length} / ${G.passiveSlots}・最大${MAX_PASSIVE_SLOTS}枠まで拡張可）`;
+      `パッシブ枠（${E.basePassives.length} / ${pLim}・兵器廠Lv.${G.facilities.arsenal}）`;
     const pGrid = document.getElementById('passive-slots-grid');
     pGrid.innerHTML = '';
-    for (let i = 0; i < G.passiveSlots; i++) {
+    for (let i = 0; i < pLim; i++) {
       const inst = E.basePassives[i] || null;
       const box = document.createElement('div');
       if (!inst) {
@@ -1131,7 +1215,7 @@
 
     const extrasEl = document.getElementById('link-extras-list');
     if (E.linkedPassives.length === 0) {
-      extrasEl.innerHTML = '<span style="color:var(--muted);">メイン武器と同色または⚪白のパッシブを枠上限を超えて追加装着可</span>';
+      extrasEl.innerHTML = '<span style="color:var(--muted);">メイン武器と同色/⚪白を追加装着可</span>';
     } else {
       extrasEl.innerHTML = '';
       E.linkedPassives.forEach(inst => {
@@ -1161,8 +1245,12 @@
       });
     }
 
+    // Deck quality readout!
+    const poolAll = [...G.stock, ...G.cooldown, ...G.offered];
+    const junkOrPollute = poolAll.filter(x => CATALOG[x.id].isJunk || CATALOG[x.id].type === 'vp' || CATALOG[x.id].type === 'noise').length;
+    const pctJunk = poolAll.length ? Math.round((junkOrPollute / poolAll.length) * 100) : 0;
     document.getElementById('pool-counts').textContent =
-      `ストック:${G.stock.length} / 冷却:${G.cooldown.length}` + (G.altar.length > 0 ? ` / 祭壇:${G.altar.length}` : '');
+      `山総数:${poolAll.length} (旧式/負荷:${pctJunk}%) ・ 残:${G.stock.length} / 冷却:${G.cooldown.length}`;
 
     const grid = document.getElementById('offered-grid');
     grid.innerHTML = '';
@@ -1183,7 +1271,7 @@
         (linkable ? ' linkable' : '');
 
       let actionLabel = 'タップで装着';
-      if (item.type === 'vp') actionLabel = '汚染中';
+      if (item.type === 'vp') actionLabel = '兵站負荷';
       else if (item.type === 'noise') actionLabel = 'R終了で消滅';
       else if (item.type === 'skill') actionLabel = isSkillSel ? '✓ 今R持込中' : (linkable ? '🔗 リンク持込可' : 'タップで持込');
       else if (linkable) actionLabel = '🔗 リンク装着可';
@@ -1204,18 +1292,44 @@
     });
 
     const wCnt = (E.main ? 1 : 0) + (E.sub ? 1 : 0);
-    const pCnt = E.basePassives.length + E.linkedPassives.length;
-    const wLabel = wCnt > 0 ? `武器 <strong>${wCnt}</strong>` : `<strong>素手（最低出力）</strong>`;
-    document.getElementById('launch-summary').innerHTML = `${wLabel} / パッシブ <strong>${pCnt}</strong> / スキル <strong>${G.roundSkills.length}</strong>`;
+    const drones = G.facilities.arsenal >= 3 ? 2 : G.facilities.arsenal >= 2 ? 1 : 0;
+    const wLabel = wCnt > 0 ? `武器<strong>${wCnt}</strong>` : `<strong>素手</strong>`;
+    document.getElementById('launch-summary').innerHTML = `${wLabel}${drones ? `＋ドローン<strong>${drones}</strong>` : ''} / スキル<strong>${G.roundSkills.length}</strong> / 山<strong>${poolAll.length}</strong>`;
   }
 
-  function renderMarket() {
+  function renderNation() {
     const disc = getDiscount();
-    document.getElementById('market-gold-note').textContent = `所持資金: ${G.gold}G` + (disc > 0 ? '（富の神1G割引中!）' : '');
-    const fixedGrid = document.getElementById('market-fixed-grid');
-    fixedGrid.innerHTML = '';
+    document.getElementById('nation-gold-note').textContent = `所持資源: ${G.gold}G` + (disc > 0 ? '（1G割引中!）' : '');
 
-    ['vp_small', 'vp_mid', 'vp_high'].forEach(id => {
+    // 3 Production Facilities
+    const fGrid = document.getElementById('facility-grid');
+    fGrid.innerHTML = '';
+    FACILITIES.forEach(fac => {
+      const lv = G.facilities[fac.id];
+      const isMax = lv >= 3;
+      const cost = isMax ? 0 : getCost(fac.costs[lv]);
+      const card = document.createElement('div');
+      card.className = 'fac-card';
+      card.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot ${COLOR_META[fac.color].cls}">${fac.icon} ${fac.name}</span>
+          <span class="fac-lv">Lv.${lv} / 3</span>
+        </div>
+        <div class="mod-desc" style="color:#fff;">現在：${fac.levels[lv]}</div>
+        ${!isMax ? `<div class="mod-desc">次Lv：${fac.levels[lv + 1]}</div>` : '<div class="mod-desc" style="color:var(--green);">最大拡充完了！</div>'}
+        <div class="mod-actions">
+          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${isMax ? 'MAX' : `${cost}G`}</span>
+          <button class="mini-btn buy-btn" ${isMax || G.gold < cost ? 'disabled' : ''}>${isMax ? '完了' : `Lv.${lv + 1}へ拡充`}</button>
+        </div>
+      `;
+      card.querySelector('button').addEventListener('click', () => upgradeFacility(fac.id));
+      fGrid.appendChild(card);
+    });
+
+    // Territories + Sabotage Jamming
+    const tGrid = document.getElementById('territory-grid');
+    tGrid.innerHTML = '';
+    ['ter_outpost', 'ter_city', 'ter_citadel'].forEach(id => {
       const item = CATALOG[id];
       const stock = G.marketStock[id] || 0;
       const locked = item.requiresBaptism && !G.baptism;
@@ -1223,68 +1337,38 @@
       const tile = document.createElement('div');
       tile.className = 'mod-tile';
       tile.innerHTML = `
-        <div class="mod-top"><span class="color-dot c-vp">💎VP</span><span class="mod-type">残 ${stock}</span></div>
+        <div class="mod-top"><span class="color-dot c-vp">🚩領土</span><span class="mod-type">残 ${stock}</span></div>
         <div class="mod-name">${item.name}</div>
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
           <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
-          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < cost ? 'disabled' : ''}>${locked ? '🔒 洗礼後' : stock <= 0 ? '売切' : '購入'}</button>
+          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < cost ? 'disabled' : ''}>${locked ? '🔒 契約後' : stock <= 0 ? '売切' : '獲得'}</button>
         </div>
       `;
       tile.querySelector('button').addEventListener('click', () => buyItem(id));
-      fixedGrid.appendChild(tile);
+      tGrid.appendChild(tile);
     });
 
-    // Passive Slot Expansion
-    const expMax = G.passiveSlots >= MAX_PASSIVE_SLOTS;
-    const expCost = getPassiveExpandCost();
-    const expTile = document.createElement('div');
-    expTile.className = 'mod-tile';
-    expTile.innerHTML = `
-      <div class="mod-top"><span class="color-dot c-blue">🧩 拡張</span><span class="mod-type">${G.passiveSlots}/${MAX_PASSIVE_SLOTS}枠</span></div>
-      <div class="mod-name">パッシブ枠拡張</div>
-      <div class="mod-desc">永続パッシブの基本装備枠を +1（最大4枠）</div>
-      <div class="mod-actions">
-        <span style="font-size:12px; font-weight:900; color:var(--yellow);">${expMax ? 'MAX' : `${expCost}G`}</span>
-        <button class="mini-btn buy-btn" ${expMax || G.gold < expCost ? 'disabled' : ''}>${expMax ? '最大' : '拡張する'}</button>
-      </div>
-    `;
-    expTile.querySelector('button').addEventListener('click', expandPassiveSlot);
-    fixedGrid.appendChild(expTile);
-
-    // Jamming Sabotage
     const jamCost = getCost(BASE_JAM_COST);
     const jamTile = document.createElement('div');
     jamTile.className = 'mod-tile';
     jamTile.innerHTML = `
-      <div class="mod-top"><span class="color-dot c-red">⚡ 妨害</span><span class="mod-type">1R1回</span></div>
-      <div class="mod-name">妨害工作：ジャミング</div>
-      <div class="mod-desc">CPUの次R資金-3G＆VP標的撃破率を大幅ダウン</div>
+      <div class="mod-top"><span class="color-dot c-red">⚡ 妨害工作</span><span class="mod-type">1R1回</span></div>
+      <div class="mod-name">補給線ジャミング</div>
+      <div class="mod-desc">敵国の次R資源-3G＆重要拠点制圧率を大幅ダウン</div>
       <div class="mod-actions">
         <span style="font-size:12px; font-weight:900; color:var(--yellow);">${jamCost}G</span>
         <button class="mini-btn jam-btn" ${G.jammedThisRound || G.gold < jamCost ? 'disabled' : ''}>${G.jammedThisRound ? '実行済' : '妨害する'}</button>
       </div>
     `;
     jamTile.querySelector('button').addEventListener('click', buyJamming);
-    fixedGrid.appendChild(jamTile);
+    tGrid.appendChild(jamTile);
+  }
 
-    // Trash (7G)
-    const trashCost = getCost(BASE_TRASH_COST);
-    const trashTile = document.createElement('div');
-    trashTile.className = 'mod-tile';
-    trashTile.innerHTML = `
-      <div class="mod-top"><span class="color-dot c-white">🔧 圧縮</span><span class="mod-type">常設</span></div>
-      <div class="mod-name">パーツ解体</div>
-      <div class="mod-desc">不要パーツを1個永久削除して抽選効率を上げる</div>
-      <div class="mod-actions">
-        <span style="font-size:12px; font-weight:900; color:var(--yellow);">${trashCost}G</span>
-        <button class="mini-btn buy-btn" ${G.gold < trashCost ? 'disabled' : ''}>解体する</button>
-      </div>
-    `;
-    trashTile.querySelector('button').addEventListener('click', openTrashModal);
-    fixedGrid.appendChild(trashTile);
+  function renderMarket() {
+    const disc = getDiscount();
+    document.getElementById('market-gold-note').textContent = `所持資源: ${G.gold}G` + (disc > 0 ? '（1G割引中!）' : '');
 
-    // Random Supply
     const supGrid = document.getElementById('market-supply-grid');
     supGrid.innerHTML = '';
     G.supplyIds.forEach(id => {
@@ -1306,6 +1390,19 @@
       tile.querySelector('button').addEventListener('click', () => buyItem(id));
       supGrid.appendChild(tile);
     });
+
+    const trashCost = getCost(BASE_TRASH_COST);
+    const wrap = document.getElementById('trash-card-wrap');
+    wrap.innerHTML = `
+      <div class="mod-tile" style="flex-direction:row; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <div class="mod-name">🔧 パーツ解体（薄山・圧縮）</div>
+          <div class="mod-desc">旧式物資や不要パーツを1個永久削除して山の回転率を上げる</div>
+        </div>
+        <button class="mini-btn buy-btn" style="padding:8px 12px; white-space:nowrap;" ${G.gold < trashCost ? 'disabled' : ''}>解体 (${trashCost}G)</button>
+      </div>
+    `;
+    wrap.querySelector('button').addEventListener('click', openTrashModal);
   }
 
   function renderBaptism() {
@@ -1316,13 +1413,13 @@
     if (G.baptism) {
       document.getElementById('baptism-intro-card').style.display = 'none';
       faithPanel.style.display = 'flex';
-      const god = GODS.find(g => g.id === G.baptism);
+      const fac = FACTIONS.find(f => f.id === G.baptism);
       const lv = getFaithLevel();
       const nextReq = lv < 5 ? FAITH_THRESHOLDS[lv + 1] : FAITH_THRESHOLDS[5];
       const prevReq = FAITH_THRESHOLDS[lv];
       const pct = lv >= 5 ? 100 : Math.min(100, ((G.faith - prevReq) / Math.max(1, nextReq - prevReq)) * 100);
 
-      document.getElementById('faith-title').textContent = `✨ ${god.name}（信仰 Lv.${lv}）`;
+      document.getElementById('faith-title').textContent = `👑 ${fac.nation} / ${fac.godName}（信仰 Lv.${lv}）`;
       document.getElementById('faith-progress-text').textContent = lv >= 5 ? `MAX (${G.faith})` : `信仰 ${G.faith} / ${nextReq}`;
       document.getElementById('faith-bar').style.width = `${pct}%`;
 
@@ -1331,7 +1428,7 @@
       prayBtn.textContent = lv >= 5 ? '信仰レベルMAX' : `🙏 奉納する (${prayCost}G → 信仰+2)`;
       prayBtn.disabled = lv >= 5 || G.gold < prayCost;
 
-      document.getElementById('faith-ladder').innerHTML = god.perks.map((txt, idx) => {
+      document.getElementById('faith-ladder').innerHTML = fac.perks.map((txt, idx) => {
         const reqLv = idx + 1;
         const unlocked = lv >= reqLv;
         return `<div class="faith-step ${unlocked ? 'unlocked' : ''}"><span>${txt}</span><span style="font-weight:800; white-space:nowrap;">${unlocked ? '✓ 発動中' : `必要信仰 ${FAITH_THRESHOLDS[reqLv]}`}</span></div>`;
@@ -1341,24 +1438,24 @@
 
     document.getElementById('baptism-intro-card').style.display = 'flex';
     faithPanel.style.display = 'none';
-    GODS.forEach(god => {
-      const cm = COLOR_META[god.color];
+    FACTIONS.forEach(fac => {
+      const cm = COLOR_META[fac.color];
       const card = document.createElement('div');
       card.className = 'god-card';
       card.innerHTML = `
-        <div class="mod-top"><span class="color-dot ${cm.cls}">${god.title}</span></div>
-        <div style="font-size:15px; font-weight:900; color:#fff;">${god.name}</div>
+        <div class="mod-top"><span class="color-dot ${cm.cls}">${fac.title}</span></div>
+        <div style="font-size:15px; font-weight:900; color:#fff;">${fac.nation}</div>
         <div style="font-size:11px; color:var(--muted); line-height:1.45;">
-          ${god.perks.slice(0, 2).join('<br>')}<br><span style="color:var(--pink);">…Lv.5までさらに強化！</span>
+          ${fac.perks.slice(0, 2).join('<br>')}<br><span style="color:var(--pink);">…信仰Lv.5まで進化！</span>
         </div>
-        <button class="god-btn" ${G.gold < 8 ? 'disabled' : ''}>8Gを捧げて洗礼を受ける</button>
+        <button class="god-btn" ${G.gold < 8 ? 'disabled' : ''}>8Gで陣営契約＆洗礼</button>
       `;
-      card.querySelector('button').addEventListener('click', () => takeBaptism(god.id));
+      card.querySelector('button').addEventListener('click', () => takeBaptism(fac.id));
       grid.appendChild(card);
     });
   }
 
-  // ==================== SEMI-AUTO ACTION ENGINE ====================
+  // ==================== SEMI-AUTO ACTION ENGINE (+ ALLY DRONES!) ====================
   const canvas = document.getElementById('arena-canvas');
   const ctx = canvas.getContext('2d');
   let rafId = null;
@@ -1423,33 +1520,38 @@
     const fLv = getFaithLevel();
     const passives = [...E.basePassives, ...E.linkedPassives].map(i => CATALOG[i.id]);
 
-    let dmgMult = 1.0 + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0);
+    const arsenalDmg = [0, 0.15, 0.25, 0.4][G.facilities.arsenal];
+    let dmgMult = 1.0 + arsenalDmg + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0);
     let vpDmgMult = 1.0 + (G.baptism === 'war' ? (fLv >= 4 ? 0.8 : 0.4) : 0);
     let cdMult = 1.0 * (G.baptism === 'war' && fLv >= 4 ? 0.7 : 1.0);
     if (G.baptism === 'craft' && fLv >= 3) {
       cdMult *= Math.max(0.55, 1.0 - E.linkedPassives.length * 0.12 - 0.1);
     }
     let extraShots = 0;
-    let dropChanceBonus = (G.baptism === 'wealth' && fLv >= 2) ? 0.2 : 0;
+    let dropChanceBonus = [0, 0.1, 0.2, 0.3][G.facilities.mine] + ((G.baptism === 'wealth' && fLv >= 2) ? 0.2 : 0);
     let roundEndGoldBonus = 0;
     let magnetRange = 68 * ((G.baptism === 'wealth' && fLv >= 2) ? 1.5 : 1.0);
     let skillMult = (G.baptism === 'craft' && fLv >= 2) ? 1.5 : 1.0;
     let allPierce = (G.baptism === 'war' && fLv >= 5);
+    const blueCount = countOwnedColor('blue');
 
     passives.forEach(p => {
       if (p.id === 'power_up') dmgMult += 0.25;
       if (p.id === 'weakpoint_pass') vpDmgMult += 0.6;
       if (p.id === 'multi_pass') extraShots += 1;
       if (p.id === 'berserk_circuit') { cdMult *= 0.8; dmgMult += 0.2; }
+      if (p.id === 'old_pouch') dropChanceBonus += 0.05;
       if (p.id === 'coin_pouch') { dropChanceBonus += 0.15; roundEndGoldBonus += 1; }
       if (p.id === 'magnet_field') { magnetRange += 135; dropChanceBonus += 0.2; }
+      if (p.id === 'volume_link' && blueCount >= 4) { cdMult *= 0.75; dmgMult += 0.2; }
     });
 
     const hasWeapon = !!E.main || !!E.sub;
+    const droneCount = G.facilities.arsenal >= 3 ? 2 : G.facilities.arsenal >= 2 ? 1 : 0;
     return {
       mainItem: E.main ? CATALOG[E.main.id] : (hasWeapon ? null : UNARMED_WEAPON),
       subItem: E.sub ? CATALOG[E.sub.id] : null,
-      dmgMult, vpDmgMult, cdMult, extraShots, dropChanceBonus, roundEndGoldBonus, magnetRange, skillMult, allPierce
+      dmgMult, vpDmgMult, cdMult, extraShots, dropChanceBonus, roundEndGoldBonus, magnetRange, skillMult, allPierce, droneCount
     };
   }
 
@@ -1478,11 +1580,14 @@
       earnedGold: 0,
       earnedVp: 0,
       earnedFaith: 0,
-      skillFaithCount: 0, // Cap +2 faith per round from skills
+      skillFaithCount: 0,
+      scrapPending: 0,
       kills: 0,
       overdriveTimer: 0,
       slowTimer: 0,
-      sabotageLogs: [],
+      droneAngle: 0,
+      droneCd: 0.4,
+      actionLogs: [],
       player: { x: w / 2, y: h / 2, r: 15, fx: 1, fy: 0, invuln: 0, mainCd: 0.2, subCd: 0.45 },
       enemies: [],
       projectiles: [],
@@ -1557,14 +1662,17 @@
     const kind = sk.item.skillKind;
 
     if (G.baptism && A.skillFaithCount < 2) {
-      const god = GODS.find(g => g.id === G.baptism);
-      if (god && god.color === sk.item.color) {
+      const fac = FACTIONS.find(f => f.id === G.baptism);
+      if (fac && fac.color === sk.item.color) {
         A.skillFaithCount++;
         grantActionFaith(1, p.x, p.y);
       }
     }
 
-    if (kind === 'burst') {
+    if (kind === 'old_ammo') {
+      A.effects.push({ x: p.x, y: p.y, r: 85, maxR: 85, life: 0.25, maxLife: 0.25, color: '#94a3b8' });
+      damageCircle(p.x, p.y, 90, 16 * mult, S.vpDmgMult, true);
+    } else if (kind === 'burst') {
       A.effects.push({ x: p.x, y: p.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#e2e8f0' });
       damageCircle(p.x, p.y, 125, 36 * mult, S.vpDmgMult, true);
     } else if (kind === 'coin_flare') {
@@ -1598,26 +1706,48 @@
       SFX.jam();
       A.effects.push({ x: p.x, y: p.y, r: 115, maxR: 115, life: 0.3, maxLife: 0.3, color: '#fb923c' });
       damageCircle(p.x, p.y, 120, 25 * mult, S.vpDmgMult, true);
-      G.cpu.jamGoldPenalty += 2;
-      G.cpu.jamTargetPenalty += 0.35;
-      A.sabotageLogs.push('⚡ ノイズジャマー発動：CPUの次R資金-2G＆VP標的撃破阻害！');
-      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '⚡ CPU妨害!', color: '#fb923c', life: 1.0 });
+      G.cpu.jamGoldPenalty += 2; G.cpu.jamTargetPenalty += 0.35;
+      A.actionLogs.push('⚡ ノイズジャマー：敵国の次R資源-2G＆拠点制圧阻害！');
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '⚡ 敵国妨害!', color: '#fb923c', life: 1.0 });
     } else if (kind === 'gold_drain') {
       SFX.jam();
       A.coins.forEach(c => { c.x = p.x; c.y = p.y; });
       const steal = Math.min(G.cpu.gold, Math.round(2 * mult));
-      G.cpu.gold -= steal;
-      A.earnedGold += steal;
+      G.cpu.gold -= steal; A.earnedGold += steal;
       A.effects.push({ x: p.x, y: p.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#fbbf24' });
-      A.sabotageLogs.push(`💰 ゴールドドレイン：CPUから <strong>${steal}G</strong> を強奪！`);
-      A.floatTexts.push({ x: p.x, y: p.y - 22, text: `💰 CPUから+${steal}G強奪!`, color: '#fbbf24', life: 1.0 });
+      A.actionLogs.push(`💰 ゴールドドレイン：敵国から <strong>${steal}G</strong> を強奪！`);
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: `💰 +${steal}G強奪!`, color: '#fbbf24', life: 1.0 });
     } else if (kind === 'time_lock') {
       SFX.jam();
       A.slowTimer = 3.5 * mult;
       G.cpu.jamBlockTarget = true;
       A.effects.push({ x: A.w / 2, y: A.h / 2, r: Math.max(A.w, A.h) * 0.55, maxR: Math.max(A.w, A.h) * 0.55, life: 0.35, maxLife: 0.35, color: '#38bdf8' });
-      A.sabotageLogs.push('⏱️ タイムロック：CPUの次RのVP標的撃破を完全阻止！');
+      A.actionLogs.push('⏱️ タイムロック：敵国の次R拠点制圧を完全阻止！');
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: '⏱️ TIME LOCK!', color: '#38bdf8', life: 1.0 });
+    } else if (kind === 'scrap_cannon') {
+      A.effects.push({ x: p.x, y: p.y, r: 135, maxR: 135, life: 0.32, maxLife: 0.32, color: '#ff4d6d' });
+      damageCircle(p.x, p.y, 140, 45 * mult, S.vpDmgMult, true);
+      A.scrapPending++;
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '🔧 圧縮予約!', color: '#f472b6', life: 1.0 });
+    } else if (kind === 'elite_call') {
+      A.effects.push({ x: p.x, y: p.y, r: 110, maxR: 110, life: 0.28, maxLife: 0.28, color: '#38bdf8' });
+      damageCircle(p.x, p.y, 115, 25 * mult, S.vpDmgMult, true);
+      G.nextDrawBonus += 2;
+      A.actionLogs.push('📡 精鋭招集：次ラウンドの提示数 <strong>+2</strong>！');
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '📡 次R提示+2!', color: '#38bdf8', life: 1.0 });
+    } else if (kind === 'total_war') {
+      const redCnt = countOwnedColor('red');
+      const dmg = Math.round(35 * (1 + redCnt * 0.2) * mult);
+      A.effects.push({ x: p.x, y: p.y, r: 180, maxR: 180, life: 0.4, maxLife: 0.4, color: '#ff4d6d' });
+      damageCircle(p.x, p.y, 185, dmg, S.vpDmgMult, true);
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: `🔥 総力戦 ${dmg}ダメ!`, color: '#ff4d6d', life: 1.1 });
+    } else if (kind === 'grand_convoy') {
+      const poolSz = getDeckPoolCount();
+      const bonus = poolSz >= 15 ? 5 : 2;
+      const gain = Math.round(bonus * mult);
+      A.earnedGold += gain;
+      A.effects.push({ x: p.x, y: p.y, r: 130, maxR: 130, life: 0.3, maxLife: 0.3, color: '#fbbf24' });
+      A.floatTexts.push({ x: p.x, y: p.y - 22, text: `🚢 大補給 +${gain}G!`, color: '#fbbf24', life: 1.1 });
     }
     renderActionSkillBar();
   }
@@ -1631,7 +1761,7 @@
       const y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
       const hp = 58 + G.round * 14;
       A.enemies.push({ x, y, r: 22, hp, maxHp: hp, speed: 36 + G.round * 2, isVp: true, tier: 'vp', flash: 0 });
-      A.floatTexts.push({ x, y: y - 26, text: '💎 VPターゲット出現!', color: '#c084fc', life: 1.2 });
+      A.floatTexts.push({ x, y: y - 26, text: '🚩 重要拠点出現!', color: '#c084fc', life: 1.2 });
       SFX.vpBreak();
       return;
     }
@@ -1654,21 +1784,20 @@
     A.enemies.push({ x, y, r, hp, maxHp: hp, speed, isVp: false, tier, flash: 0 });
   }
 
-  function findNearestDir() {
-    const p = A.player;
+  function findNearestDirFrom(ox, oy) {
     let best = null, bestD = 360;
     for (const en of A.enemies) {
-      const d = Math.hypot(en.x - p.x, en.y - p.y);
+      const d = Math.hypot(en.x - ox, en.y - oy);
       if (d < bestD) { bestD = d; best = en; }
     }
-    if (best) { const d = Math.max(1, bestD); return { x: (best.x - p.x) / d, y: (best.y - p.y) / d }; }
-    return { x: p.fx, y: p.fy };
+    if (best) { const d = Math.max(1, bestD); return { x: (best.x - ox) / d, y: (best.y - oy) / d }; }
+    return { x: A.player.fx, y: A.player.fy };
   }
 
   function fireAutoWeapon(weapon) {
     const p = A.player;
     const S = A.stats;
-    const dir = findNearestDir();
+    const dir = findNearestDirFrom(p.x, p.y);
     const baseDmg = weapon.dmg * S.dmgMult;
     const count = 1 + S.extraShots;
 
@@ -1746,7 +1875,7 @@
         let vpGain = 1 + extraVpOnKill;
         if (G.baptism === 'war') vpGain += (fLv >= 5 ? 2 : 1);
         A.earnedVp += vpGain;
-        A.floatTexts.push({ x: en.x, y: en.y - 16, text: `+${vpGain} VP!`, color: '#c084fc', life: 1.1 });
+        A.floatTexts.push({ x: en.x, y: en.y - 16, text: `+${vpGain} 覇権!`, color: '#c084fc', life: 1.1 });
         let goldDrop = 2;
         if (G.baptism === 'war' && fLv >= 3) {
           goldDrop += 2;
@@ -1757,7 +1886,6 @@
         grantActionFaith(1, en.x, en.y);
         SFX.vpBreak();
       } else {
-        // Tightened probability-based coin drops!
         const baseChance = en.tier === 'elite' ? 1.0 : en.tier === 'big' ? 0.7 : 0.35;
         if (Math.random() < Math.min(1.0, baseChance + S.dropChanceBonus)) {
           spawnCoins(en.x, en.y, en.tier === 'elite' ? 2 : 1);
@@ -1791,6 +1919,7 @@
     A.elapsed += dt;
     A.overdriveTimer = Math.max(0, A.overdriveTimer - dt);
     A.slowTimer = Math.max(0, A.slowTimer - dt);
+    A.droneAngle += dt * 2.4;
     const p = A.player;
     const S = A.stats;
     const odSpeed = A.overdriveTimer > 0 ? 1.4 : 1.0;
@@ -1827,6 +1956,25 @@
       if (p.subCd <= 0 && A.enemies.length > 0) {
         fireAutoWeapon(S.subItem);
         p.subCd = Math.max(0.18, S.subItem.cd * S.cdMult);
+      }
+    }
+
+    // Ally Support Drones from Arsenal Lv.2 / Lv.3!
+    if (S.droneCount > 0 && A.enemies.length > 0) {
+      A.droneCd -= dt * odRate;
+      if (A.droneCd <= 0) {
+        SFX.drone();
+        for (let d = 0; d < S.droneCount; d++) {
+          const ang = A.droneAngle + d * Math.PI;
+          const dx = p.x + Math.cos(ang) * 34;
+          const dy = p.y + Math.sin(ang) * 34;
+          const dir = findNearestDirFrom(dx, dy);
+          A.projectiles.push({
+            x: dx, y: dy, vx: dir.x * 480, vy: dir.y * 480,
+            r: 4.5, dmg: 12 * S.dmgMult, vpMult: S.vpDmgMult, pierce: false, life: 0.65, color: '#22d3ee', hitSet: new Set()
+          });
+        }
+        A.droneCd = 0.68;
       }
     }
 
@@ -1896,9 +2044,8 @@
       const dx = p.x - c.x, dy = p.y - c.y;
       const d = Math.hypot(dx, dy) || 1;
       if (d < S.magnetRange) { c.x += (dx / d) * 360 * dt; c.y += (dy / d) * 360 * dt; }
-      if (d < p.r + c.r + 6) {
-        A.earnedGold += c.val; SFX.coin(); A.coins.splice(i, 1);
-      } else if (c.life <= 0) A.coins.splice(i, 1);
+      if (d < p.r + c.r + 6) { A.earnedGold += c.val; SFX.coin(); A.coins.splice(i, 1); }
+      else if (c.life <= 0) A.coins.splice(i, 1);
     }
 
     for (let i = A.effects.length - 1; i >= 0; i--) {
@@ -1914,7 +2061,7 @@
     timerEl.textContent = `${A.timeLeft.toFixed(1)}s`;
     timerEl.className = 'timer-pill' + (A.timeLeft <= 4 ? ' urgent' : '');
     document.getElementById('action-gold').textContent = `+${A.earnedGold}G`;
-    document.getElementById('action-vp').textContent = `+${A.earnedVp}VP`;
+    document.getElementById('action-vp').textContent = `+${A.earnedVp}覇権`;
     if (G.baptism) document.getElementById('action-faith').textContent = `Lv.${getFaithLevel()} (+${A.earnedFaith})`;
   }
 
@@ -1966,7 +2113,16 @@
       ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
     });
 
+    // Ally Support Drones
     const p = A.player;
+    for (let d = 0; d < A.stats.droneCount; d++) {
+      const ang = A.droneAngle + d * Math.PI;
+      const dx = p.x + Math.cos(ang) * 34, dy = p.y + Math.sin(ang) * 34;
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath(); ctx.arc(dx, dy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
     ctx.save(); ctx.translate(p.x, p.y);
     if (A.overdriveTimer > 0) {
       ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
@@ -1994,7 +2150,22 @@
     }
   }
 
-  // ==================== ROUND END & CPU AI ====================
+  // ==================== ROUND END & CPU NATION AI ====================
+  function processScrapCannon() {
+    const scrapped = [];
+    for (let k = 0; k < A.scrapPending; k++) {
+      // Prioritize trashing weak "old" junk items from cooldown or stock!
+      const findTarget = (arr) => {
+        let i = arr.findIndex(x => CATALOG[x.id].isJunk);
+        if (i === -1) i = arr.findIndex(x => CATALOG[x.id].type !== 'vp' && CATALOG[x.id].type !== 'noise');
+        return i !== -1 ? arr.splice(i, 1)[0] : null;
+      };
+      const removed = findTarget(G.cooldown) || findTarget(G.stock);
+      if (removed) scrapped.push(CATALOG[removed.id].name);
+    }
+    return scrapped;
+  }
+
   function finishActionPhase() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     joy.active = false;
@@ -2002,20 +2173,30 @@
     document.getElementById('action-phase').classList.remove('active');
     document.getElementById('custom-phase').classList.add('active');
 
-    const fLv = getFaithLevel();
     const logs = [];
+    // Temple auto-faith
+    const templeFaith = G.baptism ? [0, 1, 1, 2][G.facilities.temple] : 0;
+    if (templeFaith > 0) addFaith(templeFaith);
+
+    const fLv = getFaithLevel();
     let actionGold = A.earnedGold;
     if (G.baptism === 'wealth' && fLv >= 5) actionGold = Math.round(actionGold * 1.5);
+    const mineGold = [0, 1, 2, 4][G.facilities.mine];
     const passiveGold = A.stats.roundEndGoldBonus;
     const wealthBonus = G.baptism === 'wealth' ? (fLv >= 3 ? 2 : 1) : 0;
     const wealthAutoVp = (G.baptism === 'wealth' && fLv >= 5) ? 1 : 0;
-    const totalGold = actionGold + passiveGold + wealthBonus;
+    const totalGold = actionGold + mineGold + passiveGold + wealthBonus;
 
     G.gold += totalGold;
     G.directVp += A.earnedVp + wealthAutoVp;
 
-    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong> 撃破 → <strong>+${totalGold}G</strong>（アクション${actionGold}G${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋富の神${wealthBonus}G` : ''}）、直接 <strong>+${A.earnedVp + wealthAutoVp}VP</strong>${G.baptism ? `、信仰 <strong>+${A.earnedFaith}</strong>（Lv.${fLv}）` : ''}`);
-    A.sabotageLogs.forEach(s => logs.push(s));
+    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong> 撃破 → <strong>+${totalGold}G</strong>（戦場${actionGold}G${mineGold ? `＋採掘場${mineGold}G` : ''}${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋連邦${wealthBonus}G` : ''}）、直接 <strong>+${A.earnedVp + wealthAutoVp}覇権点</strong>${G.baptism ? `、信仰 <strong>+${A.earnedFaith + templeFaith}</strong>（Lv.${fLv}）` : ''}`);
+
+    const scrapped = processScrapCannon();
+    if (scrapped.length > 0) {
+      logs.push(`🔧 スクラップ砲の圧縮効果：<strong>${scrapped.join('、')}</strong> を山から永久廃棄しました！`);
+    }
+    A.actionLogs.forEach(s => logs.push(s));
 
     const cpuLogs = runCpuTurn();
     logs.push(...cpuLogs);
@@ -2029,11 +2210,12 @@
     if (youVp >= TARGET_VP || cpuVp >= TARGET_VP) {
       G.gameOver = true;
       const youWin = youVp > cpuVp || (youVp === cpuVp && G.gold >= G.cpu.gold);
-      title.textContent = youWin ? `🏆 勝利！（${youVp} VP vs ${cpuVp} VP）` : `💀 敗北…（${youVp} VP vs ${cpuVp} VP）`;
-      logs.push(youWin ? '見事、CPUライバルとのVPレースを制しました！' : 'CPUライバルに先に20VPへ到達されました。ビルドを見直して再挑戦！');
+      const youName = G.baptism ? FACTIONS.find(f => f.id === G.baptism).nation : 'フリー傭兵';
+      title.textContent = youWin ? `🏆 ${youName}の勝利！（${youVp} vs ${cpuVp}）` : `💀 敵国陣営の勝利…（${youVp} vs ${cpuVp}）`;
+      logs.push(youWin ? '資源覇権戦争を制しました！' : '敵国に先に覇権点20へ到達されました。設備・山の構築を見直して再挑戦！');
       btn.textContent = 'もう一度プレイする';
     } else {
-      title.textContent = `ラウンド ${G.round} リザルト`;
+      title.textContent = `ラウンド ${G.round} 戦果報告`;
       btn.textContent = `ラウンド ${G.round + 1} の編成画面へ`;
     }
 
@@ -2045,56 +2227,60 @@
   function runCpuTurn() {
     const c = G.cpu;
     const logs = [];
-    const baseEarned = 3 + Math.floor(c.econPower * 1.35) + Math.floor(Math.random() * 2) + (c.baptism === 'wealth' ? 1 + Math.floor(c.faithLevel / 2) : 0);
+    const baseEarned = 3 + c.mineLv + Math.floor(c.econPower * 1.25) + Math.floor(Math.random() * 2) + (c.baptism === 'wealth' ? 1 : 0);
     const earned = Math.max(1, baseEarned - c.jamGoldPenalty);
-    if (c.jamGoldPenalty > 0) logs.push(`⚡ 妨害効果：CPUの獲得資金が <strong>-${c.jamGoldPenalty}G</strong> 減少！`);
+    if (c.jamGoldPenalty > 0) logs.push(`⚡ 妨害効果：敵国の獲得資源が <strong>-${c.jamGoldPenalty}G</strong> 減少！`);
     c.gold += earned;
 
     if (c.jamBlockTarget) {
-      logs.push('⏱️ 妨害効果：タイムロックによりCPUのVP標的撃破を阻止！');
+      logs.push('⏱️ 妨害効果：タイムロックで敵国の重要拠点制圧を阻止！');
     } else {
-      const targetChance = Math.max(0.05, Math.min(0.8, 0.22 + c.combatPower * 0.12 - c.jamTargetPenalty));
+      const targetChance = Math.max(0.05, Math.min(0.8, 0.22 + c.combatPower * 0.11 - c.jamTargetPenalty));
       if (Math.random() < targetChance) {
         const gain = c.baptism === 'war' ? (c.faithLevel >= 5 ? 3 : 2) : 1;
         c.vp += gain;
         if (c.baptism && c.faithLevel < 5 && Math.random() < 0.45) c.faithLevel++;
-        logs.push(`🤖 CPU：VPターゲットを撃破（<strong>+${gain}VP</strong>）`);
+        logs.push(`🤖 敵国：重要拠点を制圧（<strong>+${gain}覇権点</strong>）`);
       }
     }
-    // Reset round jams
-    c.jamGoldPenalty = 0;
-    c.jamBlockTarget = false;
-    c.jamTargetPenalty = 0;
+    c.jamGoldPenalty = 0; c.jamBlockTarget = false; c.jamTargetPenalty = 0;
 
-    // CPU counter-sabotage (from Round 3+, 28% chance to inject 1 temporary noise into player cooldown)
     if (G.round >= 3 && Math.random() < 0.28) {
       G.cooldown.push(makeInstance('noise_junk'));
-      logs.push('⚠️ CPUの妨害工作！あなたの冷却プールに<strong>「妨害ノイズ」</strong>が1個混入しました');
+      logs.push('⚠️ 敵国の妨害工作！あなたの冷却プールへ<strong>「妨害ノイズ」</strong>が1個混入');
     }
 
+    // CPU Faction Contract
     if (!c.baptism && c.gold >= 8) {
       c.gold -= 8;
-      const pick = ['wealth', 'war', 'craft'][Math.floor(Math.random() * 3)];
-      c.baptism = pick; c.faithLevel = 1;
-      logs.push(`🤖 CPU：8Gを捧げて<strong>「${GODS.find(g => g.id === pick).name}」</strong>を受けた！`);
+      const others = FACTIONS.filter(f => f.id !== G.baptism);
+      const pick = others[Math.floor(Math.random() * others.length)];
+      c.baptism = pick.id; c.faithLevel = 1;
+      logs.push(`🤖 敵国：<strong>「${pick.nation}」</strong>と陣営契約＆洗礼を完了！`);
+    }
+
+    // CPU Facility Expansion (early-mid)
+    if (c.mineLv < 2 && c.gold >= 4 + c.mineLv * 3 && G.round <= 5) {
+      c.gold -= (4 + c.mineLv * 3); c.mineLv++;
+      logs.push(`🤖 敵国：採掘場を <strong>Lv.${c.mineLv}</strong> へ拡充`);
     }
 
     for (let step = 0; step < 2; step++) {
       const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 5;
       if (rushVp) {
-        if (c.baptism && c.gold >= 8 && G.marketStock.vp_high > 0) {
-          c.gold -= 8; G.marketStock.vp_high--; c.vp += 4;
-          logs.push('🤖 CPU：<strong>高位VPコア（+4VP）</strong>を購入！');
+        if (c.baptism && c.gold >= 8 && G.marketStock.ter_citadel > 0) {
+          c.gold -= 8; G.marketStock.ter_citadel--; c.vp += 4;
+          logs.push('🤖 敵国：<strong>王都・聖域要塞（+4覇権点）</strong>を獲得！');
           continue;
         }
-        if (c.gold >= 6 && G.marketStock.vp_mid > 0) {
-          c.gold -= 6; G.marketStock.vp_mid--; c.vp += 2;
-          logs.push('🤖 CPU：<strong>中型VPコア（+2VP）</strong>を購入');
+        if (c.gold >= 6 && G.marketStock.ter_city > 0) {
+          c.gold -= 6; G.marketStock.ter_city--; c.vp += 2;
+          logs.push('🤖 敵国：<strong>資源都市（+2覇権点）</strong>を獲得');
           continue;
         }
-        if (c.gold >= 4 && G.marketStock.vp_small > 0 && c.vp + 1 >= TARGET_VP) {
-          c.gold -= 4; G.marketStock.vp_small--; c.vp += 1;
-          logs.push('🤖 CPU：<strong>小型VPコア（+1VP）</strong>を購入');
+        if (c.gold >= 4 && G.marketStock.ter_outpost > 0 && c.vp + 1 >= TARGET_VP) {
+          c.gold -= 4; G.marketStock.ter_outpost--; c.vp += 1;
+          logs.push('🤖 敵国：<strong>辺境の前哨地（+1覇権点）</strong>を獲得');
           continue;
         }
       }
@@ -2103,11 +2289,11 @@
         const pickId = affordable[Math.floor(Math.random() * affordable.length)];
         const item = CATALOG[pickId];
         c.gold -= item.cost; G.marketStock[pickId]--; c.boughtCount++;
-        if (item.color === 'yellow') c.econPower += 1.1; else c.combatPower += 1.05;
-        logs.push(`🤖 CPU：マーケットから「${item.name}」を購入`);
+        if (item.color === 'yellow') c.econPower += 1.05; else c.combatPower += 1.05;
+        logs.push(`🤖 敵国：闇市から「${item.name}」を調達`);
       } else break;
     }
-    if (logs.length === 0) logs.push('🤖 CPU：資金を温存した');
+    if (logs.length === 0) logs.push('🤖 敵国：資源を温存した');
     return logs;
   }
 
@@ -2115,9 +2301,10 @@
     const youVp = getPlayerVp();
     if (youVp >= TARGET_VP && !G.gameOver) {
       G.gameOver = true;
-      document.getElementById('result-title').textContent = `🏆 勝利！（${youVp} VP vs ${G.cpu.vp} VP）`;
+      const youName = G.baptism ? FACTIONS.find(f => f.id === G.baptism).nation : 'フリー傭兵';
+      document.getElementById('result-title').textContent = `🏆 ${youName}の勝利！（${youVp} vs ${G.cpu.vp}）`;
       document.getElementById('result-logs').innerHTML =
-        `<div class="log-item">マーケット購入で <strong>${youVp} VP</strong> に到達！CPUライバルを振り切って勝利しました！</div>`;
+        `<div class="log-item">領土拡大で <strong>${youVp} 覇権点</strong> に到達！資源覇権戦争を制しました！</div>`;
       document.getElementById('btn-result-next').textContent = 'もう一度プレイする';
       document.getElementById('result-modal').classList.add('open');
     }
@@ -2155,13 +2342,13 @@
     unlockAudio(); SFX.click();
     const eqList = getAllEquippedInstances();
     document.getElementById('stock-summary').textContent =
-      `装備中:${eqList.length} / ストック:${G.stock.length} / 提示中:${G.offered.length} / 冷却中:${G.cooldown.length} / 祭壇:${G.altar.length}`;
+      `装備中:${eqList.length} / ストック:${G.stock.length} / 提示中:${G.offered.length} / 冷却中:${G.cooldown.length} / 聖域隔離:${G.altar.length}/${getAltarLimit()}`;
     const groups = [
       { label: '⚙️ 永続装備中（解除2G）', arr: eqList },
       { label: '📦 ストック（未抽選）', arr: G.stock },
       { label: '⚡ 提示中', arr: G.offered },
       { label: '❄️ クールダウン（使用済）', arr: G.cooldown },
-      { label: '⛩️ 祭壇（汚染回避VP）', arr: G.altar }
+      { label: '⛩️ 聖域隔離（汚染回避中）', arr: G.altar }
     ];
     document.getElementById('stock-list').innerHTML = groups.map(g => {
       const names = g.arr.length ? g.arr.map(x => `${COLOR_META[CATALOG[x.id].color].label}${CATALOG[x.id].name}`).join('、') : 'なし';
