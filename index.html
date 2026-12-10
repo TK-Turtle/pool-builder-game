@@ -395,7 +395,7 @@
       <div id="pane-market" class="tab-pane">
         <div class="sec-card">
           <div class="sec-title">
-            <span>🛒 闇市ランダムサプライ（8種・敵国と共有）</span>
+            <span id="market-header-title">🛒 闇市（毎Rシャッフル・各2枚限定・敵国と奪い合い）</span>
             <span style="color:var(--yellow);" id="market-gold-note">所持: 0G</span>
           </div>
           <div style="font-size:11px; color:var(--muted);">
@@ -491,7 +491,7 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.2）</h2>
+    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.3）</h2>
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
       <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の25%をロスト</strong>します。</div>
@@ -544,7 +544,7 @@
     heavy: () => beep(170, 0.11, 'sawtooth', 0.07, 70),
     wave: () => beep(420, 0.12, 'sine', 0.06, 140),
     skill: () => { beep(520, 0.12, 'sawtooth', 0.11, 880); setTimeout(() => beep(880, 0.16, 'triangle', 0.12, 440), 90); },
-    hit: () => beep(210, 0.04, 'triangle', 0.035, 120),
+    hit: (() => { let last = 0; return () => { const now = performance.now(); if (now - last < 45) return; last = now; beep(210, 0.04, 'triangle', 0.035, 120); }; })(),
     coin: () => beep(1180, 0.05, 'sine', 0.06, 1500),
     vpBreak: () => { beep(523, 0.1, 'triangle', 0.12); setTimeout(() => beep(659, 0.1, 'triangle', 0.12), 75); setTimeout(() => beep(1046, 0.2, 'triangle', 0.14), 150); },
     hurt: () => beep(140, 0.14, 'sawtooth', 0.1, 65),
@@ -553,6 +553,8 @@
 
   // ==================== CONSTANTS & CATALOG (v0.5) ====================
   const TARGET_VP = 20;
+  const TOTAL_PLAYERS = 2; // プレイヤー + CPU
+  const MARKET_SLOTS = 8;
   const ROUND_SECONDS = 18;
   const BASE_UNEQUIP_COST = 2;
   const BASE_TRASH_COST = 5;
@@ -718,20 +720,20 @@
   let G = {};
   function initGame() {
     uidCounter = 1;
-    // Guarantee balanced archetypes: Spy/Events + Sabotage + DeckStyle + Core!
-    const spyPool = ['spy_embezzle', 'spy_leak', 'spy_lobby', 'spy_sabotage', 'spy_resell', 'ev_pact', 'ev_monopoly', 'ev_intel_net'];
-    const saboPool = ['noise_jammer', 'gold_drain', 'time_lock'];
-    const deckStylePool = ['scrap_cannon', 'elite_call', 'total_war', 'grand_convoy', 'volume_link'];
-    const corePool = SUPPLY_IDS.filter(id => !spyPool.includes(id) && !saboPool.includes(id) && !deckStylePool.includes(id));
-    shuffle(spyPool); shuffle(saboPool); shuffle(deckStylePool); shuffle(corePool);
-    const chosenSupply = [...spyPool.slice(0, 2), ...saboPool.slice(0, 1), ...deckStylePool.slice(0, 2), ...corePool.slice(0, 3)];
-    shuffle(chosenSupply);
+    // Shared finite market deck: each card has exactly TOTAL_PLAYERS copies (2 copies in 2P)
+    const marketDeck = [];
+    SUPPLY_IDS.forEach(id => {
+      for (let c = 0; c < TOTAL_PLAYERS; c++) {
+        marketDeck.push({ muid: uidCounter++, id });
+      }
+    });
+    shuffle(marketDeck);
 
-    const marketStock = {};
-    chosenSupply.forEach(id => { marketStock[id] = 4; });
-    marketStock.ter_outpost = 10;
-    marketStock.ter_city = 8;
-    marketStock.ter_citadel = 8;
+    const marketStock = {
+      ter_outpost: 10,
+      ter_city: 8,
+      ter_citadel: 8
+    };
 
     const starterWeapon = makeInstance('basic_shot');
     // 12-item starter pool with weak old items to make thinning vs thickening meaningful!
@@ -772,7 +774,8 @@
       offered: [],
       roundSkills: [],
       heldUids: [],
-      supplyIds: chosenSupply,
+      marketDeck,
+      marketDisplay: [],
       marketStock,
       cpu: {
         vp: 1,
@@ -791,6 +794,7 @@
       gameOver: false
     };
     drawForRound();
+    refreshMarket();
     renderAll();
   }
 
@@ -1104,6 +1108,46 @@
     SFX.baptism();
     showToast(`${fac.icon} ${fac.name}を Lv.${G.facilities[facId]} へ拡充しました！`);
     renderAll();
+  }
+
+
+  function refreshMarket() {
+    if (G.marketDisplay && G.marketDisplay.length > 0) {
+      G.marketDeck.push(...G.marketDisplay);
+      G.marketDisplay = [];
+    }
+    shuffle(G.marketDeck);
+    const count = Math.min(MARKET_SLOTS, G.marketDeck.length);
+    for (let i = 0; i < count; i++) {
+      G.marketDisplay.push(G.marketDeck.pop());
+    }
+  }
+
+  function countRemainingInMarket(id) {
+    let n = 0;
+    for (const c of G.marketDisplay) if (c.id === id) n++;
+    for (const c of G.marketDeck) if (c.id === id) n++;
+    return n;
+  }
+
+  function buyMarketSlot(muid) {
+    unlockAudio();
+    const idx = G.marketDisplay.findIndex(x => x.muid === muid);
+    if (idx === -1) return;
+    const entry = G.marketDisplay[idx];
+    const item = CATALOG[entry.id];
+    if (!item) return;
+    const cost = getCost(item.cost);
+    if (G.gold < cost) { showToast('資源が足りません'); return; }
+
+    G.gold -= cost;
+    G.marketDisplay.splice(idx, 1); // Permanently removed from market!
+    const inst = makeInstance(entry.id);
+    G.offered.push(inst);
+    SFX.buy();
+    showToast(`${item.name}を購入 → 今ラウンドの提示枠に追加（市場から消滅）`);
+    renderAll();
+    checkImmediateWin();
   }
 
   function buyItem(id) {
@@ -1511,28 +1555,34 @@
   function renderMarket() {
     const disc = getDiscount();
     document.getElementById('market-gold-note').textContent = `所持資源: ${G.gold}G` + (disc > 0 ? '（1G割引中!）' : '');
+    const mh = document.getElementById('market-header-title');
+    if (mh) mh.textContent = `🛒 闇市（毎Rシャッフル・各${TOTAL_PLAYERS}枚限定・山残${G.marketDeck.length}枚）`;
 
     const supGrid = document.getElementById('market-supply-grid');
     supGrid.innerHTML = '';
-    G.supplyIds.forEach(id => {
-      const item = CATALOG[id];
-      const cm = COLOR_META[item.color];
-      const stock = G.marketStock[id] || 0;
-      const cost = getCost(item.cost);
-      const tile = document.createElement('div');
-      tile.className = 'mod-tile';
-      tile.innerHTML = `
-        <div class="mod-top"><span class="color-dot ${cm.cls}">${cm.label}</span><span class="mod-type">${TYPE_LABEL[item.type]}・残${stock}</span></div>
-        <div class="mod-name">${item.name}</div>
-        <div class="mod-desc">${item.desc}</div>
-        <div class="mod-actions">
-          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
-          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < cost ? 'disabled' : ''}>${stock <= 0 ? '売切' : (item.type === 'diplomacy' ? '即発動' : '購入')}</button>
-        </div>
-      `;
-      tile.querySelector('button').addEventListener('click', () => buyItem(id));
-      supGrid.appendChild(tile);
-    });
+    if (G.marketDisplay.length === 0) {
+      supGrid.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:var(--muted); padding:10px;">今ラウンドの陳列カードはすべて買い占められました（次Rに再シャッフル）</div>';
+    } else {
+      G.marketDisplay.forEach(entry => {
+        const item = CATALOG[entry.id];
+        const cm = COLOR_META[item.color];
+        const remTotal = countRemainingInMarket(entry.id);
+        const cost = getCost(item.cost);
+        const tile = document.createElement('div');
+        tile.className = 'mod-tile';
+        tile.innerHTML = `
+          <div class="mod-top"><span class="color-dot ${cm.cls}">${cm.label}</span><span class="mod-type">${TYPE_LABEL[item.type]}・市場残${remTotal}/${TOTAL_PLAYERS}</span></div>
+          <div class="mod-name">${item.name}</div>
+          <div class="mod-desc">${item.desc}</div>
+          <div class="mod-actions">
+            <span style="font-size:12px; font-weight:900; color:var(--yellow);">${cost}G</span>
+            <button class="mini-btn buy-btn" ${G.gold < cost ? 'disabled' : ''}>購入</button>
+          </div>
+        `;
+        tile.querySelector('button').addEventListener('click', () => buyMarketSlot(entry.muid));
+        supGrid.appendChild(tile);
+      });
+    }
 
     const trashCost = getTrashCost();
     const nextTrash = Math.max(1, BASE_TRASH_COST + (G.trashCount + 1) * 2 - getDiscount());
@@ -1848,7 +1898,7 @@
       const bonusG = Math.round(3 * mult);
       A.earnedGold += bonusG;
       A.effects.push({ x: A.w / 2, y: A.h / 2, r: Math.max(A.w, A.h) * 0.6, maxR: Math.max(A.w, A.h) * 0.6, life: 0.35, maxLife: 0.35, color: '#fbbf24' });
-      for (let i = A.enemies.length - 1; i >= 0; i--) applyDamage(A.enemies[i], i, 20 * mult, S.vpDmgMult);
+      const grTargets = A.enemies.slice(); for (let i = 0; i < grTargets.length; i++) { if (!grTargets[i].dead) applyDamage(grTargets[i], i, 20 * mult, S.vpDmgMult); }
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: `💰 GOLDEN +${bonusG}G!`, color: '#fbbf24', life: 1.0 });
     } else if (kind === 'noise_jammer') {
       SFX.jam();
@@ -2004,12 +2054,14 @@
   }
 
   function damageCircle(cx, cy, rad, dmg, vpMult, knockback = false) {
-    for (let i = A.enemies.length - 1; i >= 0; i--) {
-      const en = A.enemies[i];
+    const snapshot = A.enemies.slice();
+    for (let i = 0; i < snapshot.length; i++) {
+      const en = snapshot[i];
+      if (!en || en.dead) continue;
       const d = Math.hypot(en.x - cx, en.y - cy);
       if (d <= rad + en.r) {
         applyDamage(en, i, dmg, vpMult);
-        if (knockback && en.hp > 0 && d > 0.1) {
+        if (knockback && !en.dead && en.hp > 0 && d > 0.1) {
           en.x += ((en.x - cx) / d) * 22; en.y += ((en.y - cy) / d) * 22;
         }
       }
@@ -2017,16 +2069,27 @@
   }
 
   function applyDamage(en, idx, dmg, vpMult, extraVpOnKill = 0) {
+    if (!en || en.dead) return;
     const finalDmg = Math.round(dmg * (en.isVp ? vpMult : 1));
     en.hp -= finalDmg;
     en.flash = 0.09;
-    A.floatTexts.push({ x: en.x, y: en.y - en.r, text: `${finalDmg}`, color: en.isVp ? '#f472b6' : '#fff', life: 0.4 });
+    if (A.floatTexts.length < 32) {
+      A.floatTexts.push({ x: en.x, y: en.y - en.r, text: `${finalDmg}`, color: en.isVp ? '#f472b6' : '#fff', life: 0.4 });
+    }
     SFX.hit();
     if (en.hp <= 0) {
+      en.dead = true;
+      const curIdx = A.enemies.indexOf(en);
+      if (curIdx !== -1) A.enemies.splice(curIdx, 1);
+
       const S = A.stats;
       const fLv = getFaithLevel();
       A.kills++;
       if (A.kills % 25 === 0) grantActionFaith(1, A.player.x, A.player.y);
+
+      if (A.effects.length < 32) {
+        A.effects.push({ x: en.x, y: en.y, r: en.r * 1.6, maxR: en.r * 1.6, life: 0.18, maxLife: 0.18, color: en.isVp ? '#c084fc' : '#fbbf24' });
+      }
 
       if (en.isVp) {
         let vpGain = 1 + extraVpOnKill;
@@ -2036,7 +2099,9 @@
         let goldDrop = 2;
         if (G.baptism === 'war' && fLv >= 3) {
           goldDrop += 2;
-          A.effects.push({ x: en.x, y: en.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#ff4d6d' });
+          if (A.effects.length < 32) {
+            A.effects.push({ x: en.x, y: en.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#ff4d6d' });
+          }
           damageCircle(en.x, en.y, 120, 45, 1, true);
         }
         spawnCoins(en.x, en.y, goldDrop);
@@ -2048,9 +2113,6 @@
           spawnCoins(en.x, en.y, en.tier === 'elite' ? 2 : 1);
         }
       }
-      A.effects.push({ x: en.x, y: en.y, r: en.r * 1.6, maxR: en.r * 1.6, life: 0.18, maxLife: 0.18, color: en.isVp ? '#c084fc' : '#fbbf24' });
-      const curIdx = A.enemies.indexOf(en);
-      if (curIdx !== -1) A.enemies.splice(curIdx, 1);
     }
   }
 
@@ -2461,13 +2523,16 @@
           continue;
         }
       }
-      const affordable = G.supplyIds.filter(id => G.marketStock[id] > 0 && CATALOG[id].cost <= c.gold);
-      if (affordable.length > 0 && c.boughtCount < 6) {
-        const pickId = affordable[Math.floor(Math.random() * affordable.length)];
-        const item = CATALOG[pickId];
-        c.gold -= item.cost; G.marketStock[pickId]--; c.boughtCount++;
+      const dispAff = G.marketDisplay.filter(e => CATALOG[e.id].cost <= c.gold);
+      const deckAff = dispAff.length > 0 ? dispAff : G.marketDeck.filter(e => CATALOG[e.id].cost <= c.gold);
+      if (deckAff.length > 0 && c.boughtCount < 6) {
+        const picked = deckAff[Math.floor(Math.random() * deckAff.length)];
+        const item = CATALOG[picked.id];
+        c.gold -= item.cost; c.boughtCount++;
+        G.marketDisplay = G.marketDisplay.filter(e => e.muid !== picked.muid);
+        G.marketDeck = G.marketDeck.filter(e => e.muid !== picked.muid);
         if (item.color === 'yellow') c.econPower += 1.05; else c.combatPower += 1.05;
-        logs.push(`🤖 敵国：闇市から「${item.name}」を調達`);
+        logs.push(`🤖 敵国：闇市から<strong>「${item.name}」</strong>を奪取（市場から消滅）`);
       } else break;
     }
     if (logs.length === 0) logs.push('🤖 敵国：資源を温存した');
@@ -2507,6 +2572,7 @@
     G.nextCombatDmgBonus = 0;
     G.round++;
     drawForRound();
+    refreshMarket();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-loadout'));
     renderAll();
