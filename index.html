@@ -446,7 +446,7 @@
     <div class="action-hud">
       <div class="timer-pill" id="action-timer">18.0s</div>
       <div class="hp-hud-wrap">
-        <span id="action-hp-text" style="color:#34d399;">❤️ 100</span>
+        <span id="action-hp-text" style="color:#34d399;">❤️ 120</span>
         <div class="hp-track"><div class="hp-fill" id="action-hp-bar" style="width:100%;"></div></div>
       </div>
       <div class="action-stats">
@@ -491,11 +491,11 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6）</h2>
+    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.6.2）</h2>
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
-      <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の35%をロスト</strong>します。</div>
-      <div class="log-item"><strong>3. マーケットの外交イベント（即消費）：</strong>闇市に出現する外交イベントは、戦闘に持ち込まず購入時にそのまま消費され、<strong>他国家への妨害や自国家の繁栄（覇権点・永続収入・設備強化など）</strong>が即座に発動します。</div>
+      <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の25%をロスト</strong>します。</div>
+      <div class="log-item"><strong>3. 購入したパーツはそのターン即使用OK：</strong>闇市で購入した武器・パッシブ・使い切りスキル（スパイ工作／国家戦略スキル含む）は、<strong>そのまま今ラウンドの提示枠に追加</strong>され即座に装備・発動できます。</div>
       <div class="log-item"><strong>4. 使い切り枠の共有：</strong>基本2枠＋同色リンクの使い切り枠を「戦闘スキル」と「スパイ工作／国家イベント（編成画面で即発動可）」で共有します。</div>
       <div class="log-item"><strong>5. 累進コスト：</strong>装備解除（2G→3G→4G…）とパーツ解体（5G→7G→9G…）は回を重ねるごとに高額化します。</div>
     </div>
@@ -622,10 +622,10 @@
     spy_sabotage: { id: 'spy_sabotage', name: '補給線サボタージュ', color: 'red', type: 'skill', subType: 'spy', cost: 4, skillKind: 'spy_sabotage', desc: '【戦場工作】戦闘中発動：全敵20ダメ＆敵国の拠点HP弱体化' },
     spy_resell: { id: 'spy_resell', name: '裏ルート機密転売', color: 'white', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_resell', desc: '【裏工作・即発動】山/冷却の不要パーツ1個を永久廃棄しつつ+2G' },
 
-    // Diplomacy Events (Market-only consumable: consumed immediately on purchase, never enters deck/combat)
-    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'diplomacy', cost: 6, desc: '【外交・即消費】購入時に即発動：覇権点+2＆敵国の次R拠点制圧を阻害' },
-    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'diplomacy', cost: 6, desc: '【外交・即消費】購入時に即発動：覇権点+1＆毎R自動収入が永続+1G' },
-    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'diplomacy', cost: 5, desc: '【外交・即消費】購入時に即発動：敵国資金-3G＆信仰+2＆次R提示+2' },
+    // Nation Strategy Consumable Skills (same system & power tier as other consumable skills; instant in custom phase)
+    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_pact', desc: '【国家戦略・即発動】敵国の次R拠点制圧を完全阻止＋信仰+1＋今R全武器威力+25%' },
+    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_monopoly', desc: '【国家戦略・即発動】即時 +3G ＆ 次の領土/設備コスト -1G' },
+    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_intel_net', desc: '【国家戦略・即発動】敵国資金 -2G ＆ 信仰+1 ＆ 次R提示 +2' },
 
     // Core Passives
     weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の重要拠点威力 +60%' },
@@ -728,7 +728,7 @@
     shuffle(chosenSupply);
 
     const marketStock = {};
-    chosenSupply.forEach(id => { marketStock[id] = CATALOG[id].type === 'diplomacy' ? 2 : 4; });
+    chosenSupply.forEach(id => { marketStock[id] = 4; });
     marketStock.ter_outpost = 10;
     marketStock.ter_city = 8;
     marketStock.ter_citadel = 8;
@@ -756,6 +756,7 @@
       nextDrawBonus: 0,
       lobbyDiscount: 0,
       permanentIncomeBonus: 0,
+      nextCombatDmgBonus: 0,
       unequipCount: 0,
       trashCount: 0,
       jammedThisRound: false,
@@ -1065,22 +1066,24 @@
         showToast('🕵️ 機密転売：裏取引で +2G 獲得！');
       }
     } else if (kind === 'ev_pact') {
-      const vpGain = Math.round(2 * fMult);
-      G.directVp += vpGain;
-      G.cpu.jamTargetPenalty += 0.35;
+      G.cpu.jamBlockTarget = true;
+      if (G.baptism) addFaith(1);
+      G.nextCombatDmgBonus += Math.round(25 * fMult) / 100;
       SFX.baptism();
-      showToast(`📜 秘密軍事協定：覇権点 +${vpGain} ＆ 敵国妨害！`);
+      showToast(`📜 秘密軍事協定：敵国拠点制圧を阻止＋信仰+1＋今R武器威力+${Math.round(25 * fMult)}%！`);
     } else if (kind === 'ev_monopoly') {
-      G.directVp += 1;
-      G.permanentIncomeBonus += 1;
-      SFX.baptism();
-      showToast('📜 資源独占条約：覇権点 +1 ＆ 毎R自動収入が永続 +1G！');
+      const gain = Math.round(3 * fMult);
+      G.gold += gain;
+      G.lobbyDiscount += 1;
+      SFX.buy();
+      showToast(`📜 資源独占条約：即時 +${gain}G ＆ 次の投資コスト -1G！`);
     } else if (kind === 'ev_intel_net') {
-      G.directVp += 1;
-      if (G.baptism) addFaith(2);
+      const drain = Math.min(G.cpu.gold, Math.round(2 * fMult));
+      G.cpu.gold -= drain;
+      if (G.baptism) addFaith(1);
       G.nextDrawBonus += 2;
-      SFX.baptism();
-      showToast('📜 大陸諜報網構築：覇権点 +1 ＆ 信仰+2 ＆ 次R提示+2！');
+      SFX.jam();
+      showToast(`📜 大陸諜報網構築：敵国資金-${drain}G＆信仰+1＆次R提示+2！`);
     }
     renderAll();
     checkImmediateWin();
@@ -1116,37 +1119,18 @@
     if ((item.type === 'vp' || item.type === 'diplomacy') && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
     G.marketStock[id]--;
 
-    if (item.type === 'diplomacy') {
-      if (id === 'ev_pact') {
-        G.directVp += 2;
-        G.cpu.jamTargetPenalty += 0.4;
-        SFX.baptism();
-        showToast('🕊️ 秘密軍事協定を発動！覇権点+2＆敵国拠点制圧を阻害！');
-      } else if (id === 'ev_monopoly') {
-        G.directVp += 1;
-        G.permanentIncomeBonus += 1;
-        SFX.baptism();
-        showToast('🕊️ 資源独占条約を発動！覇権点+1＆毎R自動収入が永続+1G！');
-      } else if (id === 'ev_intel_net') {
-        const steal = Math.min(G.cpu.gold, 3);
-        G.cpu.gold -= steal;
-        if (G.baptism) addFaith(2);
-        G.nextDrawBonus += 2;
-        SFX.jam();
-        showToast(`🕊️ 大陸諜報網構築を発動！敵国資金-${steal}G＆信仰+2＆次R提示+2！`);
-      }
-      renderAll();
-      checkImmediateWin();
-      return;
-    }
-
     const inst = makeInstance(id);
-    if (item.type === 'vp' && G.altar.length < getAltarLimit()) {
-      G.altar.push(inst);
-      showToast(`${item.name}を獲得 → 聖域へ隔離（汚染回避！）`);
+    if (item.type === 'vp') {
+      if (G.altar.length < getAltarLimit()) {
+        G.altar.push(inst);
+        showToast(`${item.name}を獲得 → 聖域へ隔離（汚染回避！）`);
+      } else {
+        G.cooldown.push(inst);
+        showToast(`${item.name}を獲得（兵站負荷として冷却へ）`);
+      }
     } else {
-      G.cooldown.push(inst);
-      showToast(`${item.name}を獲得（冷却プールへ追加）`);
+      G.offered.push(inst);
+      showToast(`${item.name}を購入 → 今ラウンドの提示枠に追加（すぐ使用・装備OK！）`);
     }
     SFX.buy();
     renderAll();
@@ -1436,10 +1420,15 @@
         <div class="mod-desc">${item.desc}</div>
         <div class="mod-actions">
           <span style="font-size:10px; font-weight:800; color:${isSkillSel ? 'var(--green)' : linkable ? 'var(--yellow)' : 'var(--muted)'};">${actionLabel}</span>
-          ${!isPollute ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
+          <div style="display:flex; gap:4px;">
+            ${isSkillSel && item.instantSkill ? `<button class="mini-btn buy-btn" data-instant="${inst.uid}">⚡即発動</button>` : ''}
+            ${!isPollute ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
+          </div>
         </div>
       `;
       tile.addEventListener('click', () => onOfferedTap(inst.uid));
+      const instantBtn = tile.querySelector('[data-instant]');
+      if (instantBtn) instantBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerInstantSkill(inst.uid); });
       const holdBtn = tile.querySelector('[data-hold]');
       if (holdBtn) holdBtn.addEventListener('click', (e) => toggleHold(inst.uid, e));
       grid.appendChild(tile);
@@ -1676,7 +1665,7 @@
     const passives = [...E.basePassives, ...E.linkedPassives].map(i => CATALOG[i.id]);
 
     const arsenalDmg = [0, 0.15, 0.25, 0.4][G.facilities.arsenal];
-    let dmgMult = 1.0 + arsenalDmg + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0);
+    let dmgMult = 1.0 + arsenalDmg + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0) + (G.nextCombatDmgBonus || 0);
     let vpDmgMult = 1.0 + (G.baptism === 'war' ? (fLv >= 4 ? 0.8 : 0.4) : 0);
     let cdMult = 1.0 * (G.baptism === 'war' && fLv >= 4 ? 0.7 : 1.0);
     if (G.baptism === 'craft' && fLv >= 3) {
@@ -1728,8 +1717,8 @@
     const h = canvas.clientHeight || 500;
     A = {
       w, h,
-      hp: 100,
-      maxHp: 100,
+      hp: 120,
+      maxHp: 120,
       defeated: false,
       sabotageWeakness: false,
       timeLeft: ROUND_SECONDS,
@@ -1927,7 +1916,7 @@
       const dist = Math.min(A.w, A.h) * 0.32;
       const x = Math.max(40, Math.min(A.w - 40, A.w / 2 + Math.cos(angle) * dist));
       const y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
-      const hp = Math.round((58 + G.round * 14) * (A.sabotageWeakness ? 0.65 : 1));
+      const hp = Math.round((46 + G.round * 11) * (A.sabotageWeakness ? 0.65 : 1));
       A.enemies.push({ x, y, r: 22, hp, maxHp: hp, speed: 36 + G.round * 2, isVp: true, tier: 'vp', flash: 0 });
       A.floatTexts.push({ x, y: y - 26, text: '🚩 重要拠点出現!', color: '#c084fc', life: 1.2 });
       SFX.vpBreak();
@@ -1941,13 +1930,13 @@
     else { x = pad; y = Math.random() * A.h; }
 
     const roll = Math.random();
-    let tier = 'normal', r = 11, hp = 12 + G.round * 5, speed = 74 + G.round * 4;
-    if (G.round >= 5 && roll < 0.22) {
-      tier = 'elite'; r = 18; hp = 42 + G.round * 11; speed = 58 + G.round * 3;
-    } else if (G.round >= 3 && roll < 0.45) {
-      tier = 'fast'; r = 10; hp = 10 + G.round * 4; speed = 112 + G.round * 5;
+    let tier = 'normal', r = 11, hp = 10 + Math.round(G.round * 3.5), speed = 62 + G.round * 3;
+    if (G.round >= 5 && roll < 0.18) {
+      tier = 'elite'; r = 18; hp = 32 + G.round * 8; speed = 52 + G.round * 2.5;
+    } else if (G.round >= 3 && roll < 0.40) {
+      tier = 'fast'; r = 10; hp = 8 + G.round * 3; speed = 92 + G.round * 3.5;
     } else if (roll < 0.25) {
-      tier = 'big'; r = 15; hp = 24 + G.round * 7; speed = 62 + G.round * 3;
+      tier = 'big'; r = 15; hp = 19 + G.round * 5; speed = 54 + G.round * 2.5;
     }
     A.enemies.push({ x, y, r, hp, maxHp: hp, speed, isVp: false, tier, flash: 0 });
   }
@@ -2054,7 +2043,7 @@
         grantActionFaith(1, en.x, en.y);
         SFX.vpBreak();
       } else {
-        const baseChance = en.tier === 'elite' ? 1.0 : en.tier === 'big' ? 0.7 : 0.35;
+        const baseChance = en.tier === 'elite' ? 1.0 : en.tier === 'big' ? 0.8 : 0.48;
         if (Math.random() < Math.min(1.0, baseChance + S.dropChanceBonus)) {
           spawnCoins(en.x, en.y, en.tier === 'elite' ? 2 : 1);
         }
@@ -2146,9 +2135,9 @@
       }
     }
 
-    const maxEnemies = Math.min(38, 9 + G.round * 4);
-    const spawnInterval = Math.max(0.32, 1.15 - G.round * 0.11);
-    const spawnBatch = G.round >= 6 ? 3 : G.round >= 3 ? 2 : 1;
+    const maxEnemies = Math.min(28, 7 + G.round * 3);
+    const spawnInterval = Math.max(0.45, 1.25 - G.round * 0.09);
+    const spawnBatch = G.round >= 7 ? 3 : G.round >= 4 ? 2 : 1;
     A.spawnTimer -= dt;
     if (A.spawnTimer <= 0 && A.enemies.length < maxEnemies) {
       for (let b = 0; b < spawnBatch && A.enemies.length < maxEnemies; b++) spawnEnemy(false);
@@ -2195,10 +2184,10 @@
       en.x += (dx / d) * en.speed * enemySpeedMult * dt;
       en.y += (dy / d) * en.speed * enemySpeedMult * dt;
       if (d < p.r + en.r && p.invuln <= 0) {
-        p.invuln = 0.65;
-        p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 28));
-        p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 28));
-        const hitDmg = en.isVp ? 22 : en.tier === 'elite' ? 24 : en.tier === 'big' ? 18 : 13;
+        p.invuln = 0.85;
+        p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 30));
+        p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 30));
+        const hitDmg = en.isVp ? 14 : en.tier === 'elite' ? 16 : en.tier === 'big' ? 12 : 8;
         A.hp = Math.max(0, A.hp - hitDmg);
         A.floatTexts.push({ x: p.x, y: p.y - 22, text: `-${hitDmg} HP`, color: '#ff4d6d', life: 0.75 });
         SFX.hurt();
@@ -2372,7 +2361,7 @@
     G.directVp += A.earnedVp + wealthAutoVp;
 
     if (A.defeated) {
-      const lostG = G.gold > 0 ? Math.min(G.gold, Math.max(2, Math.ceil(G.gold * 0.35))) : 0;
+      const lostG = G.gold > 0 ? Math.min(G.gold, Math.max(2, Math.ceil(G.gold * 0.25))) : 0;
       G.gold = Math.max(0, G.gold - lostG);
       logs.push(`<span style="color:#ff4d6d;">💀 <strong>緊急撤退（敗北）</strong>：HPが0になり戦線離脱！撤退費用として資金 <strong>-${lostG}G</strong> をロストしました…</span>`);
     }
@@ -2415,7 +2404,7 @@
   function runCpuTurn() {
     const c = G.cpu;
     const logs = [];
-    const baseEarned = 3 + c.mineLv + Math.floor(c.econPower * 1.25) + Math.floor(Math.random() * 2) + (c.baptism === 'wealth' ? 1 : 0);
+    const baseEarned = 2 + c.mineLv + Math.floor(c.econPower * 1.0) + Math.floor(Math.random() * 2) + (c.baptism === 'wealth' ? 1 : 0);
     const earned = Math.max(1, baseEarned - c.jamGoldPenalty);
     if (c.jamGoldPenalty > 0) logs.push(`⚡ 妨害効果：敵国の獲得資源が <strong>-${c.jamGoldPenalty}G</strong> 減少！`);
     c.gold += earned;
@@ -2423,7 +2412,7 @@
     if (c.jamBlockTarget) {
       logs.push('⏱️ 妨害効果：タイムロックで敵国の重要拠点制圧を阻止！');
     } else {
-      const targetChance = Math.max(0.05, Math.min(0.8, 0.22 + c.combatPower * 0.11 - c.jamTargetPenalty));
+      const targetChance = Math.max(0.05, Math.min(0.65, 0.18 + c.combatPower * 0.09 - c.jamTargetPenalty));
       if (Math.random() < targetChance) {
         const gain = c.baptism === 'war' ? (c.faithLevel >= 5 ? 3 : 2) : 1;
         c.vp += gain;
@@ -2515,6 +2504,7 @@
     unlockAudio(); SFX.click();
     document.getElementById('result-modal').classList.remove('open');
     if (G.gameOver) { initGame(); return; }
+    G.nextCombatDmgBonus = 0;
     G.round++;
     drawForRound();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
