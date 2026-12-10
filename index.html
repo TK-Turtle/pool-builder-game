@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LINK ARENA — Pool Builder Prototype v0.2</title>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --panel: #131a2c;
+    --panel-2: #1b2540;
+    --border: #2a395e;
+    --text: #e8eefc;
+    --muted: #8fa3c8;
+    --red: #ff4d6d;
+    --red-bg: rgba(255, 77, 109, 0.16);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56, 189, 248, 0.16);
+    --yellow: #fbbf24;
+    --yellow-bg: rgba(251, 191, 36, 0.16);
+    --white: #cbd5e1;
+    --white-bg: rgba(203, 213, 225, 0.14);
+    --vp: #c084fc;
+    --vp-bg: rgba(192, 132, 252, 0.18);
+    --green: #34d399;
+    --accent: #6366f1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Inter", "Segoe UI", sans-serif;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  #app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%; max-width: 960px; margin: 0 auto;
+    position: relative;
+  }
+
+  /* Top HUD */
+  .top-bar {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+    flex-shrink: 0; z-index: 10;
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { font-weight: 800; font-size: 14px; letter-spacing: 0.04em; color: #fff; display: flex; align-items: center; gap: 6px; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    white-space: nowrap;
+  }
+  .pill.gold { color: var(--yellow); border-color: rgba(251,191,36,0.4); }
+  .pill.baptism { color: #f472b6; border-color: rgba(244,114,182,0.5); background: rgba(244,114,182,0.12); }
+  .icon-btn {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 4px 8px; font-size: 13px; cursor: pointer; font-weight: 700;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* VP Race Bar */
+  .race-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .race-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+  .race-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+  .race-track { height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  .race-fill-you { height: 100%; background: linear-gradient(90deg, #38bdf8, #c084fc); transition: width 0.3s; }
+  .race-fill-cpu { height: 100%; background: linear-gradient(90deg, #fb7185, #f97316); transition: width 0.3s; }
+
+  /* Phase Containers */
+  .phase { flex: 1; display: none; flex-direction: column; overflow: hidden; position: relative; }
+  .phase.active { display: flex; }
+
+  /* Custom & Market Tabs */
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 8px 10px 6px; background: var(--bg); flex-shrink: 0;
+  }
+  .tab-btn {
+    background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    padding: 9px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--accent); border-color: #818cf8; color: #fff;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+  }
+  .tab-badge {
+    font-size: 10px; background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 999px;
+  }
+
+  .tab-content {
+    flex: 1; overflow-y: auto; padding: 6px 10px 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-pane { display: none; flex-direction: column; gap: 10px; }
+  .tab-pane.active { display: flex; }
+
+  /* Section Boxes */
+  .sec-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sec-title {
+    font-size: 12px; font-weight: 800; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Loadout Grid */
+  .loadout-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+  }
+  @media (min-width: 640px) {
+    .loadout-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .slot-box {
+    background: var(--bg); border: 1px dashed var(--border); border-radius: 10px;
+    padding: 7px 8px; min-height: 62px; display: flex; flex-direction: column; justify-content: center;
+    cursor: pointer; position: relative; transition: border-color 0.15s;
+  }
+  .slot-box.filled { border-style: solid; }
+  .slot-label { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .slot-name { font-size: 12px; font-weight: 800; line-height: 1.25; }
+  .slot-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .link-strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.35);
+    border-radius: 10px; padding: 7px 9px; font-size: 11px;
+  }
+  .link-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px;
+    border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2);
+  }
+
+  /* Module Tiles (Non-card tactical equipment chips) */
+  .module-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+  }
+  @media (min-width: 640px) {
+    .module-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .mod-tile {
+    background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 8px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+    position: relative; transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .mod-tile:active { transform: scale(0.97); }
+  .mod-tile.equipped {
+    border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset;
+    background: rgba(52, 211, 153, 0.12);
+  }
+  .mod-tile.held {
+    border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset;
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .mod-tile.vp-pollute {
+    border-color: rgba(192, 132, 252, 0.5); background: var(--vp-bg);
+    opacity: 0.85; cursor: default;
+  }
+  .mod-tile.linkable {
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.22);
+  }
+  .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .color-dot {
+    font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px;
+  }
+  .c-red { background: var(--red-bg); color: var(--red); border: 1px solid rgba(255,77,109,0.4); }
+  .c-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(56,189,248,0.4); }
+  .c-yellow { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(251,191,36,0.4); }
+  .c-white { background: var(--white-bg); color: var(--white); border: 1px solid rgba(203,213,225,0.35); }
+  .c-vp { background: var(--vp-bg); color: var(--vp); border: 1px solid rgba(192,132,252,0.5); }
+
+  .mod-type { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .mod-name { font-size: 13px; font-weight: 800; color: #fff; }
+  .mod-desc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .mod-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 4px; }
+  .mini-btn {
+    font-size: 10px; font-weight: 800; padding: 4px 7px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer;
+  }
+  .mini-btn.hold-active { background: var(--blue); color: #0b0f1a; border-color: var(--blue); }
+  .mini-btn.buy-btn { background: var(--yellow); color: #0b0f1a; border-color: var(--yellow); }
+  .mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Baptism Cards */
+  .god-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .god-grid { grid-template-columns: repeat(3, 1fr); } }
+  .god-card {
+    background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .god-card.chosen { border-color: #f472b6; background: rgba(244, 114, 182, 0.14); }
+  .god-btn {
+    margin-top: auto; padding: 9px; border-radius: 9px; border: none;
+    background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff;
+    font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .god-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Bottom Launch Bar */
+  .launch-bar {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-shrink: 0;
+  }
+  .launch-info { font-size: 11px; color: var(--muted); line-height: 1.3; }
+  .launch-btn {
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    border: none; border-radius: 12px; padding: 12px 18px;
+    font-size: 14px; font-weight: 900; letter-spacing: 0.03em; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); white-space: nowrap;
+  }
+  .launch-btn:active { transform: scale(0.97); }
+  .launch-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Action Phase */
+  #action-phase { background: #070b14; touch-action: none; }
+  .action-hud {
+    position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .timer-pill {
+    background: rgba(11, 15, 26, 0.85); border: 1.5px solid var(--blue);
+    border-radius: 999px; padding: 5px 14px; font-size: 16px; font-weight: 900; color: #fff;
+  }
+  .timer-pill.urgent { border-color: var(--red); color: var(--red); }
+  .action-stats {
+    display: flex; gap: 6px;
+  }
+  #arena-canvas {
+    width: 100%; height: 100%; display: block; touch-action: none;
+  }
+
+  /* Touch Controls Overlay */
+  .touch-controls {
+    position: absolute; bottom: 14px; right: 14px; z-index: 6;
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .act-btn {
+    width: 78px; height: 78px; border-radius: 50%;
+    background: rgba(19, 26, 44, 0.85); border: 2.5px solid var(--blue);
+    color: #fff; font-weight: 900; font-size: 11px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 4px; cursor: pointer; position: relative;
+    overflow: hidden; touch-action: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+  }
+  .act-btn.sub { width: 66px; height: 66px; border-color: var(--yellow); }
+  .act-btn:active { transform: scale(0.93); }
+  .act-btn .cd-mask {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.65); pointer-events: none;
+  }
+  .act-btn span { position: relative; z-index: 2; line-height: 1.15; }
+  .stick-hint {
+    position: absolute; bottom: 18px; left: 16px; z-index: 4;
+    font-size: 11px; color: rgba(255,255,255,0.45); pointer-events: none;
+    background: rgba(11,15,26,0.55); padding: 4px 8px; border-radius: 8px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(5, 8, 16, 0.78);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+  }
+  .modal-title { font-size: 17px; font-weight: 900; color: #fff; margin: 0; }
+  .log-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .log-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; line-height: 1.4;
+  }
+  .primary-btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 10px;
+    padding: 11px 16px; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%;
+  }
+  .secondary-btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; border: 1px solid var(--accent);
+    padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    z-index: 60; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Top HUD -->
+  <header class="top-bar">
+    <div class="top-row">
+      <div class="brand">
+        <span>⚡ LINK ARENA</span>
+        <span class="pill" id="round-pill">R1</span>
+        <span class="pill gold" id="gold-pill">💰 0G</span>
+        <span class="pill baptism" id="baptism-pill" style="display:none;"></span>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <button class="icon-btn" id="btn-stock" title="ストック確認">📦</button>
+        <button class="icon-btn" id="btn-mute" title="音声切替">🔊</button>
+        <button class="icon-btn" id="btn-help" title="ルール説明">?</button>
+      </div>
+    </div>
+    <div class="race-wrap">
+      <div class="race-box">
+        <div class="race-head">
+          <span style="color:#38bdf8;">YOU</span>
+          <span id="you-vp-text">1 / 20 VP</span>
+        </div>
+        <div class="race-track"><div class="race-fill-you" id="you-vp-bar" style="width:5%;"></div></div>
+      </div>
+      <div class="race-box">
+        <div class="race-head">
+          <span style="color:#fb7185;">CPUライバル</span>
+          <span id="cpu-vp-text">1 / 20 VP</span>
+        </div>
+        <div class="race-track"><div class="race-fill-cpu" id="cpu-vp-bar" style="width:5%;"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PHASE A: CUSTOM & MARKET -->
+  <section id="custom-phase" class="phase active">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="loadout">⚙️ 出撃編成 <span class="tab-badge" id="badge-draw">6</span></button>
+      <button class="tab-btn" data-tab="market">🛒 マーケット <span class="tab-badge" id="badge-gold">0G</span></button>
+      <button class="tab-btn" data-tab="baptism">✨ 神の洗礼 <span class="tab-badge" id="badge-baptism">8G</span></button>
+    </nav>
+
+    <div class="tab-content">
+      <!-- Tab 1: Loadout -->
+      <div id="pane-loadout" class="tab-pane active">
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>出撃ロードアウト（タップで解除）</span>
+            <span id="link-status" style="color:var(--yellow);"></span>
+          </div>
+          <div class="loadout-grid">
+            <div class="slot-box" id="slot-main" data-slot="main">
+              <div class="slot-label">メイン技 (ボタン1)</div>
+              <div class="slot-name" style="color:var(--muted);">未装備</div>
+            </div>
+            <div class="slot-box" id="slot-sub" data-slot="sub">
+              <div class="slot-label">サブ技 (ボタン2)</div>
+              <div class="slot-name" style="color:var(--muted);">未装備</div>
+            </div>
+            <div class="slot-box" id="slot-mod" data-slot="mod">
+              <div class="slot-label">修飾Mod (基本枠)</div>
+              <div class="slot-name" style="color:var(--muted);">未装備</div>
+            </div>
+            <div class="slot-box" id="slot-passive" data-slot="passive">
+              <div class="slot-label">パッシブ (基本枠)</div>
+              <div class="slot-name" style="color:var(--muted);">未装備</div>
+            </div>
+          </div>
+          <div class="link-strip" id="link-extras-wrap">
+            <span style="font-weight:800; color:#a5b4fc;">🔗 同系統リンク拡張：</span>
+            <span id="link-extras-list" style="color:var(--muted);">メイン技と同色または⚪白のMod/パッシブを枠上限を超えて追加装備できます</span>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>今回のランダム提示（タップで装備）</span>
+            <span id="pool-counts">ストック: 0 / 冷却: 0</span>
+          </div>
+          <div class="module-grid" id="offered-grid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Market -->
+      <div id="pane-market" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>常設：VPコア ＆ プール圧縮</span>
+            <span style="color:var(--yellow);" id="market-gold-note">所持: 0G</span>
+          </div>
+          <div class="module-grid" id="market-fixed-grid"></div>
+        </div>
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>今回のランダムサプライ（8種・CPUと共有）</span>
+            <span>在庫各4</span>
+          </div>
+          <div class="module-grid" id="market-supply-grid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Baptism -->
+      <div id="pane-baptism" class="tab-pane">
+        <div class="sec-card">
+          <div class="sec-title">
+            <span>中盤の転換点：効果を司る神の洗礼（試合中1回・8G）</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); line-height:1.45;">
+            いずれか1柱の洗礼を受けると永続加護を獲得し、マーケットの<strong style="color:var(--vp);">「高位VPコア（+4VP / 8G）」</strong>が解禁されます。
+          </div>
+          <div class="god-grid" id="god-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="launch-bar">
+      <div class="launch-info" id="launch-summary">
+        メイン技を1つ以上セットしてください
+      </div>
+      <button class="launch-btn" id="btn-launch">⚔️ 出撃 (18秒)</button>
+    </div>
+  </section>
+
+  <!-- PHASE B: REALTIME ACTION -->
+  <section id="action-phase" class="phase">
+    <div class="action-hud">
+      <div class="timer-pill" id="action-timer">18.0s</div>
+      <div class="action-stats">
+        <span class="pill gold" id="action-gold">+0G</span>
+        <span class="pill" style="color:var(--vp); border-color:rgba(192,132,252,0.5);" id="action-vp">+0VP</span>
+      </div>
+    </div>
+    <canvas id="arena-canvas"></canvas>
+    <div class="stick-hint">左半分ドラッグ / WASDで移動</div>
+    <div class="touch-controls">
+      <button class="act-btn sub" id="btn-act-sub">
+        <div class="cd-mask" id="cd-sub" style="height:0%;"></div>
+        <span id="lbl-act-sub">サブ</span>
+      </button>
+      <button class="act-btn" id="btn-act-main">
+        <div class="cd-mask" id="cd-main" style="height:0%;"></div>
+        <span id="lbl-act-main">メイン</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Round Result / Game Over Modal -->
+<div class="modal-backdrop" id="result-modal">
+  <div class="modal-box">
+    <h2 class="modal-title" id="result-title">ラウンド終了</h2>
+    <div class="log-list" id="result-logs"></div>
+    <button class="primary-btn" id="btn-result-next">次のカスタムフェーズへ</button>
+  </div>
+</div>
+
+<!-- Trash (Deconstruct) Modal -->
+<div class="modal-backdrop" id="trash-modal">
+  <div class="modal-box">
+    <h2 class="modal-title">🔧 パーツ解体（3G）</h2>
+    <div style="font-size:12px; color:var(--muted);">所持プールから永久に削除するパーツを1つ選んでください（VPコアは解体不可）。</div>
+    <div class="module-grid" id="trash-list"></div>
+    <button class="secondary-btn" id="btn-trash-cancel">キャンセル</button>
+  </div>
+</div>
+
+<!-- Stock Inspector Modal -->
+<div class="modal-backdrop" id="stock-modal">
+  <div class="modal-box">
+    <h2 class="modal-title">📦 所持プール一覧</h2>
+    <div id="stock-summary" style="font-size:12px; color:var(--muted);"></div>
+    <div class="log-list" id="stock-list"></div>
+    <button class="primary-btn" id="btn-stock-close">閉じる</button>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-backdrop" id="help-modal">
+  <div class="modal-box">
+    <h2 class="modal-title">⚡ LINK ARENA 遊び方</h2>
+    <div class="log-list">
+      <div class="log-item"><strong>1. 目標</strong>：CPUライバルより先に <strong>20 VP</strong> に到達すれば勝利！</div>
+      <div class="log-item"><strong>2. カスタム編成</strong>：毎ラウンド、所持ストックからランダム提示されたパーツを組み合わせて出撃します。<strong>メイン技と同色（🔴/🔵/🟡）または⚪白</strong>のMod・パッシブは、枠上限を超えて何個でも<strong>同系統リンク装備</strong>できます！</div>
+      <div class="log-item"><strong>3. アクション（18秒）</strong>：左半分ドラッグ（またはWASD）で移動、右ボタン（Z/X・クリック）で技を発動。雑魚を倒して<strong>資金（コイン）</strong>を拾い、出現する<strong>黄金クリスタル（VPターゲット）</strong>を壊すと直接VPがもらえます。</div>
+      <div class="log-item"><strong>4. 神の洗礼（8G）</strong>：中盤に8G溜まったら「神の洗礼」を受けましょう。強力な永続加護と<strong>高位VPコア（+4VP）</strong>が解禁されます。</div>
+    </div>
+    <button class="primary-btn" id="btn-help-close">わかった！</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== AUDIO (Web Audio API) ====================
+  let audioCtx = null;
+  let muted = false;
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type = 'triangle', vol = 0.12, slide = null) {
+    if (muted || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+    } catch (_) {}
+  }
+  const SFX = {
+    click: () => beep(520, 0.05, 'sine', 0.08),
+    link: () => { beep(660, 0.08, 'triangle', 0.1); setTimeout(() => beep(880, 0.1, 'triangle', 0.1), 50); },
+    buy: () => { beep(780, 0.07, 'sine', 0.1); setTimeout(() => beep(1040, 0.12, 'sine', 0.1), 60); },
+    shoot: () => beep(340, 0.08, 'square', 0.06, 160),
+    heavy: () => beep(180, 0.14, 'sawtooth', 0.1, 70),
+    wave: () => beep(420, 0.15, 'sine', 0.09, 140),
+    hit: () => beep(220, 0.05, 'triangle', 0.06, 120),
+    coin: () => beep(1180, 0.06, 'sine', 0.08, 1500),
+    vpBreak: () => { beep(523, 0.1, 'triangle', 0.13); setTimeout(() => beep(659, 0.1, 'triangle', 0.13), 80); setTimeout(() => beep(1046, 0.22, 'triangle', 0.15), 160); },
+    hurt: () => beep(140, 0.15, 'sawtooth', 0.12, 65),
+    baptism: () => { beep(440, 0.15, 'sine', 0.12); setTimeout(() => beep(554, 0.15, 'sine', 0.12), 110); setTimeout(() => beep(659, 0.15, 'sine', 0.12), 220); setTimeout(() => beep(880, 0.35, 'triangle', 0.15), 330); }
+  };
+
+  // ==================== DATA DEFINITIONS (MVP v0.2) ====================
+  const TARGET_VP = 20;
+  const ROUND_SECONDS = 18;
+
+  const COLOR_META = {
+    red: { label: '🔴赤', cls: 'c-red' },
+    blue: { label: '🔵青', cls: 'c-blue' },
+    yellow: { label: '🟡黄', cls: 'c-yellow' },
+    white: { label: '⚪白', cls: 'c-white' },
+    vp: { label: '💎VP', cls: 'c-vp' }
+  };
+  const TYPE_LABEL = {
+    active: '技', mod: '修飾', passive: 'パッシブ', vp: 'VPコア'
+  };
+
+  const CATALOG = {
+    // Starter
+    basic_shot: { id: 'basic_shot', name: '基本ショット', color: 'white', type: 'active', cost: 0, dmg: 10, cd: 0.42, kind: 'shot', desc: '正面へ通常弾（威力10）' },
+    short_dash: { id: 'short_dash', name: 'ショートダッシュ', color: 'white', type: 'active', cost: 0, dmg: 8, cd: 1.0, kind: 'dash', desc: '短距離ダッシュ＋接触小ダメ（威力8）' },
+    coin_pouch: { id: 'coin_pouch', name: 'コインポーチ', color: 'yellow', type: 'passive', cost: 0, desc: '敵撃破コイン +1G' },
+    power_up: { id: 'power_up', name: '出力微増', color: 'white', type: 'mod', cost: 0, desc: '装着技の威力 +25%' },
+    vp_shard: { id: 'vp_shard', name: 'VPのかけら', color: 'vp', type: 'vp', cost: 0, vp: 1, desc: '所持で+1VP（提示枠を1つ消費）' },
+
+    // Fixed Market VP Cores
+    vp_small: { id: 'vp_small', name: '小型VPコア', color: 'vp', type: 'vp', cost: 4, vp: 1, desc: '獲得で+1VP（ストック混入）' },
+    vp_mid: { id: 'vp_mid', name: '中型VPコア', color: 'vp', type: 'vp', cost: 6, vp: 2, desc: '獲得で+2VP（ストック混入）' },
+    vp_high: { id: 'vp_high', name: '高位VPコア', color: 'vp', type: 'vp', cost: 8, vp: 4, requiresBaptism: true, desc: '獲得で+4VP（洗礼後に解禁）' },
+
+    // Supply Pool (10 items -> 8 chosen per game)
+    heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'active', cost: 4, dmg: 28, cd: 0.78, kind: 'heavy', vpMult: 1.35, desc: '近距離高威力（28）、VPターゲット特効' },
+    pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'active', cost: 5, dmg: 22, cd: 0.72, kind: 'laser', desc: '直線貫通ビーム（威力22）' },
+    weakpoint_mod: { id: 'weakpoint_mod', name: '急所モジュール', color: 'red', type: 'mod', cost: 4, desc: '装着技のVPターゲット威力 +60%' },
+    berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全技のCD -20%・威力 +20%' },
+    shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'active', cost: 4, dmg: 16, cd: 0.8, kind: 'wave', desc: '周囲360度ノックバック攻撃（威力16）' },
+    blink_slash: { id: 'blink_slash', name: 'ブリンクスラッシュ', color: 'blue', type: 'active', cost: 5, dmg: 18, cd: 0.85, kind: 'blink', desc: '高速移動しながら範囲斬撃（威力18）' },
+    multi_shot: { id: 'multi_shot', name: 'マルチショット', color: 'blue', type: 'mod', cost: 5, desc: '装着技の弾数・攻撃回数 +1' },
+    turbo_boots: { id: 'turbo_boots', name: 'ターボブーツ', color: 'blue', type: 'passive', cost: 3, desc: '移動速度 +35%' },
+    magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: 'コイン広範囲吸引＋撃破資金 +1G' },
+    golden_conv: { id: 'golden_conv', name: 'ゴールデン変換', color: 'yellow', type: 'mod', cost: 5, desc: '装着技で撃破すると確定 +2G' }
+  };
+
+  const SUPPLY_IDS = [
+    'heavy_strike', 'pierce_laser', 'weakpoint_mod', 'berserk_circuit',
+    'shockwave', 'blink_slash', 'multi_shot', 'turbo_boots',
+    'magnet_field', 'golden_conv'
+  ];
+
+  const GODS = [
+    {
+      id: 'wealth', name: '富の神の洗礼', color: 'yellow',
+      title: '経済・循環（🟡黄）',
+      desc: '毎ラウンド開始時に +2G。さらに所持VPコアを最大3個まで「祭壇」へ自動奉納し、提示汚染を防ぎます。'
+    },
+    {
+      id: 'war', name: '戦の神の洗礼', color: 'red',
+      title: '破壊・火力（🔴赤）',
+      desc: 'VPターゲットへのダメージ +40%。さらにVPターゲット撃破時の直接獲得VPが +1VP 増加します。'
+    },
+    {
+      id: 'craft', name: '技巧の神の洗礼', color: 'blue',
+      title: '共鳴・連鎖（🔵青）',
+      desc: '毎ラウンドのランダム提示数 +1（計7個）、さらにホールド枠が +1（計2枠）に拡張されます。'
+    }
+  ];
+
+  // ==================== GAME STATE ====================
+  let uidCounter = 1;
+  function makeInstance(catalogId) {
+    return { uid: uidCounter++, id: catalogId };
+  }
+
+  let G = {};
+  function initGame() {
+    uidCounter = 1;
+    const shuffledSupply = [...SUPPLY_IDS].sort(() => Math.random() - 0.5).slice(0, 8);
+    const marketStock = {};
+    shuffledSupply.forEach(id => { marketStock[id] = 4; });
+    marketStock.vp_small = 10;
+    marketStock.vp_mid = 8;
+    marketStock.vp_high = 8;
+
+    const starterIds = [
+      'basic_shot', 'basic_shot', 'short_dash',
+      'coin_pouch', 'coin_pouch', 'coin_pouch', 'coin_pouch',
+      'power_up', 'power_up', 'vp_shard'
+    ];
+    const stock = starterIds.map(makeInstance);
+    shuffle(stock);
+
+    G = {
+      round: 1,
+      phase: 'custom',
+      gold: 0,
+      directVp: 0,
+      baptism: null,
+      stock,
+      cooldown: [],
+      altar: [], // VP cores stored safely by Wealth God
+      offered: [],
+      heldUids: [],
+      loadout: {
+        main: null,
+        sub: null,
+        baseMod: null,
+        basePassive: null,
+        linkedMods: [],
+        linkedPassives: []
+      },
+      supplyIds: shuffledSupply,
+      marketStock,
+      cpu: {
+        vp: 1,
+        gold: 0,
+        baptism: null,
+        econPower: 1,
+        combatPower: 1,
+        boughtCount: 0
+      },
+      gameOver: false
+    };
+    drawForRound();
+    autoEquipStarterIfEmpty();
+    renderAll();
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  function getPlayerVp() {
+    const allOwned = [...G.stock, ...G.cooldown, ...G.altar, ...G.offered];
+    const coreVp = allOwned.reduce((acc, inst) => acc + (CATALOG[inst.id].vp || 0), 0);
+    return coreVp + G.directVp;
+  }
+
+  function getDrawCount() {
+    return G.baptism === 'craft' ? 7 : 6;
+  }
+  function getHoldLimit() {
+    return G.baptism === 'craft' ? 2 : 1;
+  }
+
+  function moveVpToAltarIfWealth() {
+    if (G.baptism !== 'wealth') return;
+    const maxAltar = 3;
+    const pullFrom = (arr) => {
+      for (let i = arr.length - 1; i >= 0 && G.altar.length < maxAltar; i--) {
+        if (CATALOG[arr[i].id].type === 'vp') {
+          G.altar.push(arr.splice(i, 1)[0]);
+        }
+      }
+    };
+    pullFrom(G.stock);
+    pullFrom(G.cooldown);
+  }
+
+  function drawForRound() {
+    moveVpToAltarIfWealth();
+    const kept = [];
+    // Keep held items from previous round
+    if (G.heldUids.length > 0) {
+      G.heldUids.forEach(uid => {
+        const idx = G.offered.findIndex(x => x.uid === uid);
+        if (idx !== -1) kept.push(G.offered.splice(idx, 1)[0]);
+      });
+    }
+    // Move any remaining unheld offered items to cooldown
+    while (G.offered.length > 0) {
+      G.cooldown.push(G.offered.pop());
+    }
+    G.heldUids = [];
+    G.loadout = { main: null, sub: null, baseMod: null, basePassive: null, linkedMods: [], linkedPassives: [] };
+
+    const need = getDrawCount();
+    const drawn = [];
+    for (let i = 0; i < need; i++) {
+      if (G.stock.length === 0) {
+        if (G.cooldown.length === 0) break;
+        G.stock = G.cooldown.splice(0);
+        shuffle(G.stock);
+        moveVpToAltarIfWealth();
+        if (G.stock.length === 0) break;
+      }
+      drawn.push(G.stock.pop());
+    }
+    G.offered = [...kept, ...drawn];
+  }
+
+  function autoEquipStarterIfEmpty() {
+    // Convenience: auto-equip first active into main so player sees how slots work immediately
+    const firstActive = G.offered.find(inst => CATALOG[inst.id].type === 'active');
+    if (firstActive) {
+      G.loadout.main = firstActive.uid;
+    }
+  }
+
+  function findOffered(uid) {
+    return G.offered.find(x => x.uid === uid) || null;
+  }
+
+  function getMainColor() {
+    if (!G.loadout.main) return null;
+    const inst = findOffered(G.loadout.main);
+    return inst ? CATALOG[inst.id].color : null;
+  }
+
+  function canLinkWithMain(inst) {
+    const mainColor = getMainColor();
+    if (!mainColor) return false;
+    const item = CATALOG[inst.id];
+    if (item.type !== 'mod' && item.type !== 'passive') return false;
+    return item.color === 'white' || item.color === mainColor;
+  }
+
+  function isEquipped(uid) {
+    const L = G.loadout;
+    return L.main === uid || L.sub === uid || L.baseMod === uid || L.basePassive === uid ||
+      L.linkedMods.includes(uid) || L.linkedPassives.includes(uid);
+  }
+
+  function unequipUid(uid) {
+    const L = G.loadout;
+    if (L.main === uid) {
+      L.main = null;
+      // Re-validate linked items when main is removed
+      revalidateLinks();
+    } else if (L.sub === uid) {
+      L.sub = null;
+    } else if (L.baseMod === uid) {
+      L.baseMod = null;
+    } else if (L.basePassive === uid) {
+      L.basePassive = null;
+    } else {
+      L.linkedMods = L.linkedMods.filter(x => x !== uid);
+      L.linkedPassives = L.linkedPassives.filter(x => x !== uid);
+    }
+  }
+
+  function revalidateLinks() {
+    const L = G.loadout;
+    L.linkedMods = L.linkedMods.filter(uid => {
+      const inst = findOffered(uid);
+      return inst && canLinkWithMain(inst);
+    });
+    L.linkedPassives = L.linkedPassives.filter(uid => {
+      const inst = findOffered(uid);
+      return inst && canLinkWithMain(inst);
+    });
+  }
+
+  function toggleEquip(uid) {
+    unlockAudio();
+    const inst = findOffered(uid);
+    if (!inst) return;
+    const item = CATALOG[inst.id];
+    if (item.type === 'vp') {
+      showToast('VPコアは装備できません（提示枠を圧迫中）');
+      return;
+    }
+    if (isEquipped(uid)) {
+      unequipUid(uid);
+      SFX.click();
+      renderCustom();
+      return;
+    }
+    // Remove from hold if held
+    G.heldUids = G.heldUids.filter(x => x !== uid);
+
+    const L = G.loadout;
+    if (item.type === 'active') {
+      if (!L.main) {
+        L.main = uid;
+        SFX.click();
+      } else if (!L.sub) {
+        L.sub = uid;
+        SFX.click();
+      } else {
+        // Swap into main
+        L.main = uid;
+        revalidateLinks();
+        SFX.click();
+      }
+    } else if (item.type === 'mod') {
+      if (!L.baseMod) {
+        L.baseMod = uid;
+        SFX.click();
+      } else if (canLinkWithMain(inst)) {
+        L.linkedMods.push(uid);
+        SFX.link();
+        showToast('🔗 同系統リンクで修飾パーツを追加接続！');
+      } else {
+        showToast('修飾枠が満杯です（メイン技と同色か⚪白ならリンク拡張可能）');
+      }
+    } else if (item.type === 'passive') {
+      if (!L.basePassive) {
+        L.basePassive = uid;
+        SFX.click();
+      } else if (canLinkWithMain(inst)) {
+        L.linkedPassives.push(uid);
+        SFX.link();
+        showToast('🔗 同系統リンクでパッシブを追加接続！');
+      } else {
+        showToast('パッシブ枠が満杯です（メイン技と同色か⚪白ならリンク拡張可能）');
+      }
+    }
+    renderCustom();
+  }
+
+  function toggleHold(uid, e) {
+    e.stopPropagation();
+    unlockAudio();
+    const inst = findOffered(uid);
+    if (!inst || CATALOG[inst.id].type === 'vp') return;
+    if (G.heldUids.includes(uid)) {
+      G.heldUids = G.heldUids.filter(x => x !== uid);
+      SFX.click();
+    } else {
+      if (isEquipped(uid)) unequipUid(uid);
+      if (G.heldUids.length >= getHoldLimit()) {
+        G.heldUids.shift();
+      }
+      G.heldUids.push(uid);
+      SFX.click();
+      showToast('次ラウンドへホールド設定しました');
+    }
+    renderCustom();
+  }
+
+  function buyItem(id) {
+    unlockAudio();
+    const item = CATALOG[id];
+    if (!item) return;
+    if (item.requiresBaptism && !G.baptism) {
+      showToast('神の洗礼を受けると解禁されます');
+      return;
+    }
+    if ((G.marketStock[id] || 0) <= 0) {
+      showToast('在庫切れです');
+      return;
+    }
+    if (G.gold < item.cost) {
+      showToast('資金が足りません');
+      return;
+    }
+    G.gold -= item.cost;
+    G.marketStock[id]--;
+    const inst = makeInstance(id);
+    if (item.type === 'vp' && G.baptism === 'wealth' && G.altar.length < 3) {
+      G.altar.push(inst);
+      showToast(`${item.name}を購入 → 祭壇へ奉納（汚染なし！）`);
+    } else {
+      G.cooldown.push(inst);
+      showToast(`${item.name}を購入（冷却プールへ追加）`);
+    }
+    SFX.buy();
+    renderAll();
+    checkImmediateWin();
+  }
+
+  function takeBaptism(godId) {
+    unlockAudio();
+    if (G.baptism) return;
+    if (G.gold < 8) {
+      showToast('洗礼には 8G 必要です');
+      return;
+    }
+    G.gold -= 8;
+    G.baptism = godId;
+    SFX.baptism();
+    const god = GODS.find(g => g.id === godId);
+    if (godId === 'wealth') {
+      moveVpToAltarIfWealth();
+    }
+    showToast(`✨ ${god.name}を受けました！高位VPコア解禁！`);
+    renderAll();
+  }
+
+  function openTrashModal() {
+    unlockAudio();
+    if (G.gold < 3) {
+      showToast('パーツ解体には 3G 必要です');
+      return;
+    }
+    const candidates = [
+      ...G.stock.map(x => ({ inst: x, where: 'ストック' })),
+      ...G.cooldown.map(x => ({ inst: x, where: '冷却中' }))
+    ].filter(x => CATALOG[x.inst.id].type !== 'vp');
+    if (candidates.length === 0) {
+      showToast('解体できるパーツがありません');
+      return;
+    }
+    const list = document.getElementById('trash-list');
+    list.innerHTML = '';
+    candidates.forEach(({ inst, where }) => {
+      const item = CATALOG[inst.id];
+      const cm = COLOR_META[item.color];
+      const el = document.createElement('div');
+      el.className = 'mod-tile';
+      el.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot ${cm.cls}">${cm.label}</span>
+          <span class="mod-type">${where}</span>
+        </div>
+        <div class="mod-name">${item.name}</div>
+        <div class="mod-desc">${item.desc}</div>
+      `;
+      el.addEventListener('click', () => {
+        G.gold -= 3;
+        G.stock = G.stock.filter(x => x.uid !== inst.uid);
+        G.cooldown = G.cooldown.filter(x => x.uid !== inst.uid);
+        SFX.click();
+        document.getElementById('trash-modal').classList.remove('open');
+        showToast(`${item.name}を解体しました（圧縮完了）`);
+        renderAll();
+      });
+      list.appendChild(el);
+    });
+    document.getElementById('trash-modal').classList.add('open');
+  }
+
+  // ==================== UI RENDERING ====================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function renderAll() {
+    renderHud();
+    renderCustom();
+    renderMarket();
+    renderBaptism();
+  }
+
+  function renderHud() {
+    const youVp = getPlayerVp();
+    const cpuVp = G.cpu.vp;
+    document.getElementById('round-pill').textContent = `R${G.round}`;
+    document.getElementById('gold-pill').textContent = `💰 ${G.gold}G`;
+    document.getElementById('badge-gold').textContent = `${G.gold}G`;
+    document.getElementById('badge-draw').textContent = G.offered.length;
+    document.getElementById('you-vp-text').textContent = `${youVp} / ${TARGET_VP} VP`;
+    document.getElementById('cpu-vp-text').textContent = `${cpuVp} / ${TARGET_VP} VP`;
+    document.getElementById('you-vp-bar').style.width = `${Math.min(100, (youVp / TARGET_VP) * 100)}%`;
+    document.getElementById('cpu-vp-bar').style.width = `${Math.min(100, (cpuVp / TARGET_VP) * 100)}%`;
+
+    const bp = document.getElementById('baptism-pill');
+    const bb = document.getElementById('badge-baptism');
+    if (G.baptism) {
+      const god = GODS.find(g => g.id === G.baptism);
+      bp.style.display = 'inline-block';
+      bp.textContent = `✨ ${god.name.replace('の洗礼', '')}`;
+      bb.textContent = '済';
+    } else {
+      bp.style.display = 'none';
+      bb.textContent = G.gold >= 8 ? '可能!' : '8G';
+    }
+  }
+
+  function renderSlot(slotId, uid, label) {
+    const el = document.getElementById(slotId);
+    const inst = uid ? findOffered(uid) : null;
+    if (!inst) {
+      el.className = 'slot-box';
+      el.innerHTML = `<div class="slot-label">${label}</div><div class="slot-name" style="color:var(--muted);">未装備</div>`;
+      el.onclick = null;
+      return;
+    }
+    const item = CATALOG[inst.id];
+    const cm = COLOR_META[item.color];
+    el.className = 'slot-box filled';
+    el.style.borderColor = item.color === 'red' ? 'var(--red)' : item.color === 'blue' ? 'var(--blue)' : item.color === 'yellow' ? 'var(--yellow)' : 'var(--white)';
+    el.innerHTML = `
+      <div class="slot-label">${label} <span class="color-dot ${cm.cls}" style="padding:1px 4px;">${cm.label}</span></div>
+      <div class="slot-name">${item.name}</div>
+      <div class="slot-sub">${item.desc}</div>
+    `;
+    el.onclick = () => toggleEquip(uid);
+  }
+
+  function renderCustom() {
+    const L = G.loadout;
+    renderSlot('slot-main', L.main, 'メイン技 (1)');
+    renderSlot('slot-sub', L.sub, 'サブ技 (2)');
+    renderSlot('slot-mod', L.baseMod, '修飾Mod (基本)');
+    renderSlot('slot-passive', L.basePassive, 'パッシブ (基本)');
+
+    const linkCount = L.linkedMods.length + L.linkedPassives.length;
+    const mainColor = getMainColor();
+    const linkStatus = document.getElementById('link-status');
+    linkStatus.textContent = linkCount > 0 ? `🔗 リンク拡張 +${linkCount}個` : (mainColor ? `リンク色: ${mainColor === 'white' ? '⚪白' : COLOR_META[mainColor].label + ' / ⚪白'}` : '');
+
+    const extrasEl = document.getElementById('link-extras-list');
+    if (linkCount === 0) {
+      extrasEl.innerHTML = '<span style="color:var(--muted);">メイン技と同色または⚪白のMod/パッシブを枠上限を超えて追加装備できます</span>';
+    } else {
+      extrasEl.innerHTML = '';
+      [...L.linkedMods, ...L.linkedPassives].forEach(uid => {
+        const inst = findOffered(uid);
+        if (!inst) return;
+        const item = CATALOG[inst.id];
+        const chip = document.createElement('span');
+        chip.className = 'link-chip';
+        chip.textContent = `${COLOR_META[item.color].label} ${item.name} ×`;
+        chip.addEventListener('click', () => toggleEquip(uid));
+        extrasEl.appendChild(chip);
+      });
+    }
+
+    document.getElementById('pool-counts').textContent =
+      `ストック:${G.stock.length} / 冷却:${G.cooldown.length}` + (G.altar.length > 0 ? ` / 祭壇:${G.altar.length}` : '');
+
+    const grid = document.getElementById('offered-grid');
+    grid.innerHTML = '';
+    G.offered.forEach(inst => {
+      const item = CATALOG[inst.id];
+      const cm = COLOR_META[item.color];
+      const eq = isEquipped(inst.uid);
+      const held = G.heldUids.includes(inst.uid);
+      const linkable = !eq && canLinkWithMain(inst);
+
+      const tile = document.createElement('div');
+      tile.className = 'mod-tile' +
+        (item.type === 'vp' ? ' vp-pollute' : '') +
+        (eq ? ' equipped' : '') +
+        (held ? ' held' : '') +
+        (linkable ? ' linkable' : '');
+
+      tile.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot ${cm.cls}">${cm.label}</span>
+          <span class="mod-type">${TYPE_LABEL[item.type]}</span>
+        </div>
+        <div class="mod-name">${item.name}</div>
+        <div class="mod-desc">${item.desc}</div>
+        <div class="mod-actions">
+          <span style="font-size:10px; font-weight:800; color:${eq ? 'var(--green)' : linkable ? 'var(--yellow)' : 'var(--muted)'};">
+            ${item.type === 'vp' ? '汚染中' : eq ? '✓ 装備中' : linkable ? '🔗 リンク可' : 'タップで装備'}
+          </span>
+          ${item.type !== 'vp' ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
+        </div>
+      `;
+      tile.addEventListener('click', () => toggleEquip(inst.uid));
+      const holdBtn = tile.querySelector('[data-hold]');
+      if (holdBtn) holdBtn.addEventListener('click', (e) => toggleHold(inst.uid, e));
+      grid.appendChild(tile);
+    });
+
+    const launchBtn = document.getElementById('btn-launch');
+    const summary = document.getElementById('launch-summary');
+    const canLaunch = !!L.main || !!L.sub;
+    launchBtn.disabled = !canLaunch;
+    if (!canLaunch) {
+      summary.textContent = 'メイン技またはサブ技を1つ以上装備してください';
+    } else {
+      const mods = (L.baseMod ? 1 : 0) + L.linkedMods.length;
+      const passives = (L.basePassive ? 1 : 0) + L.linkedPassives.length;
+      summary.innerHTML = `装備完了：Mod <strong>${mods}</strong> / パッシブ <strong>${passives}</strong> / ホールド <strong>${G.heldUids.length}/${getHoldLimit()}</strong>`;
+    }
+  }
+
+  function renderMarket() {
+    document.getElementById('market-gold-note').textContent = `所持資金: ${G.gold}G`;
+    const fixedGrid = document.getElementById('market-fixed-grid');
+    fixedGrid.innerHTML = '';
+
+    ['vp_small', 'vp_mid', 'vp_high'].forEach(id => {
+      const item = CATALOG[id];
+      const stock = G.marketStock[id] || 0;
+      const locked = item.requiresBaptism && !G.baptism;
+      const tile = document.createElement('div');
+      tile.className = 'mod-tile';
+      tile.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot c-vp">💎VP</span>
+          <span class="mod-type">残 ${stock}</span>
+        </div>
+        <div class="mod-name">${item.name}</div>
+        <div class="mod-desc">${item.desc}</div>
+        <div class="mod-actions">
+          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${item.cost}G</span>
+          <button class="mini-btn buy-btn" ${locked || stock <= 0 || G.gold < item.cost ? 'disabled' : ''}>
+            ${locked ? '🔒 洗礼後' : stock <= 0 ? '売切' : '購入'}
+          </button>
+        </div>
+      `;
+      tile.querySelector('button').addEventListener('click', () => buyItem(id));
+      fixedGrid.appendChild(tile);
+    });
+
+    // Trash action tile
+    const trashTile = document.createElement('div');
+    trashTile.className = 'mod-tile';
+    trashTile.innerHTML = `
+      <div class="mod-top">
+        <span class="color-dot c-white">🔧 圧縮</span>
+        <span class="mod-type">常設</span>
+      </div>
+      <div class="mod-name">パーツ解体</div>
+      <div class="mod-desc">不要パーツを1個永久削除して抽選効率を上げる</div>
+      <div class="mod-actions">
+        <span style="font-size:12px; font-weight:900; color:var(--yellow);">3G</span>
+        <button class="mini-btn buy-btn" ${G.gold < 3 ? 'disabled' : ''}>解体する</button>
+      </div>
+    `;
+    trashTile.querySelector('button').addEventListener('click', openTrashModal);
+    fixedGrid.appendChild(trashTile);
+
+    const supGrid = document.getElementById('market-supply-grid');
+    supGrid.innerHTML = '';
+    G.supplyIds.forEach(id => {
+      const item = CATALOG[id];
+      const cm = COLOR_META[item.color];
+      const stock = G.marketStock[id] || 0;
+      const tile = document.createElement('div');
+      tile.className = 'mod-tile';
+      tile.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot ${cm.cls}">${cm.label}</span>
+          <span class="mod-type">${TYPE_LABEL[item.type]}・残${stock}</span>
+        </div>
+        <div class="mod-name">${item.name}</div>
+        <div class="mod-desc">${item.desc}</div>
+        <div class="mod-actions">
+          <span style="font-size:12px; font-weight:900; color:var(--yellow);">${item.cost}G</span>
+          <button class="mini-btn buy-btn" ${stock <= 0 || G.gold < item.cost ? 'disabled' : ''}>
+            ${stock <= 0 ? '売切' : '購入'}
+          </button>
+        </div>
+      `;
+      tile.querySelector('button').addEventListener('click', () => buyItem(id));
+      supGrid.appendChild(tile);
+    });
+  }
+
+  function renderBaptism() {
+    const grid = document.getElementById('god-grid');
+    grid.innerHTML = '';
+    GODS.forEach(god => {
+      const cm = COLOR_META[god.color];
+      const isChosen = G.baptism === god.id;
+      const card = document.createElement('div');
+      card.className = 'god-card' + (isChosen ? ' chosen' : '');
+      card.innerHTML = `
+        <div class="mod-top">
+          <span class="color-dot ${cm.cls}">${god.title}</span>
+          ${isChosen ? '<span style="font-size:11px; font-weight:800; color:#f472b6;">✨ 受洗済</span>' : ''}
+        </div>
+        <div style="font-size:15px; font-weight:900; color:#fff;">${god.name}</div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.45;">${god.desc}</div>
+        <button class="god-btn" ${G.baptism || G.gold < 8 ? 'disabled' : ''}>
+          ${isChosen ? '洗礼の加護が発動中' : G.baptism ? '他神の洗礼を受済' : '8Gを捧げて洗礼を受ける'}
+        </button>
+      `;
+      card.querySelector('button').addEventListener('click', () => takeBaptism(god.id));
+      grid.appendChild(card);
+    });
+  }
+
+  // ==================== ACTION PHASE ENGINE (HTML5 Canvas) ====================
+  const canvas = document.getElementById('arena-canvas');
+  const ctx = canvas.getContext('2d');
+  let rafId = null;
+  let A = null; // Action state
+
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (G.phase === 'action') {
+      if (e.code === 'KeyZ' || e.code === 'Space') { e.preventDefault(); triggerSkill('main'); }
+      if (e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); triggerSkill('sub'); }
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // Touch Virtual Joystick (Left half of canvas)
+  let joy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+  canvas.addEventListener('pointerdown', e => {
+    unlockAudio();
+    if (G.phase !== 'action') return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    if (e.pointerType === 'mouse') {
+      if (e.button === 0) triggerSkill('main', x, y);
+      else if (e.button === 2) triggerSkill('sub', x, y);
+      return;
+    }
+    if (!joy.active && x < rect.width * 0.65) {
+      joy.active = true; joy.id = e.pointerId;
+      joy.sx = x; joy.sy = y; joy.cx = x; joy.cy = y; joy.dx = 0; joy.dy = 0;
+      canvas.setPointerCapture(e.pointerId);
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!joy.active || e.pointerId !== joy.id) return;
+    const rect = canvas.getBoundingClientRect();
+    joy.cx = e.clientX - rect.left;
+    joy.cy = e.clientY - rect.top;
+    const vx = joy.cx - joy.sx;
+    const vy = joy.cy - joy.sy;
+    const dist = Math.hypot(vx, vy);
+    const maxR = 48;
+    if (dist > 4) {
+      const clamped = Math.min(dist, maxR) / maxR;
+      joy.dx = (vx / dist) * clamped;
+      joy.dy = (vy / dist) * clamped;
+    } else {
+      joy.dx = 0; joy.dy = 0;
+    }
+  });
+  function endJoy(e) {
+    if (joy.active && e.pointerId === joy.id) {
+      joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+    }
+  }
+  canvas.addEventListener('pointerup', endJoy);
+  canvas.addEventListener('pointercancel', endJoy);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  document.getElementById('btn-act-main').addEventListener('pointerdown', e => {
+    e.preventDefault(); unlockAudio(); triggerSkill('main');
+  });
+  document.getElementById('btn-act-sub').addEventListener('pointerdown', e => {
+    e.preventDefault(); unlockAudio(); triggerSkill('sub');
+  });
+
+  function resizeCanvas() {
+    const parent = document.getElementById('action-phase');
+    const w = parent.clientWidth || window.innerWidth;
+    const h = parent.clientHeight || (window.innerHeight - 100);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (A) { A.w = w; A.h = h; }
+  }
+  window.addEventListener('resize', () => { if (G.phase === 'action') resizeCanvas(); });
+
+  function buildLoadoutStats() {
+    const L = G.loadout;
+    const mainItem = L.main ? CATALOG[findOffered(L.main).id] : null;
+    const subItem = L.sub ? CATALOG[findOffered(L.sub).id] : null;
+    const mods = [L.baseMod, ...L.linkedMods].filter(Boolean).map(u => CATALOG[findOffered(u).id]);
+    const passives = [L.basePassive, ...L.linkedPassives].filter(Boolean).map(u => CATALOG[findOffered(u).id]);
+
+    let dmgMult = 1.0;
+    let vpDmgMult = G.baptism === 'war' ? 1.4 : 1.0;
+    let cdMult = 1.0;
+    let speedMult = 1.0;
+    let extraShots = 0;
+    let coinBonus = 0;
+    let modKillGold = 0;
+    let magnetRange = 64;
+
+    mods.forEach(m => {
+      if (m.id === 'power_up') dmgMult += 0.25;
+      if (m.id === 'weakpoint_mod') vpDmgMult += 0.6;
+      if (m.id === 'multi_shot') extraShots += 1;
+      if (m.id === 'golden_conv') modKillGold += 2;
+    });
+    passives.forEach(p => {
+      if (p.id === 'coin_pouch') coinBonus += 1;
+      if (p.id === 'berserk_circuit') { cdMult *= 0.8; dmgMult += 0.2; }
+      if (p.id === 'turbo_boots') speedMult += 0.35;
+      if (p.id === 'magnet_field') { magnetRange += 130; coinBonus += 1; }
+    });
+
+    return { mainItem, subItem, dmgMult, vpDmgMult, cdMult, speedMult, extraShots, coinBonus, modKillGold, magnetRange };
+  }
+
+  function startActionPhase() {
+    unlockAudio();
+    G.phase = 'action';
+    document.getElementById('custom-phase').classList.remove('active');
+    document.getElementById('action-phase').classList.add('active');
+    resizeCanvas();
+
+    const stats = buildLoadoutStats();
+    document.getElementById('lbl-act-main').textContent = stats.mainItem ? stats.mainItem.name : 'なし';
+    document.getElementById('lbl-act-sub').textContent = stats.subItem ? stats.subItem.name : 'なし';
+
+    const w = canvas.clientWidth || 400;
+    const h = canvas.clientHeight || 500;
+    A = {
+      w, h,
+      timeLeft: ROUND_SECONDS,
+      elapsed: 0,
+      stats,
+      earnedGold: 0,
+      earnedVp: 0,
+      player: { x: w / 2, y: h / 2, r: 15, vx: 0, vy: 0, fx: 1, fy: 0, invuln: 0, mainCd: 0, subCd: 0 },
+      enemies: [],
+      projectiles: [],
+      effects: [],
+      coins: [],
+      floatTexts: [],
+      spawnTimer: 0.4,
+      vpSpawned1: false,
+      vpSpawned2: false,
+      lastTs: performance.now()
+    };
+
+    // Initial wave
+    for (let i = 0; i < 5; i++) spawnEnemy(false);
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(actionLoop);
+  }
+
+  function spawnEnemy(isVpTarget) {
+    const pad = 28;
+    let x, y;
+    if (isVpTarget) {
+      // Spawn inside arena away from player
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.min(A.w, A.h) * 0.32;
+      x = Math.max(40, Math.min(A.w - 40, A.w / 2 + Math.cos(angle) * dist));
+      y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
+      A.enemies.push({
+        x, y, r: 22, hp: 58 + G.round * 8, maxHp: 58 + G.round * 8,
+        speed: 38, isVp: true, flash: 0
+      });
+      A.floatTexts.push({ x, y: y - 26, text: '💎 VPターゲット出現!', color: '#c084fc', life: 1.2 });
+      SFX.vpBreak();
+      return;
+    }
+    const edge = Math.floor(Math.random() * 4);
+    if (edge === 0) { x = Math.random() * A.w; y = pad; }
+    else if (edge === 1) { x = A.w - pad; y = Math.random() * A.h; }
+    else if (edge === 2) { x = Math.random() * A.w; y = A.h - pad; }
+    else { x = pad; y = Math.random() * A.h; }
+    const big = Math.random() < 0.25;
+    A.enemies.push({
+      x, y, r: big ? 16 : 12,
+      hp: (big ? 26 : 14) + G.round * 2,
+      maxHp: (big ? 26 : 14) + G.round * 2,
+      speed: big ? 58 : 78,
+      isVp: false, big, flash: 0
+    });
+  }
+
+  function findAimDir(targetX, targetY) {
+    const p = A.player;
+    if (typeof targetX === 'number' && typeof targetY === 'number') {
+      const dx = targetX - p.x, dy = targetY - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 1) return { x: dx / d, y: dy / d };
+    }
+    // Auto-aim to nearest enemy within 280px (Pokemon Rumble feel!)
+    let best = null, bestD = 290;
+    for (const en of A.enemies) {
+      const d = Math.hypot(en.x - p.x, en.y - p.y);
+      if (d < bestD) { bestD = d; best = en; }
+    }
+    if (best) {
+      const d = Math.max(1, bestD);
+      return { x: (best.x - p.x) / d, y: (best.y - p.y) / d };
+    }
+    return { x: p.fx, y: p.fy };
+  }
+
+  function triggerSkill(slot, tx, ty) {
+    if (!A || G.phase !== 'action') return;
+    const p = A.player;
+    const S = A.stats;
+    const skill = slot === 'main' ? S.mainItem : S.subItem;
+    if (!skill) return;
+    if (slot === 'main' && p.mainCd > 0) return;
+    if (slot === 'sub' && p.subCd > 0) return;
+
+    const cd = Math.max(0.15, skill.cd * S.cdMult);
+    if (slot === 'main') p.mainCd = cd; else p.subCd = cd;
+
+    const dir = findAimDir(tx, ty);
+    p.fx = dir.x; p.fy = dir.y;
+    const baseDmg = skill.dmg * S.dmgMult;
+    const count = 1 + S.extraShots;
+
+    if (skill.kind === 'shot') {
+      SFX.shoot();
+      for (let i = 0; i < count; i++) {
+        const spread = (i - (count - 1) / 2) * 0.18;
+        const a = Math.atan2(dir.y, dir.x) + spread;
+        A.projectiles.push({
+          x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16,
+          vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
+          r: 6, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: false, life: 0.75, color: '#e2e8f0', hitSet: new Set()
+        });
+      }
+    } else if (skill.kind === 'laser') {
+      SFX.shoot();
+      for (let i = 0; i < count; i++) {
+        const spread = (i - (count - 1) / 2) * 0.14;
+        const a = Math.atan2(dir.y, dir.x) + spread;
+        A.projectiles.push({
+          x: p.x + Math.cos(a) * 18, y: p.y + Math.sin(a) * 18,
+          vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
+          r: 8, dmg: baseDmg, vpMult: S.vpDmgMult, pierce: true, life: 0.55, color: '#ff4d6d', hitSet: new Set()
+        });
+      }
+    } else if (skill.kind === 'heavy') {
+      SFX.heavy();
+      const hits = count;
+      for (let h = 0; h < hits; h++) {
+        const ax = p.x + dir.x * (36 + h * 18);
+        const ay = p.y + dir.y * (36 + h * 18);
+        A.effects.push({ x: ax, y: ay, r: 44, maxR: 44, life: 0.22, maxLife: 0.22, color: '#ff4d6d' });
+        damageCircle(ax, ay, 48, baseDmg, S.vpDmgMult * (skill.vpMult || 1));
+      }
+    } else if (skill.kind === 'wave') {
+      SFX.wave();
+      const rad = 82 + (count - 1) * 22;
+      A.effects.push({ x: p.x, y: p.y, r: rad, maxR: rad, life: 0.25, maxLife: 0.25, color: '#38bdf8' });
+      damageCircle(p.x, p.y, rad, baseDmg, S.vpDmgMult, true);
+    } else if (skill.kind === 'dash' || skill.kind === 'blink') {
+      SFX.wave();
+      const dist = skill.kind === 'blink' ? 115 : 85;
+      p.x = Math.max(p.r, Math.min(A.w - p.r, p.x + dir.x * dist));
+      p.y = Math.max(p.r + 36, Math.min(A.h - p.r, p.y + dir.y * dist));
+      const rad = skill.kind === 'blink' ? 68 : 42;
+      A.effects.push({ x: p.x, y: p.y, r: rad, maxR: rad, life: 0.22, maxLife: 0.22, color: skill.kind === 'blink' ? '#38bdf8' : '#cbd5e1' });
+      damageCircle(p.x, p.y, rad, baseDmg * (1 + (count - 1) * 0.5), S.vpDmgMult, true);
+    }
+  }
+
+  function damageCircle(cx, cy, rad, dmg, vpMult, knockback = false) {
+    for (let i = A.enemies.length - 1; i >= 0; i--) {
+      const en = A.enemies[i];
+      const d = Math.hypot(en.x - cx, en.y - cy);
+      if (d <= rad + en.r) {
+        applyDamage(en, i, dmg, vpMult);
+        if (knockback && en.hp > 0 && d > 0.1) {
+          en.x += ((en.x - cx) / d) * 24;
+          en.y += ((en.y - cy) / d) * 24;
+        }
+      }
+    }
+  }
+
+  function applyDamage(en, idx, dmg, vpMult) {
+    const finalDmg = Math.round(dmg * (en.isVp ? vpMult : 1));
+    en.hp -= finalDmg;
+    en.flash = 0.1;
+    A.floatTexts.push({ x: en.x, y: en.y - en.r, text: `${finalDmg}`, color: en.isVp ? '#f472b6' : '#fff', life: 0.45 });
+    SFX.hit();
+    if (en.hp <= 0) {
+      const S = A.stats;
+      if (en.isVp) {
+        const vpGain = G.baptism === 'war' ? 2 : 1;
+        A.earnedVp += vpGain;
+        A.floatTexts.push({ x: en.x, y: en.y - 16, text: `+${vpGain} VP!`, color: '#c084fc', life: 1.1 });
+        spawnCoins(en.x, en.y, 3 + S.coinBonus + S.modKillGold);
+        SFX.vpBreak();
+      } else {
+        const baseCoin = en.big ? 2 : 1;
+        spawnCoins(en.x, en.y, baseCoin + S.coinBonus + S.modKillGold);
+      }
+      A.effects.push({ x: en.x, y: en.y, r: en.r * 1.8, maxR: en.r * 1.8, life: 0.2, maxLife: 0.2, color: en.isVp ? '#c084fc' : '#fbbf24' });
+      A.enemies.splice(idx, 1);
+    }
+  }
+
+  function spawnCoins(x, y, totalVal) {
+    const count = Math.min(5, Math.max(1, totalVal));
+    const per = Math.floor(totalVal / count);
+    let rem = totalVal - per * count;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const val = per + (rem > 0 ? 1 : 0);
+      if (rem > 0) rem--;
+      A.coins.push({
+        x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14,
+        val, r: 7, life: 9
+      });
+    }
+  }
+
+  function actionLoop(ts) {
+    if (G.phase !== 'action' || !A) return;
+    const dt = Math.min(0.05, (ts - A.lastTs) / 1000);
+    A.lastTs = ts;
+
+    updateAction(dt);
+    drawAction();
+
+    if (A.timeLeft <= 0) {
+      finishActionPhase();
+      return;
+    }
+    rafId = requestAnimationFrame(actionLoop);
+  }
+
+  function updateAction(dt) {
+    A.timeLeft = Math.max(0, A.timeLeft - dt);
+    A.elapsed += dt;
+    const p = A.player;
+    const S = A.stats;
+
+    p.mainCd = Math.max(0, p.mainCd - dt);
+    p.subCd = Math.max(0, p.subCd - dt);
+    p.invuln = Math.max(0, p.invuln - dt);
+
+    // Movement input (Keyboard + Virtual Joystick)
+    let mx = 0, my = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+    if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    if (joy.active) { mx += joy.dx; my += joy.dy; }
+    const mLen = Math.hypot(mx, my);
+    if (mLen > 0.05) {
+      const norm = Math.min(1, mLen);
+      const speed = 205 * S.speedMult;
+      p.fx = mx / mLen; p.fy = my / mLen;
+      p.x += p.fx * speed * norm * dt;
+      p.y += p.fy * speed * norm * dt;
+    }
+    p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x));
+    p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y));
+
+    // Spawning
+    A.spawnTimer -= dt;
+    if (A.spawnTimer <= 0 && A.enemies.length < 14) {
+      spawnEnemy(false);
+      A.spawnTimer = 1.25;
+    }
+    if (!A.vpSpawned1 && A.elapsed >= 3.0) { A.vpSpawned1 = true; spawnEnemy(true); }
+    if (!A.vpSpawned2 && A.elapsed >= 10.0) { A.vpSpawned2 = true; spawnEnemy(true); }
+
+    // Projectiles
+    for (let i = A.projectiles.length - 1; i >= 0; i--) {
+      const pr = A.projectiles[i];
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+      if (pr.life <= 0 || pr.x < -20 || pr.x > A.w + 20 || pr.y < -20 || pr.y > A.h + 20) {
+        A.projectiles.splice(i, 1); continue;
+      }
+      for (let j = A.enemies.length - 1; j >= 0; j--) {
+        const en = A.enemies[j];
+        if (pr.hitSet.has(en)) continue;
+        if (Math.hypot(en.x - pr.x, en.y - pr.y) <= en.r + pr.r) {
+          pr.hitSet.add(en);
+          applyDamage(en, j, pr.dmg, pr.vpMult);
+          if (!pr.pierce) { A.projectiles.splice(i, 1); break; }
+        }
+      }
+    }
+
+    // Enemies
+    for (let i = A.enemies.length - 1; i >= 0; i--) {
+      const en = A.enemies[i];
+      en.flash = Math.max(0, en.flash - dt);
+      const dx = p.x - en.x, dy = p.y - en.y;
+      const d = Math.hypot(dx, dy) || 1;
+      en.x += (dx / d) * en.speed * dt;
+      en.y += (dy / d) * en.speed * dt;
+      if (d < p.r + en.r && p.invuln <= 0) {
+        p.invuln = 0.8;
+        p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 28));
+        p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 28));
+        if (A.earnedGold > 0) {
+          A.earnedGold = Math.max(0, A.earnedGold - 1);
+          A.floatTexts.push({ x: p.x, y: p.y - 20, text: '-1G', color: '#ff4d6d', life: 0.7 });
+        }
+        SFX.hurt();
+      }
+    }
+
+    // Coins
+    for (let i = A.coins.length - 1; i >= 0; i--) {
+      const c = A.coins[i];
+      c.life -= dt;
+      const dx = p.x - c.x, dy = p.y - c.y;
+      const d = Math.hypot(dx, dy) || 1;
+      if (d < S.magnetRange) {
+        c.x += (dx / d) * 340 * dt;
+        c.y += (dy / d) * 340 * dt;
+      }
+      if (d < p.r + c.r + 6) {
+        A.earnedGold += c.val;
+        SFX.coin();
+        A.coins.splice(i, 1);
+      } else if (c.life <= 0) {
+        A.coins.splice(i, 1);
+      }
+    }
+
+    // Effects & float texts
+    for (let i = A.effects.length - 1; i >= 0; i--) {
+      A.effects[i].life -= dt;
+      if (A.effects[i].life <= 0) A.effects.splice(i, 1);
+    }
+    for (let i = A.floatTexts.length - 1; i >= 0; i--) {
+      A.floatTexts[i].y -= 28 * dt;
+      A.floatTexts[i].life -= dt;
+      if (A.floatTexts[i].life <= 0) A.floatTexts.splice(i, 1);
+    }
+
+    // Update Action HUD
+    const timerEl = document.getElementById('action-timer');
+    timerEl.textContent = `${A.timeLeft.toFixed(1)}s`;
+    timerEl.className = 'timer-pill' + (A.timeLeft <= 4 ? ' urgent' : '');
+    document.getElementById('action-gold').textContent = `+${A.earnedGold}G`;
+    document.getElementById('action-vp').textContent = `+${A.earnedVp}VP`;
+
+    const mainMax = S.mainItem ? Math.max(0.15, S.mainItem.cd * S.cdMult) : 1;
+    const subMax = S.subItem ? Math.max(0.15, S.subItem.cd * S.cdMult) : 1;
+    document.getElementById('cd-main').style.height = `${(p.mainCd / mainMax) * 100}%`;
+    document.getElementById('cd-sub').style.height = `${(p.subCd / subMax) * 100}%`;
+  }
+
+  function drawAction() {
+    ctx.clearRect(0, 0, A.w, A.h);
+    // Subtle tactical grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+    ctx.lineWidth = 1;
+    const step = 40;
+    for (let x = 0; x < A.w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, A.h); ctx.stroke(); }
+    for (let y = 0; y < A.h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(A.w, y); ctx.stroke(); }
+
+    // Effects
+    A.effects.forEach(ef => {
+      const alpha = Math.max(0, ef.life / ef.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.fillStyle = ef.color;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r * (1.15 - alpha * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Coins
+    A.coins.forEach(c => {
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    // Enemies
+    A.enemies.forEach(en => {
+      ctx.save();
+      ctx.translate(en.x, en.y);
+      if (en.isVp) {
+        // Golden Diamond VP Target
+        ctx.fillStyle = en.flash > 0 ? '#fff' : '#c084fc';
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -en.r); ctx.lineTo(en.r, 0); ctx.lineTo(0, en.r); ctx.lineTo(-en.r, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = en.flash > 0 ? '#fff' : (en.big ? '#f97316' : '#fb7185');
+        ctx.beginPath(); ctx.arc(0, 0, en.r, 0, Math.PI * 2); ctx.fill();
+      }
+      // HP bar
+      const bw = en.r * 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(-bw / 2, -en.r - 9, bw, 4);
+      ctx.fillStyle = en.isVp ? '#fbbf24' : '#34d399';
+      ctx.fillRect(-bw / 2, -en.r - 9, bw * Math.max(0, en.hp / en.maxHp), 4);
+      ctx.restore();
+    });
+
+    // Projectiles
+    A.projectiles.forEach(pr => {
+      ctx.fillStyle = pr.color;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Player
+    const p = A.player;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (p.invuln > 0 && Math.floor(p.invuln * 18) % 2 === 0) ctx.globalAlpha = 0.45;
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    // Facing indicator
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(p.fx * 11, p.fy * 11, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Floating texts
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    A.floatTexts.forEach(ft => {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life * 2);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    });
+
+    // Virtual joystick indicator
+    if (joy.active) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 46, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+      ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 46, joy.sy + joy.dy * 46, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ==================== ROUND END & CPU AI ====================
+  function finishActionPhase() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    joy.active = false;
+    G.phase = 'custom';
+    document.getElementById('action-phase').classList.remove('active');
+    document.getElementById('custom-phase').classList.add('active');
+
+    const logs = [];
+    const roundGold = A.earnedGold + (G.baptism === 'wealth' ? 2 : 0);
+    G.gold += roundGold;
+    G.directVp += A.earnedVp;
+    logs.push(`🎮 あなた：アクションで <strong>+${A.earnedGold}G</strong>${G.baptism === 'wealth' ? '（富の神+2G）' : ''}、直接 <strong>+${A.earnedVp}VP</strong> を獲得！`);
+
+    // CPU Rival Turn
+    const cpuLogs = runCpuTurn();
+    logs.push(...cpuLogs);
+
+    const youVp = getPlayerVp();
+    const cpuVp = G.cpu.vp;
+    const modal = document.getElementById('result-modal');
+    const title = document.getElementById('result-title');
+    const btn = document.getElementById('btn-result-next');
+
+    if (youVp >= TARGET_VP || cpuVp >= TARGET_VP) {
+      G.gameOver = true;
+      const youWin = youVp > cpuVp || (youVp === cpuVp && G.gold >= G.cpu.gold);
+      title.textContent = youWin ? `🏆 勝利！（${youVp} VP vs ${cpuVp} VP）` : `💀 敗北…（${youVp} VP vs ${cpuVp} VP）`;
+      logs.push(youWin ? '見事、CPUライバルとのVPレースを制しました！' : 'CPUライバルに先に20VPへ到達されました。ビルドを見直して再挑戦！');
+      btn.textContent = 'もう一度プレイする';
+    } else {
+      title.textContent = `ラウンド ${G.round} リザルト`;
+      btn.textContent = `ラウンド ${G.round + 1} のカスタム画面へ`;
+    }
+
+    const logBox = document.getElementById('result-logs');
+    logBox.innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
+    modal.classList.add('open');
+    renderHud();
+  }
+
+  function runCpuTurn() {
+    const c = G.cpu;
+    const logs = [];
+    const earned = 3 + Math.floor(c.econPower * 1.6) + Math.floor(Math.random() * 3) + (c.baptism === 'wealth' ? 2 : 0);
+    c.gold += earned;
+
+    // CPU direct VP from VP target based on combat power
+    const targetChance = Math.min(0.85, 0.25 + c.combatPower * 0.14);
+    if (Math.random() < targetChance) {
+      const gain = c.baptism === 'war' ? 2 : 1;
+      c.vp += gain;
+      logs.push(`🤖 CPU：アクションでVPターゲットを撃破（<strong>+${gain}VP</strong>）`);
+    }
+
+    // CPU Baptism at >= 8G
+    if (!c.baptism && c.gold >= 8) {
+      c.gold -= 8;
+      const pick = ['wealth', 'war', 'craft'][Math.floor(Math.random() * 3)];
+      c.baptism = pick;
+      const gName = GODS.find(g => g.id === pick).name;
+      logs.push(`🤖 CPU：8Gを捧げて<strong>「${gName}」</strong>を受けた！`);
+    }
+
+    // CPU Market purchases (up to 2 buys per turn)
+    for (let step = 0; step < 2; step++) {
+      const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 5;
+      if (rushVp) {
+        if (c.baptism && c.gold >= 8 && G.marketStock.vp_high > 0) {
+          c.gold -= 8; G.marketStock.vp_high--; c.vp += 4;
+          logs.push('🤖 CPU：<strong>高位VPコア（+4VP）</strong>を購入！');
+          continue;
+        }
+        if (c.gold >= 6 && G.marketStock.vp_mid > 0) {
+          c.gold -= 6; G.marketStock.vp_mid--; c.vp += 2;
+          logs.push('🤖 CPU：<strong>中型VPコア（+2VP）</strong>を購入');
+          continue;
+        }
+        if (c.gold >= 4 && G.marketStock.vp_small > 0 && c.vp + 1 >= TARGET_VP) {
+          c.gold -= 4; G.marketStock.vp_small--; c.vp += 1;
+          logs.push('🤖 CPU：<strong>小型VPコア（+1VP）</strong>を購入');
+          continue;
+        }
+      }
+      // Otherwise buy a supply item
+      const affordable = G.supplyIds.filter(id => G.marketStock[id] > 0 && CATALOG[id].cost <= c.gold);
+      if (affordable.length > 0 && c.boughtCount < 6) {
+        const pickId = affordable[Math.floor(Math.random() * affordable.length)];
+        const item = CATALOG[pickId];
+        c.gold -= item.cost; G.marketStock[pickId]--; c.boughtCount++;
+        if (item.color === 'yellow') c.econPower += 1.2;
+        else c.combatPower += 1.1;
+        logs.push(`🤖 CPU：マーケットから「${item.name}」を購入`);
+      } else {
+        break;
+      }
+    }
+    if (logs.length === 0) logs.push('🤖 CPU：資金を温存した');
+    return logs;
+  }
+
+  function checkImmediateWin() {
+    const youVp = getPlayerVp();
+    if (youVp >= TARGET_VP && !G.gameOver) {
+      G.gameOver = true;
+      document.getElementById('result-title').textContent = `🏆 勝利！（${youVp} VP vs ${G.cpu.vp} VP）`;
+      document.getElementById('result-logs').innerHTML =
+        `<div class="log-item">マーケット購入で <strong>${youVp} VP</strong> に到達！CPUライバルを振り切って勝利しました！</div>`;
+      document.getElementById('btn-result-next').textContent = 'もう一度プレイする';
+      document.getElementById('result-modal').classList.add('open');
+    }
+  }
+
+  // ==================== EVENT WIRING ====================
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio(); SFX.click();
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${target}`));
+    });
+  });
+
+  document.getElementById('btn-launch').addEventListener('click', startActionPhase);
+
+  document.getElementById('btn-result-next').addEventListener('click', () => {
+    unlockAudio(); SFX.click();
+    document.getElementById('result-modal').classList.remove('open');
+    if (G.gameOver) {
+      initGame();
+      return;
+    }
+    G.round++;
+    drawForRound();
+    autoEquipStarterIfEmpty();
+    // Switch back to loadout tab
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-loadout'));
+    renderAll();
+  });
+
+  document.getElementById('btn-trash-cancel').addEventListener('click', () => {
+    document.getElementById('trash-modal').classList.remove('open');
+  });
+
+  document.getElementById('btn-stock').addEventListener('click', () => {
+    unlockAudio(); SFX.click();
+    document.getElementById('stock-summary').textContent =
+      `ストック:${G.stock.length} / 提示中:${G.offered.length} / 冷却中:${G.cooldown.length} / 祭壇:${G.altar.length}`;
+    const list = document.getElementById('stock-list');
+    const groups = [
+      { label: '📦 ストック（未抽選）', arr: G.stock },
+      { label: '⚡ 提示中', arr: G.offered },
+      { label: '❄️ クールダウン（使用済）', arr: G.cooldown },
+      { label: '⛩️ 祭壇（汚染回避VP）', arr: G.altar }
+    ];
+    list.innerHTML = groups.map(g => {
+      const names = g.arr.length ? g.arr.map(x => `${COLOR_META[CATALOG[x.id].color].label}${CATALOG[x.id].name}`).join('、') : 'なし';
+      return `<div class="log-item"><strong>${g.label} (${g.arr.length})</strong><br>${names}</div>`;
+    }).join('');
+    document.getElementById('stock-modal').classList.add('open');
+  });
+  document.getElementById('btn-stock-close').addEventListener('click', () => {
+    document.getElementById('stock-modal').classList.remove('open');
+  });
+
+  document.getElementById('btn-mute').addEventListener('click', () => {
+    unlockAudio();
+    muted = !muted;
+    document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+  });
+
+  document.getElementById('btn-help').addEventListener('click', () => {
+    unlockAudio(); SFX.click();
+    document.getElementById('help-modal').classList.add('open');
+  });
+  document.getElementById('btn-help-close').addEventListener('click', () => {
+    document.getElementById('help-modal').classList.remove('open');
+  });
+
+  window.onload = () => {
+    initGame();
+  };
+})();
+</script>
+</body>
+</html>
