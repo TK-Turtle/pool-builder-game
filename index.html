@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LINK ARENA v0.7 — 資源覇権の軍事コンサル</title>
+<title>LINK ARENA v1.0 — 資源覇権の軍事コンサル</title>
 <style>
   :root {
     --bg: #0b0f1a;
@@ -292,6 +292,57 @@
     white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.45);
   }
   #toast.show { opacity: 1; }
+
+  /* v1.0 UI additions */
+  .power-summary {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 5px 8px; font-size: 10.5px; font-weight: 700; color: var(--muted);
+  }
+  .power-summary strong { color: #fff; }
+  .pill.diff-btn {
+    cursor: pointer; background: rgba(99, 102, 241, 0.18); border-color: rgba(129, 140, 248, 0.5);
+    color: #c7d2fe; font-weight: 800;
+  }
+  .pill.diff-btn.hard {
+    background: rgba(255, 77, 109, 0.18); border-color: rgba(255, 77, 109, 0.55); color: #fda4af;
+  }
+  .pause-btn {
+    pointer-events: auto; background: rgba(11, 15, 26, 0.88); border: 1.5px solid var(--border);
+    color: #fff; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .pause-btn.paused { border-color: var(--yellow); color: var(--yellow); }
+  .skill-bar {
+    position: absolute; bottom: 12px; right: 10px; left: 10px; z-index: 6;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; pointer-events: none;
+  }
+  .skill-act-btn {
+    pointer-events: auto; min-width: 68px; max-width: 112px; height: 54px; border-radius: 12px;
+    background: rgba(19, 26, 44, 0.92); border: 2px solid var(--green);
+    color: #fff; font-weight: 900; font-size: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 6px; cursor: pointer; touch-action: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5); gap: 1px; text-align: center; line-height: 1.15;
+  }
+  .telemetry-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .telemetry-actions button { flex: 1; min-width: 130px; }
+  .debug-drawer {
+    position: fixed; bottom: 10px; left: 10px; z-index: 70; width: 320px; max-width: calc(100vw - 20px);
+    background: rgba(15, 23, 42, 0.96); border: 1.5px solid var(--accent); border-radius: 14px;
+    padding: 12px; display: none; flex-direction: column; gap: 8px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65); font-size: 11px;
+  }
+  .debug-drawer.open { display: flex; }
+  .debug-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .debug-input, .debug-select {
+    background: var(--bg); color: #fff; border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 7px; font-size: 11px; flex: 1; min-width: 90px;
+  }
+  .guide-steps { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .guide-step {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; font-size: 12px; line-height: 1.45;
+  }
 </style>
 </head>
 <body>
@@ -300,9 +351,10 @@
   <header class="top-bar">
     <div class="top-row">
       <div class="brand">
-        <span>🕵️ 資源覇権の軍事コンサル</span>
+        <span id="brand-title" style="cursor:pointer;" title="5回クリックで検証パネル開閉">🕵️ 資源覇権の軍事コンサル</span>
         <span class="pill" id="round-pill">R1</span>
         <span class="pill gold" id="gold-pill">💰 0G</span>
+        <button class="pill diff-btn" id="btn-diff" title="CPU難易度を切替">🤖 標準</button>
         <span class="pill baptism" id="baptism-pill" style="display:none;"></span>
         <span class="pill jam" id="jam-pill" style="display:none;">⚡妨害中</span>
       </div>
@@ -347,6 +399,7 @@
             <span id="equip-header-title">傭兵装備（解除 2G〜）</span>
             <span id="link-status" style="color:var(--yellow);"></span>
           </div>
+          <div class="power-summary" id="power-summary">⚔️ 推定DPS: <strong>--</strong></div>
           <div class="weapon-grid">
             <div class="slot-box" id="slot-main"></div>
             <div class="slot-box" id="slot-sub"></div>
@@ -444,7 +497,10 @@
   <!-- PHASE B: SEMI-AUTO ACTION -->
   <section id="action-phase" class="phase">
     <div class="action-hud">
-      <div class="timer-pill" id="action-timer">18.0s</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <div class="timer-pill" id="action-timer">18.0s</div>
+        <button class="pause-btn" id="btn-pause" title="ポーズ (P)">⏸</button>
+      </div>
       <div class="hp-hud-wrap">
         <span id="action-hp-text" style="color:#34d399;">❤️ 120</span>
         <div class="hp-track"><div class="hp-fill" id="action-hp-bar" style="width:100%;"></div></div>
@@ -468,13 +524,17 @@
   <div class="modal-box">
     <h2 class="modal-title" id="result-title">ラウンド終了</h2>
     <div class="log-list" id="result-logs"></div>
+    <div class="telemetry-actions" id="result-telemetry-actions" style="display:none;">
+      <button class="secondary-btn" id="btn-copy-telemetry">📊 検証JSONをコピー</button>
+      <button class="secondary-btn" id="btn-download-telemetry">💾 JSON保存</button>
+    </div>
     <button class="primary-btn" id="btn-result-next">次の編成画面へ</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="trash-modal">
   <div class="modal-box">
-    <h2 class="modal-title" id="trash-modal-title">🔧 パーツ解体（7G）</h2>
+    <h2 class="modal-title" id="trash-modal-title">🔧 パーツ解体（3G）</h2>
     <div style="font-size:12px; color:var(--muted);">ストック／冷却中から永久削除するパーツを1つ選んでください（領土・ノイズ不可）。</div>
     <div class="module-grid" id="trash-list"></div>
     <button class="secondary-btn" id="btn-trash-cancel">キャンセル</button>
@@ -492,15 +552,63 @@
 
 <div class="modal-backdrop" id="help-modal">
   <div class="modal-box">
-    <h2 class="modal-title">📖 軍事コンサルの戦い方（v0.7）</h2>
+    <h2 class="modal-title">📖 軍事コンサルの戦い方（v1.0）</h2>
     <div class="log-list">
       <div class="log-item"><strong>1. 軍事コンサルとして暗躍：</strong>序盤はフリー顧問として資金を稼ぎ、中盤（8G）で1国と専属契約＆神の洗礼を結びます。契約国が先に<strong>20覇権点</strong>に到達すれば勝利です。</div>
-      <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の25%をロスト</strong>します。</div>
+      <div class="log-item"><strong>2. 独立HP制＆敗北ペナルティ：</strong>戦闘中の被弾では資金は減りません。ただしHPが0になって緊急撤退（敗北）すると<strong>所持金の35%（最低2G・上限8G）をロスト</strong>します。</div>
       <div class="log-item"><strong>3. 購入したパーツはそのターン即使用OK：</strong>闇市で購入した武器・パッシブ・使い切りスキル（スパイ工作／国家戦略スキル含む）は、<strong>そのまま今ラウンドの提示枠に追加</strong>され即座に装備・発動できます。</div>
-      <div class="log-item"><strong>4. 使い切り枠の共有：</strong>基本2枠＋同色リンクの使い切り枠を「戦闘スキル」と「スパイ工作／国家イベント（編成画面で即発動可）」で共有します。</div>
-      <div class="log-item"><strong>5. 累進コスト：</strong>装備解除（2G→3G→4G…）とパーツ解体（5G→7G→9G…）は回を重ねるごとに高額化します。</div>
+      <div class="log-item"><strong>4. 使い切り枠の共有：</strong>基本2枠＋同色リンクの使い切り枠を「戦闘スキル」と「スパイ工作／国家戦略スキル（編成画面で即発動可）」で共有します。戦闘中はキー <code>1〜6</code> でスキル発動、<code>P</code> でポーズできます。</div>
+      <div class="log-item"><strong>5. 累進コスト：</strong>装備解除（2G→3G→4G…上限8G）とパーツ解体（3G→5G→7G…）は回を重ねるごとに高額化します。</div>
+      <div class="log-item"><strong>6. 検証機能：</strong>URLに <code>?seed=12345</code> を付けると同一試合を再現できます。<code>?debug=1</code> またはヘッダータイトル5回クリックで検証パネルを開閉できます。</div>
     </div>
-    <button class="primary-btn" id="btn-help-close">わかった！</button>
+    <div style="display:flex; gap:8px;">
+      <button class="secondary-btn" id="btn-reopen-guide" style="flex:1;">3ステップ早見ガイド</button>
+      <button class="primary-btn" id="btn-help-close" style="flex:1;">わかった！</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="guide-modal">
+  <div class="modal-box">
+    <h2 class="modal-title">🚀 3ステップ早見ガイド（LINK ARENA v1.0）</h2>
+    <div class="guide-steps">
+      <div class="guide-step"><strong>① 編成（⚙️）</strong>：ランダム提示から武器・パッシブを装着し、使い切り枠に戦闘スキルやスパイ工作をセット。同色/⚪白はリンクで追加装着できます。</div>
+      <div class="guide-step"><strong>② 18秒戦闘（⚔️）</strong>：ドラッグまたは WASD で移動するセミオート戦闘。大型資源標的を撃破して資金と信仰を稼ぎます（HP0で所持金35%ロスト）。</div>
+      <div class="guide-step"><strong>③ 内政＆専属契約（🏰/✨）</strong>：8Gで1国と専属契約＆神の洗礼を結び、設備拡充と領土拡大で<strong>先に20覇権点</strong>へ到達すれば勝利！</div>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:12px;">
+      <span>CPU難易度：</span>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-btn" id="guide-diff-standard">🤖 標準</button>
+        <button class="mini-btn" id="guide-diff-hard">🔥 強敵</button>
+      </div>
+    </div>
+    <button class="primary-btn" id="btn-guide-close">プレイ開始！</button>
+  </div>
+</div>
+
+<div class="debug-drawer" id="debug-panel">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <strong style="color:#a5b4fc;">🛠️ 検証・デバッグパネル（v1.0）</strong>
+    <button class="mini-btn" id="dbg-close">×</button>
+  </div>
+  <div style="color:var(--muted);" id="dbg-seed-info">Seed: --</div>
+  <div class="debug-row">
+    <button class="mini-btn buy-btn" id="dbg-gold">+10G</button>
+    <button class="mini-btn" id="dbg-faith">信仰+5</button>
+    <button class="mini-btn" id="dbg-fac">全設備+1</button>
+    <button class="mini-btn" id="dbg-god">無敵:OFF</button>
+  </div>
+  <div class="debug-row">
+    <select class="debug-select" id="dbg-card-select"></select>
+    <button class="mini-btn buy-btn" id="dbg-add-card">提示追加</button>
+  </div>
+  <div class="debug-row">
+    <input class="debug-input" id="dbg-seed-input" type="number" placeholder="シード番号">
+    <button class="mini-btn" id="dbg-restart-seed">シード再開</button>
+  </div>
+  <div class="debug-row">
+    <button class="mini-btn" id="dbg-export-cfg" style="width:100%;">📋 BALANCE_CONFIG JSON出力</button>
   </div>
 </div>
 
@@ -552,16 +660,134 @@
     baptism: () => { beep(440, 0.14, 'sine', 0.11); setTimeout(() => beep(554, 0.14, 'sine', 0.11), 100); setTimeout(() => beep(659, 0.14, 'sine', 0.11), 200); setTimeout(() => beep(880, 0.3, 'triangle', 0.14), 300); }
   };
 
-  // ==================== CONSTANTS & CATALOG (v0.5) ====================
-  const TARGET_VP = 20;
-  const TOTAL_PLAYERS = 2; // プレイヤー + CPU
-  const MARKET_SLOTS = 8;
-  const ROUND_SECONDS = 18;
-  const BASE_UNEQUIP_COST = 2;
-  const BASE_TRASH_COST = 5;
-  const BASE_PRAY_COST = 6;
-  const BASE_JAM_COST = 6;
-  const FAITH_THRESHOLDS = [0, 0, 5, 11, 18, 26];
+  // ==================== PRNG (Mulberry32) & URL PARAMS ====================
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  function createRng(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  let currentSeed = (() => {
+    const raw = URL_PARAMS.get('seed');
+    if (raw !== null && raw !== '' && !Number.isNaN(Number(raw))) return (Number(raw) >>> 0) || 1;
+    return ((Date.now() % 100000000) >>> 0) || 1;
+  })();
+  let rng = createRng(currentSeed);
+  let cpuDifficulty = URL_PARAMS.get('diff') === 'hard' ? 'hard' : 'standard';
+  let debugGodMode = false;
+
+  // ==================== BALANCE_CONFIG & CATALOG (v1.0) ====================
+  const BALANCE_CONFIG = {
+    version: '1.0',
+    targetVp: 20,
+    totalPlayers: 2,
+    marketSlots: 8,
+    roundSeconds: 18,
+    playerMaxHp: 120,
+    baptismCost: 8,
+    baseUnequipCost: 2,
+    maxUnequipCost: 8,
+    baseTrashCost: 3,
+    trashCostStep: 2,
+    basePrayCost: 6,
+    prayFaithGain: 2,
+    baseJamCost: 6,
+    faithThresholds: [0, 0, 5, 11, 18, 26],
+    defeatLossRate: 0.35,
+    defeatLossMin: 2,
+    defeatLossMax: 8,
+    enemyDropNormal: 0.18,
+    enemyDropBig: 0.38,
+    vpTargetBaseGold: 3,
+    territoryStock: { ter_outpost: 6, ter_city: 6, ter_citadel: 5 },
+    seizePremium: 4,
+    facilities: {
+      mine: {
+        costs: [6, 10, 15],
+        autoGold: [0, 2, 4, 6],
+        dropBonus: [0, 0.1, 0.2, 0.3],
+        containers: [
+          [],
+          [{ time: 6.5, val: 2 }],
+          [{ time: 5.0, val: 3 }, { time: 12.0, val: 3 }],
+          [{ time: 4.5, val: 4 }, { time: 11.5, val: 4 }]
+        ]
+      },
+      arsenal: {
+        costs: [7, 11, 16],
+        dmgBonus: [0, 0.15, 0.25, 0.4],
+        drones: [0, 0, 1, 2]
+      },
+      temple: {
+        costs: [6, 10, 14],
+        autoFaith: [0, 1, 2, 3],
+        altarBonus: [0, 1, 2, 3]
+      }
+    },
+    factions: {
+      wealth: {
+        lv1AutoGold: 1, lv3AutoGold: 2, lv5AutoGold: 4,
+        lv1Altar: 2, lv4Altar: 4,
+        lv2DropBonus: 0.2, lv2MagnetMult: 1.5, lv2TakenDmgMult: 0.75,
+        lv3Discount: 1, lv5ActionGoldMult: 1.5
+      },
+      war: {
+        lv1VpDmgBonus: 0.4, lv4VpDmgBonus: 0.8,
+        lv1VpKillGold: 2, lv3VpKillGold: 2, lv3ExplosionDmg: 45,
+        lv2DmgBonus: 0.35, lv4CdMult: 0.7,
+        lv5SeizeDiscount: 3
+      },
+      craft: {
+        lv1Draw: 7, lv3Draw: 8, lv5Draw: 9,
+        lv1HoldLimit: 2, lv1FirstSkillGold: 1,
+        lv2CombatSkillMult: 1.5, lv2InstantSkillMult: 1.25,
+        lv4CombatSkillUses: 2, lv4InstantSkillUses: 1
+      }
+    },
+    cpu: {
+      standard: {
+        baseIncome: 8,
+        roundIncomeDiv: 1.5,
+        roundIncomeCap: 7,
+        econScale: 1.25,
+        targetBaseChance: 0.40,
+        targetCombatScale: 0.10,
+        targetMaxChance: 0.80,
+        noiseChance: 0.28,
+        craftBonusGold: 2,
+        maxBuys: 2,
+        maxFacLv: 3
+      },
+      hard: {
+        baseIncome: 10,
+        roundIncomeDiv: 1.35,
+        roundIncomeCap: 9,
+        econScale: 1.4,
+        targetBaseChance: 0.48,
+        targetCombatScale: 0.11,
+        targetMaxChance: 0.86,
+        noiseChance: 0.36,
+        craftBonusGold: 3,
+        maxBuys: 2,
+        maxFacLv: 3
+      }
+    }
+  };
+
+  const TARGET_VP = BALANCE_CONFIG.targetVp;
+  const TOTAL_PLAYERS = BALANCE_CONFIG.totalPlayers;
+  const MARKET_SLOTS = BALANCE_CONFIG.marketSlots;
+  const ROUND_SECONDS = BALANCE_CONFIG.roundSeconds;
+  const BASE_UNEQUIP_COST = BALANCE_CONFIG.baseUnequipCost;
+  const BASE_TRASH_COST = BALANCE_CONFIG.baseTrashCost;
+  const BASE_PRAY_COST = BALANCE_CONFIG.basePrayCost;
+  const BASE_JAM_COST = BALANCE_CONFIG.baseJamCost;
+  const FAITH_THRESHOLDS = BALANCE_CONFIG.faithThresholds;
   const UNARMED_WEAPON = { id: 'unarmed', name: '素手（最低出力）', color: 'white', type: 'weapon', cost: 0, dmg: 5, cd: 0.65, kind: 'shot', desc: '武器未装備時の最低出力オート攻撃（威力5）' };
 
   const COLOR_META = {
@@ -592,13 +818,13 @@
     ter_city: { id: 'ter_city', name: '資源都市', color: 'vp', type: 'vp', cost: 11, vp: 2, desc: '+2覇権点（兵站負荷として山に混入）' },
     ter_citadel: { id: 'ter_citadel', name: '王都・聖域要塞', color: 'vp', type: 'vp', cost: 15, vp: 4, requiresBaptism: true, desc: '+4覇権点（陣営契約後に解禁・山に混入）' },
 
-    // Supply Pool (18 items -> 8 chosen per match)
+    // Supply Pool (28 items, 2 copies each -> 8 displayed per round)
     heavy_strike: { id: 'heavy_strike', name: 'ヘビーストライク', color: 'red', type: 'weapon', cost: 4, dmg: 26, cd: 0.85, kind: 'heavy', vpMult: 1.35, desc: '自動近接強打（威力26）、大型資源標的へ特効' },
     pierce_laser: { id: 'pierce_laser', name: '貫通レーザー', color: 'red', type: 'weapon', cost: 5, dmg: 20, cd: 0.8, kind: 'laser', desc: '自動貫通ビーム（威力20）' },
-    shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'weapon', cost: 4, dmg: 15, cd: 0.9, kind: 'wave', desc: '周囲360度自動ノックバック（威力15）' },
-    homing_blades: { id: 'homing_blades', name: 'ホーミング刃', color: 'blue', type: 'weapon', cost: 5, dmg: 14, cd: 0.65, kind: 'homing', desc: '2方向へ自動追尾ブレード（威力14×2）' },
+    shockwave: { id: 'shockwave', name: 'ショックウェーブ', color: 'blue', type: 'weapon', cost: 4, dmg: 18, cd: 0.78, kind: 'wave', desc: '周囲360度自動ノックバック（威力18・高回転）' },
+    homing_blades: { id: 'homing_blades', name: 'ホーミング刃', color: 'blue', type: 'weapon', cost: 5, dmg: 11, cd: 0.65, kind: 'homing', desc: '2方向へ自動追尾ブレード（威力11×2）' },
 
-    // Consumable Skills: Standard, Sabotage, Thin-Deck, Thick-Deck!
+    // Consumable Skills: Standard, Sabotage, Thin-Deck, Thick-Deck
     meteor_impact: { id: 'meteor_impact', name: 'メテオインパクト', color: 'red', type: 'skill', cost: 4, skillKind: 'meteor', desc: '【使い切り】広範囲に超大爆発（威力75）' },
     soul_hunt: { id: 'soul_hunt', name: 'ソウルハント', color: 'red', type: 'skill', cost: 5, skillKind: 'soul_hunt', desc: '【使い切り】大型資源標的に特大ダメ(110)＆撃破で追加+4G' },
     overdrive_skill: { id: 'overdrive_skill', name: 'オーバードライブ', color: 'blue', type: 'skill', cost: 4, skillKind: 'overdrive', desc: '【使い切り】5秒間オート連射2倍＆移動+40%' },
@@ -607,32 +833,32 @@
     // Sabotage Skills
     noise_jammer: { id: 'noise_jammer', name: 'ノイズジャマー', color: 'red', type: 'skill', cost: 4, skillKind: 'noise_jammer', desc: '【妨害】周囲25ダメ＋敵国の次R資源-2G＆標的撃破阻害' },
     gold_drain: { id: 'gold_drain', name: 'ゴールドドレイン', color: 'yellow', type: 'skill', cost: 5, skillKind: 'gold_drain', desc: '【妨害】資源吸引＋敵国の備蓄資源を最大2G強奪' },
-    time_lock: { id: 'time_lock', name: 'タイムロック', color: 'blue', type: 'skill', cost: 5, skillKind: 'time_lock', desc: '【妨害】敵3.5秒スロー＋敵国の次R大型資源標的撃破を完全阻止' },
+    time_lock: { id: 'time_lock', name: 'タイムロック', color: 'blue', type: 'skill', cost: 5, skillKind: 'time_lock', desc: '【妨害】敵3.5秒スロー＋敵国の次R大型資源標的撃破を大幅阻害(-50%)' },
 
     // Thin-Deck (Compression) Skills
-    scrap_cannon: { id: 'scrap_cannon', name: 'スクラップ砲', color: 'red', type: 'skill', cost: 4, skillKind: 'scrap_cannon', desc: '【圧縮】周囲45ダメ＋戦闘後に旧式/不要パーツ1個を永久廃棄' },
-    elite_call: { id: 'elite_call', name: '精鋭招集', color: 'blue', type: 'skill', cost: 4, skillKind: 'elite_call', desc: '【回転】周囲25ダメ＋次ラウンドの提示数 +2' },
+    scrap_cannon: { id: 'scrap_cannon', name: 'スクラップ砲', color: 'red', type: 'skill', cost: 4, skillKind: 'scrap_cannon', desc: '【圧縮】周囲45ダメ＋戦闘後に旧式1個を永久廃棄＆+2G（旧式なし時は+1Gのみ）' },
+    elite_call: { id: 'elite_call', name: '精鋭招集', color: 'blue', type: 'skill', cost: 3, skillKind: 'elite_call', desc: '【回転】周囲25ダメ＋次ラウンドの提示数 +2' },
 
     // Thick-Deck (High-Ratio / Volume) Skills & Passives
-    total_war: { id: 'total_war', name: '総力戦プロトコル', color: 'red', type: 'skill', cost: 5, skillKind: 'total_war', desc: '【物量】周囲大爆発（35ダメ＋全所持🔴赤1個につき威力+20%）' },
-    grand_convoy: { id: 'grand_convoy', name: '大補給船団', color: 'yellow', type: 'skill', cost: 5, skillKind: 'grand_convoy', desc: '【物量】即時 +2G（山総数15個以上ならさらに +3G）' },
-    volume_link: { id: 'volume_link', name: '物量リンク制御', color: 'blue', type: 'passive', cost: 5, desc: '【物量】全所持🔵青パーツ4個以上で全武器CD-25%＆威力+20%' },
+    total_war: { id: 'total_war', name: '総力戦プロトコル', color: 'red', type: 'skill', cost: 5, skillKind: 'total_war', desc: '【物量】周囲大爆発（40ダメ＋全所持🔴赤1個につき威力+25%）' },
+    grand_convoy: { id: 'grand_convoy', name: '大補給船団', color: 'yellow', type: 'skill', cost: 4, skillKind: 'grand_convoy', desc: '【物量】即時 +2G（山総数14個以上ならさらに +3G）' },
+    volume_link: { id: 'volume_link', name: '物量リンク制御', color: 'blue', type: 'passive', cost: 5, desc: '【物量】全武器CD-10%（全所持🔵青3個以上でさらにCD-15%＆威力+20%）' },
 
     // Spy / Espionage Consumables (instant in custom or pre-combat)
-    spy_embezzle: { id: 'spy_embezzle', name: '機密・資源横流し', color: 'yellow', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_embezzle', desc: '【スパイ・即発動】敵国資金を最大3G強奪＋自軍+2G＆信仰+1' },
-    spy_leak: { id: 'spy_leak', name: '偽情報リーク', color: 'blue', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_leak', desc: '【スパイ・即発動】敵国資金-2G＆次R敵国の投資コスト+2G＆標的撃破阻害＋次R提示+1' },
-    spy_lobby: { id: 'spy_lobby', name: '軍事予算ロビー工作', color: 'yellow', type: 'skill', subType: 'spy', instantSkill: true, cost: 3, skillKind: 'spy_lobby', desc: '【内政工作・即発動】次の領土/設備投資コスト-2G割引＆顧問料+1G' },
+    spy_embezzle: { id: 'spy_embezzle', name: '機密・資源横流し', color: 'yellow', type: 'skill', subType: 'spy', instantSkill: true, cost: 5, skillKind: 'spy_embezzle', desc: '【スパイ・即発動】敵国資金を最大2G強奪して自軍へ移す＆信仰+1' },
+    spy_leak: { id: 'spy_leak', name: '偽情報リーク', color: 'blue', type: 'skill', subType: 'spy', instantSkill: true, cost: 5, skillKind: 'spy_leak', desc: '【スパイ・即発動】敵国資金-1G＆次R敵国投資コスト+1G＆標的撃破阻害＋次R提示+1' },
+    spy_lobby: { id: 'spy_lobby', name: '軍事予算ロビー工作', color: 'yellow', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_lobby', desc: '【内政工作・即発動】次の領土/設備投資コスト-2G割引' },
     spy_sabotage: { id: 'spy_sabotage', name: '補給線サボタージュ', color: 'red', type: 'skill', subType: 'spy', autoCombatStart: true, cost: 4, skillKind: 'spy_sabotage', desc: '【戦場工作・開幕自動】セットして出撃：開幕20ダメ＆資源標的HP-35%＆敵国の次R自動収入半減' },
-    spy_resell: { id: 'spy_resell', name: '裏ルート機密転売', color: 'white', type: 'skill', subType: 'spy', instantSkill: true, cost: 4, skillKind: 'spy_resell', desc: '【裏工作・即発動】山/冷却の不要パーツ1個を永久廃棄しつつ+2G' },
+    spy_resell: { id: 'spy_resell', name: '裏ルート機密転売', color: 'white', type: 'skill', subType: 'spy', instantSkill: true, cost: 5, skillKind: 'spy_resell', desc: '【裏工作・即発動】山/冷却の旧式パーツ1個を永久廃棄しつつ+2G（旧式なし時は+1Gのみ）' },
 
-    // Nation Strategy Consumable Skills (same system & power tier as other consumable skills; instant in custom phase)
-    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_pact', desc: '【国家戦略・即発動】敵国の次R大型資源標的撃破を完全阻止＋信仰+1＋今R全武器威力+25%' },
-    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_monopoly', desc: '【国家戦略・即発動】即時 +3G ＆ 次の領土/設備コスト -1G' },
-    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'skill', subType: 'event', instantSkill: true, cost: 4, skillKind: 'ev_intel_net', desc: '【国家戦略・即発動】敵国資金 -2G ＆ 信仰+1 ＆ 次R提示 +2' },
+    // Nation Strategy Consumable Skills (integrated into consumable skill pool; instant in custom phase)
+    ev_pact: { id: 'ev_pact', name: '秘密軍事協定', color: 'red', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_pact', desc: '【国家戦略・即発動】敵国の次R大型資源標的撃破を阻害(-35%)＋信仰+1＋今R全武器威力+25%' },
+    ev_monopoly: { id: 'ev_monopoly', name: '資源独占条約', color: 'yellow', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_monopoly', desc: '【国家戦略・即発動】即時 +2G ＆ 次の領土/設備コスト -1G' },
+    ev_intel_net: { id: 'ev_intel_net', name: '大陸諜報網構築', color: 'blue', type: 'skill', subType: 'event', instantSkill: true, cost: 5, skillKind: 'ev_intel_net', desc: '【国家戦略・即発動】敵国資金 -1G ＆ 信仰+1 ＆ 次R提示 +2' },
 
     // Core Passives
-    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 4, desc: '全オート武器の大型資源標的威力 +60%' },
-    multi_pass: { id: 'multi_pass', name: 'マルチリンク砲', color: 'blue', type: 'passive', cost: 5, desc: '全オート武器の弾数・攻撃回数 +1' },
+    weakpoint_pass: { id: 'weakpoint_pass', name: '急所解析', color: 'red', type: 'passive', cost: 3, desc: '全オート武器の大型資源標的威力 +60%' },
+    multi_pass: { id: 'multi_pass', name: 'マルチリンク砲', color: 'blue', type: 'passive', cost: 6, desc: '全オート武器の弾数・攻撃回数 +1' },
     berserk_circuit: { id: 'berserk_circuit', name: 'バーサーク回路', color: 'red', type: 'passive', cost: 5, desc: '全オート武器のCD -20%・威力 +20%' },
     magnet_field: { id: 'magnet_field', name: 'マグネットフィールド', color: 'yellow', type: 'passive', cost: 4, desc: '資源超広範囲吸引＋資源泥率 +20%' }
   };
@@ -646,7 +872,6 @@
     'scrap_cannon', 'elite_call', 'total_war', 'grand_convoy', 'volume_link',
     'weakpoint_pass', 'multi_pass', 'berserk_circuit', 'magnet_field'
   ];
-  const NATION_EVENT_IDS = ['ev_pact', 'ev_monopoly', 'ev_intel_net'];
 
   const FACTIONS = [
     {
@@ -654,17 +879,17 @@
       title: '富の神（🟡経済・循環）',
       perks: [
         'Lv.1：毎R +1G ＆ 兵站負荷を2枠まで聖域隔離',
-        'Lv.2：資源泥率 +20% ＆ 吸引範囲 +50%',
+        'Lv.2：資源泥率 +20% ＆ 吸引 +50% ＆ 被弾ダメージ -25%',
         'Lv.3：毎R +2G（計）＆ 全購入・設備 1G割引',
         'Lv.4：兵站負荷の聖域隔離枠を 4枠 に拡張',
-        'Lv.5：戦場獲得資源 1.6倍 ＆ 毎R自動 +4G'
+        'Lv.5：戦場獲得資源 1.5倍 ＆ 毎R自動 +4G'
       ]
     },
     {
       id: 'war', nation: '紅蓮軍事帝国', godName: '戦の神の洗礼', short: '紅蓮帝国', color: 'red',
       title: '戦の神（🔴破壊・火力）',
       perks: [
-        'Lv.1：大型資源標的ダメ +40% ＆ 撃破時追加 +3G',
+        'Lv.1：大型資源標的ダメ +40% ＆ 撃破時追加 +2G',
         'Lv.2：全オート武器の威力 +35%',
         'Lv.3：資源標的撃破時に周囲爆破＆追加 +2G',
         'Lv.4：全オート武器CD -30% ＆ 資源標的ダメ +80%',
@@ -675,10 +900,10 @@
       id: 'craft', nation: '蒼穹技巧公国', godName: '技巧の神の洗礼', short: '蒼穹公国', color: 'blue',
       title: '技巧の神（🔵共鳴・連鎖）',
       perks: [
-        'Lv.1：毎R提示数 +1（7枠）＆ ホールド +1（2枠）',
-        'Lv.2：使い切りスキルの威力・効果 +50%',
-        'Lv.3：毎R提示数 +2（8枠）＆ リンク数に応じCD短縮',
-        'Lv.4：使い切りスキルの使用回数が 2回 に増加',
+        'Lv.1：毎R提示+1（7枠）＆ ホールド2枠 ＆ スキル初回発動+1G(1R1回)',
+        'Lv.2：戦闘スキル効果 +50%（即発動スキルは +25%）',
+        'Lv.3：毎R提示+2（8枠）＆ リンク数に応じCD短縮',
+        'Lv.4：戦闘スキルの使用回数が 2回 に増加（即発動は1R1回上限）',
         'Lv.5：全系統がメイン武器と自動リンク ＆ 提示9枠'
       ]
     }
@@ -686,16 +911,16 @@
 
   const FACILITIES = [
     {
-      id: 'mine', name: '採掘場・交易港', icon: '⛏️', color: 'yellow', costs: [9, 14, 20],
+      id: 'mine', name: '採掘場・交易港', icon: '⛏️', color: 'yellow', costs: BALANCE_CONFIG.facilities.mine.costs,
       levels: [
         '未建設（効果なし）',
-        'Lv.1：毎R自動 +1G / 泥率 +10% / 希少コンテナ1個出現',
-        'Lv.2：毎R自動 +2G / 泥率 +20% / 希少コンテナ2個出現',
-        'Lv.3：毎R自動 +4G / 泥率 +30% / 高価値コンテナ2個出現'
+        'Lv.1：毎R自動 +2G / 泥率 +10% / 希少コンテナ(+2G)×1',
+        'Lv.2：毎R自動 +4G / 泥率 +20% / 希少コンテナ(+3G)×2',
+        'Lv.3：毎R自動 +6G / 泥率 +30% / 高価値コンテナ(+4G)×2'
       ]
     },
     {
-      id: 'arsenal', name: '兵器廠・練兵場', icon: '🏭', color: 'red', costs: [10, 15, 22],
+      id: 'arsenal', name: '兵器廠・練兵場', icon: '🏭', color: 'red', costs: BALANCE_CONFIG.facilities.arsenal.costs,
       levels: [
         '未建設（パッシブ1枠）',
         'Lv.1：パッシブ2枠 / 全武器威力 +15%',
@@ -704,12 +929,12 @@
       ]
     },
     {
-      id: 'temple', name: '神殿・補給基地', icon: '⛩️', color: 'blue', costs: [8, 13, 18],
+      id: 'temple', name: '神殿・補給基地', icon: '⛩️', color: 'blue', costs: BALANCE_CONFIG.facilities.temple.costs,
       levels: [
         '未建設（隔離枠 0）',
         'Lv.1：聖域隔離 +1枠 / 毎R自動信仰 +1（契約後）',
-        'Lv.2：聖域隔離 +2枠 / 毎R自動信仰 +1（契約後）',
-        'Lv.3：聖域隔離 +3枠 / 毎R自動信仰 +2（契約後）'
+        'Lv.2：聖域隔離 +2枠 / 毎R自動信仰 +2（契約後）',
+        'Lv.3：聖域隔離 +3枠 / 毎R自動信仰 +3（契約後）'
       ]
     }
   ];
@@ -719,7 +944,18 @@
   function makeInstance(catalogId) { return { uid: uidCounter++, id: catalogId }; }
 
   let G = {};
-  function initGame() {
+  const keys = {};
+  function resetKeys() {
+    for (const k in keys) keys[k] = false;
+  }
+  window.addEventListener('blur', resetKeys);
+
+  function initGame(seedOverride = null) {
+    if (seedOverride !== null && !Number.isNaN(Number(seedOverride))) {
+      currentSeed = (Number(seedOverride) >>> 0) || 1;
+    }
+    rng = createRng(currentSeed);
+    resetKeys();
     uidCounter = 1;
     // Shared finite market deck: each card has exactly TOTAL_PLAYERS copies (2 copies in 2P)
     const marketDeck = [];
@@ -730,18 +966,14 @@
     });
     shuffle(marketDeck);
 
-    const marketStock = {
-      ter_outpost: 6,
-      ter_city: 5,
-      ter_citadel: 4
-    };
+    const marketStock = { ...BALANCE_CONFIG.territoryStock };
 
     const starterWeapon = makeInstance('basic_shot');
-    // 12-item starter pool with weak old items to make thinning vs thickening meaningful!
+    // 11-item starter pool (coin_pouch x1) with weak old items to make thinning vs thickening meaningful
     const starterPoolIds = [
       'old_ammo', 'old_ammo', 'old_ammo',
       'old_pouch', 'old_pouch',
-      'coin_pouch', 'coin_pouch',
+      'coin_pouch',
       'spark_burst', 'spark_burst',
       'coin_flare', 'power_up', 'ter_outpost'
     ];
@@ -751,7 +983,11 @@
     G = {
       round: 1,
       phase: 'custom',
+      seed: currentSeed,
+      difficulty: cpuDifficulty,
       gold: 0,
+      totalGoldEarned: 0,
+      defeatCount: 0,
       baptism: null,
       faith: 0,
       facilities: { mine: 0, arsenal: 0, temple: 0 },
@@ -759,10 +995,19 @@
       lobbyDiscount: 0,
       nextCombatDmgBonus: 0,
       roundSkillFaithCount: 0,
+      roundCraftSkillGoldUsed: false,
       instantUsedOnce: {},
       unequipCount: 0,
       trashCount: 0,
       jammedThisRound: false,
+      roundPurchases: [],
+      allPurchases: [],
+      telemetry: {
+        version: BALANCE_CONFIG.version,
+        seed: currentSeed,
+        difficulty: cpuDifficulty,
+        rounds: []
+      },
       equip: {
         main: starterWeapon,
         sub: null,
@@ -798,14 +1043,16 @@
     };
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-loadout'));
+    document.getElementById('result-telemetry-actions').style.display = 'none';
     drawForRound();
     refreshMarket();
+    updateDebugInfo();
     renderAll();
   }
 
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rng() * (i + 1));
       [arr[i], arr[j]] = [arr[j], arr[i]];
     }
   }
@@ -828,8 +1075,8 @@
     const lobby = isNationInvestment ? (G.lobbyDiscount || 0) : 0;
     return Math.max(1, base - getDiscount() - lobby);
   }
-  function getUnequipCost() { return Math.min(8, BASE_UNEQUIP_COST + (G.unequipCount || 0)); }
-  function getTrashCost() { return Math.max(1, BASE_TRASH_COST + (G.trashCount || 0) * 2 - getDiscount()); }
+  function getUnequipCost() { return Math.min(BALANCE_CONFIG.maxUnequipCost, BASE_UNEQUIP_COST + (G.unequipCount || 0)); }
+  function getTrashCost() { return Math.max(1, BASE_TRASH_COST + (G.trashCount || 0) * BALANCE_CONFIG.trashCostStep - getDiscount()); }
 
   function getAllEquippedInstances() {
     const E = G.equip;
@@ -852,8 +1099,8 @@
     return (t.ter_outpost || 0) * 1 + (t.ter_city || 0) * 2 + (t.ter_citadel || 0) * 4;
   }
   function getSeizeCost(id) {
-    const base = CATALOG[id].cost + 2;
-    const warDisc = (G.baptism === 'war' && getFaithLevel() >= 5) ? 3 : 0;
+    const base = CATALOG[id].cost + BALANCE_CONFIG.seizePremium;
+    const warDisc = (G.baptism === 'war' && getFaithLevel() >= 5) ? BALANCE_CONFIG.factions.war.lv5SeizeDiscount : 0;
     return Math.max(1, getCost(base, true) - warDisc);
   }
   function countPlayerTerritory(id) {
@@ -884,14 +1131,25 @@
 
   function moveVpToAltarIfPossible() {
     const lim = getAltarLimit();
-    if (lim <= G.altar.length) return;
-    const pullFrom = (arr) => {
+    if (lim <= G.altar.length) return false;
+    let moved = false;
+    const pullFrom = (arr, isOffered = false) => {
       for (let i = arr.length - 1; i >= 0 && G.altar.length < lim; i--) {
-        if (CATALOG[arr[i].id].type === 'vp') G.altar.push(arr.splice(i, 1)[0]);
+        if (CATALOG[arr[i].id].type === 'vp') {
+          const vpInst = arr.splice(i, 1)[0];
+          if (isOffered) {
+            G.heldUids = G.heldUids.filter(u => u !== vpInst.uid);
+            G.roundSkills = G.roundSkills.filter(u => u !== vpInst.uid);
+          }
+          G.altar.push(vpInst);
+          moved = true;
+        }
       }
     };
     pullFrom(G.stock);
     pullFrom(G.cooldown);
+    pullFrom(G.offered, true);
+    return moved;
   }
 
   function drawForRound() {
@@ -910,7 +1168,9 @@
     G.heldUids = [];
     G.roundSkills = [];
     G.roundSkillFaithCount = 0;
+    G.roundCraftSkillGoldUsed = false;
     G.instantUsedOnce = {};
+    G.roundPurchases = [];
     G.jammedThisRound = false;
 
     const need = getDrawCount();
@@ -962,6 +1222,13 @@
     if (item.type === 'skill') {
       if (G.roundSkills.includes(uid)) {
         G.roundSkills = G.roundSkills.filter(x => x !== uid);
+        if (G.instantUsedOnce[uid]) {
+          delete G.instantUsedOnce[uid];
+          G.offered.splice(idx, 1);
+          G.heldUids = G.heldUids.filter(x => x !== uid);
+          G.cooldown.push(inst);
+          showToast(`${item.name}は使用済みのため冷却へ移動しました`);
+        }
         SFX.click();
         renderCustom();
         return;
@@ -1005,7 +1272,7 @@
         SFX.link();
         showToast('🔗 同系統リンクでパッシブを追加装着！');
       } else {
-        showToast(`パッシブ枠(${getPassiveSlotLimit()})が満杯（🏰国家タブの兵器廠で拡張可）`);
+        showToast(`パッシブ枠(${getPassiveSlotLimit()})が満杯（🏰内政タブの兵器廠で拡張可）`);
       }
     }
     renderAll();
@@ -1017,17 +1284,23 @@
     if (G.gold < uCost) { showToast(`装備解除には ${uCost}G 必要です`); return; }
     const E = G.equip;
     let removed = null;
+    const droppedNames = [];
     if (slotKey === 'main' && E.main) {
       removed = E.main; E.main = null;
       const keep = [], drop = [];
       E.linkedPassives.forEach(inst => (canLinkColor(CATALOG[inst.id].color) ? keep : drop).push(inst));
       E.linkedPassives = keep;
-      drop.forEach(inst => G.cooldown.push(inst));
+      drop.forEach(inst => {
+        G.cooldown.push(inst);
+        droppedNames.push(CATALOG[inst.id].name);
+      });
       if (G.roundSkills.length > 2) {
         const baseTwo = G.roundSkills.slice(0, 2);
-        const validExtras = G.roundSkills.slice(2).filter(uid => {
+        const validExtras = [];
+        G.roundSkills.slice(2).forEach(uid => {
           const inst = findOffered(uid);
-          return inst && canLinkColor(CATALOG[inst.id].color);
+          if (inst && canLinkColor(CATALOG[inst.id].color)) validExtras.push(uid);
+          else if (inst) droppedNames.push(CATALOG[inst.id].name);
         });
         G.roundSkills = [...baseTwo, ...validExtras];
       }
@@ -1045,7 +1318,8 @@
     G.unequipCount++;
     G.cooldown.push(removed);
     SFX.click();
-    showToast(`${CATALOG[removed.id].name}を解除（-${uCost}G → 次回${getUnequipCost()}G）`);
+    const dropNote = droppedNames.length > 0 ? `／リンク外れ：${droppedNames.join('・')}` : '';
+    showToast(`${CATALOG[removed.id].name}を解除（-${uCost}G → 次回${getUnequipCost()}G${dropNote}）`);
     renderAll();
   }
 
@@ -1054,6 +1328,10 @@
     unlockAudio();
     const inst = findOffered(uid);
     if (!inst || CATALOG[inst.id].type === 'vp' || CATALOG[inst.id].type === 'noise') return;
+    if (G.instantUsedOnce[uid]) {
+      showToast('既に使用した即発動スキルはホールドできません');
+      return;
+    }
     if (G.heldUids.includes(uid)) {
       G.heldUids = G.heldUids.filter(x => x !== uid);
       SFX.click();
@@ -1068,10 +1346,21 @@
   }
 
 
+  function grantCraftFirstSkillGold() {
+    if (G.baptism === 'craft' && !G.roundCraftSkillGoldUsed) {
+      G.roundCraftSkillGoldUsed = true;
+      const bonus = BALANCE_CONFIG.factions.craft.lv1FirstSkillGold;
+      G.gold += bonus;
+      G.totalGoldEarned += bonus;
+      return bonus;
+    }
+    return 0;
+  }
+
   function applyInstantSkillEffect(inst, silent = false) {
     const item = CATALOG[inst.id];
     const kind = item.skillKind;
-    const fMult = (G.baptism === 'craft' && getFaithLevel() >= 2) ? 1.5 : 1.0;
+    const fMult = (G.baptism === 'craft' && getFaithLevel() >= 2) ? BALANCE_CONFIG.factions.craft.lv2InstantSkillMult : 1.0;
     if (G.baptism && G.roundSkillFaithCount < 2) {
       const fac = FACTIONS.find(f => f.id === G.baptism);
       if (fac && fac.color === item.color) {
@@ -1079,65 +1368,69 @@
         addFaith(1);
       }
     }
+    const craftFirstG = grantCraftFirstSkillGold();
+    const craftNote = craftFirstG > 0 ? `（技巧Lv.1初回+${craftFirstG}G）` : '';
 
     let msg = '';
     if (kind === 'spy_embezzle') {
-      const steal = Math.min(G.cpu.gold, Math.round(3 * fMult));
+      const steal = Math.min(G.cpu.gold, Math.round(2 * fMult));
       G.cpu.gold -= steal;
-      G.gold += 2 + steal;
+      G.gold += steal;
+      G.totalGoldEarned += steal;
       if (G.baptism) addFaith(1);
       if (!silent) SFX.jam();
-      msg = `🕵️ 資源横流し：敵から${steal}G強奪＋自軍2G（計+${2 + steal}G）！`;
+      msg = `🕵️ 資源横流し：敵国から${steal}G強奪！${craftNote}`;
     } else if (kind === 'spy_leak') {
-      const drain = Math.round(2 * fMult);
-      G.cpu.gold = Math.max(0, G.cpu.gold - drain);
-      G.cpu.jamTargetPenalty += 0.4;
-      G.cpu.jamCostPenalty += 2;
+      const drain = Math.min(G.cpu.gold, Math.round(1 * fMult));
+      G.cpu.gold -= drain;
+      G.cpu.jamTargetPenalty += 0.25;
+      G.cpu.jamCostPenalty += 1;
       G.nextDrawBonus += 1;
       if (!silent) SFX.jam();
-      msg = `🕵️ 偽情報リーク：敵国資金-${drain}G＆次R敵国投資コスト+2G＆標的撃破阻害＆次R提示+1！`;
+      msg = `🕵️ 偽情報リーク：敵国資金-${drain}G＆次R敵国投資コスト+1G＆標的撃破阻害＆次R提示+1！${craftNote}`;
     } else if (kind === 'spy_lobby') {
       const disc = Math.round(2 * fMult);
       G.lobbyDiscount += disc;
-      G.gold += 1;
       if (!silent) SFX.buy();
-      msg = `🏛️ ロビー工作：次の領土/設備コスト -${disc}G ＆ 顧問料 +1G！`;
+      msg = `🏛️ ロビー工作：次の領土/設備コスト -${disc}G！${craftNote}`;
     } else if (kind === 'spy_resell') {
+      // Safety valve: ONLY auto-trash isJunk items; never trash purchased core cards
       const targetArr = G.cooldown.find(x => CATALOG[x.id].isJunk) ? G.cooldown :
-                        G.stock.find(x => CATALOG[x.id].isJunk) ? G.stock :
-                        G.cooldown.find(x => CATALOG[x.id].type !== 'vp' && CATALOG[x.id].type !== 'noise' && x.uid !== inst.uid) ? G.cooldown : G.stock;
-      let tIdx = targetArr.findIndex(x => CATALOG[x.id].isJunk);
-      if (tIdx === -1) tIdx = targetArr.findIndex(x => CATALOG[x.id].type !== 'vp' && CATALOG[x.id].type !== 'noise' && x.uid !== inst.uid);
-      const gain = Math.round(2 * fMult);
-      if (tIdx !== -1) {
+                        G.stock.find(x => CATALOG[x.id].isJunk) ? G.stock : null;
+      if (targetArr) {
+        const tIdx = targetArr.findIndex(x => CATALOG[x.id].isJunk);
         const trashed = targetArr.splice(tIdx, 1)[0];
+        const gain = Math.round(2 * fMult);
         G.gold += gain;
+        G.totalGoldEarned += gain;
         if (!silent) SFX.buy();
-        msg = `🕵️ 機密転売：「${CATALOG[trashed.id].name}」を裏売却（圧縮＆+${gain}G）！`;
+        msg = `🕵️ 機密転売：旧式「${CATALOG[trashed.id].name}」を裏売却（圧縮＆+${gain}G）！${craftNote}`;
       } else {
-        G.gold += gain;
+        G.gold += 1;
+        G.totalGoldEarned += 1;
         if (!silent) SFX.buy();
-        msg = `🕵️ 機密転売：裏取引で +${gain}G 獲得！`;
+        msg = `🕵️ 機密転売：旧式なしのため裏取引のみ（+1G・主力カード保護）${craftNote}`;
       }
     } else if (kind === 'ev_pact') {
-      G.cpu.jamBlockTarget = true;
+      G.cpu.jamTargetPenalty += 0.35;
       if (G.baptism) addFaith(1);
       G.nextCombatDmgBonus += Math.round(25 * fMult) / 100;
       if (!silent) SFX.baptism();
-      msg = `📜 秘密軍事協定：敵国の大型資源標的撃破を阻止＋信仰+1＋今R武器威力+${Math.round(25 * fMult)}%！`;
+      msg = `📜 秘密軍事協定：敵国の資源標的撃破を阻害(-35%)＋信仰+1＋今R武器威力+${Math.round(25 * fMult)}%！${craftNote}`;
     } else if (kind === 'ev_monopoly') {
-      const gain = Math.round(3 * fMult);
+      const gain = Math.round(2 * fMult);
       G.gold += gain;
+      G.totalGoldEarned += gain;
       G.lobbyDiscount += 1;
       if (!silent) SFX.buy();
-      msg = `📜 資源独占条約：即時 +${gain}G ＆ 次の領土/設備コスト -1G！`;
+      msg = `📜 資源独占条約：即時 +${gain}G ＆ 次の領土/設備コスト -1G！${craftNote}`;
     } else if (kind === 'ev_intel_net') {
-      const drain = Math.min(G.cpu.gold, Math.round(2 * fMult));
+      const drain = Math.min(G.cpu.gold, Math.round(1 * fMult));
       G.cpu.gold -= drain;
       if (G.baptism) addFaith(1);
       G.nextDrawBonus += 2;
       if (!silent) SFX.jam();
-      msg = `📜 大陸諜報網構築：敵国資金-${drain}G＆信仰+1＆次R提示+2！`;
+      msg = `📜 大陸諜報網構築：敵国資金-${drain}G＆信仰+1＆次R提示+2！${craftNote}`;
     }
     return msg;
   }
@@ -1150,11 +1443,12 @@
     const item = CATALOG[inst.id];
     if (!item || !item.instantSkill) return;
 
-    const canTwice = (G.baptism === 'craft' && getFaithLevel() >= 4);
-    const keepForSecondUse = canTwice && !G.instantUsedOnce[uid];
+    const maxInstantUses = (G.baptism === 'craft' && getFaithLevel() >= 4) ? BALANCE_CONFIG.factions.craft.lv4InstantSkillUses : 1;
+    const keepForSecondUse = maxInstantUses >= 2 && !G.instantUsedOnce[uid];
 
     if (keepForSecondUse) {
       G.instantUsedOnce[uid] = true;
+      G.heldUids = G.heldUids.filter(x => x !== uid);
     } else {
       delete G.instantUsedOnce[uid];
       G.offered.splice(idx, 1);
@@ -1218,6 +1512,8 @@
 
     G.gold -= cost;
     G.marketDisplay.splice(idx, 1); // Permanently removed from market!
+    G.roundPurchases.push(entry.id);
+    G.allPurchases.push(entry.id);
     const inst = makeInstance(entry.id);
     G.offered.push(inst);
     SFX.buy();
@@ -1241,6 +1537,8 @@
       G.gold -= seizeCost;
       if (G.lobbyDiscount > 0) G.lobbyDiscount = 0;
       G.cpu.territories[id]--;
+      G.roundPurchases.push(`seize:${id}`);
+      G.allPurchases.push(`seize:${id}`);
       const inst = makeInstance(id);
       if (G.altar.length < getAltarLimit()) {
         G.altar.push(inst);
@@ -1262,6 +1560,8 @@
     G.gold -= cost;
     if (item.type === 'vp' && G.lobbyDiscount > 0) G.lobbyDiscount = 0;
     G.marketStock[id]--;
+    G.roundPurchases.push(id);
+    G.allPurchases.push(id);
 
     const inst = makeInstance(id);
     if (item.type === 'vp') {
@@ -1416,6 +1716,11 @@
     }
     const hasJam = G.cpu.jamGoldPenalty > 0 || G.cpu.jamHalveIncome || G.cpu.jamCostPenalty > 0 || G.cpu.jamBlockTarget || G.cpu.jamTargetPenalty > 0;
     document.getElementById('jam-pill').style.display = hasJam ? 'inline-block' : 'none';
+    const diffBtn = document.getElementById('btn-diff');
+    if (diffBtn) {
+      diffBtn.textContent = cpuDifficulty === 'hard' ? '🔥 強敵' : '🤖 標準';
+      diffBtn.classList.toggle('hard', cpuDifficulty === 'hard');
+    }
   }
 
   function renderWeaponSlot(elId, inst, label, slotKey) {
@@ -1451,6 +1756,29 @@
     const E = G.equip;
     renderWeaponSlot('slot-main', E.main, 'メイン武器', 'main');
     renderWeaponSlot('slot-sub', E.sub, 'サブ武器', 'sub');
+
+    const previewStats = buildCombatStats();
+    const calcDps = (w, isMain) => {
+      if (!w) return 0;
+      const cd = Math.max(isMain ? 0.16 : 0.18, w.cd * previewStats.cdMult);
+      const hits = (1 + previewStats.extraShots) * (w.kind === 'homing' ? 2 : 1);
+      return (w.dmg * previewStats.dmgMult * hits) / cd;
+    };
+    const estDps = Math.round(
+      calcDps(previewStats.mainItem, true) +
+      calcDps(previewStats.subItem, false) +
+      (previewStats.droneCount * 12 * previewStats.dmgMult) / 0.68
+    );
+    const psEl = document.getElementById('power-summary');
+    if (psEl) {
+      const totalDisc = getDiscount() + (G.lobbyDiscount || 0);
+      psEl.innerHTML =
+        `<span>⚔️ 推定DPS: <strong>${estDps}</strong></span>` +
+        `<span>🪙 泥率: <strong>+${Math.round(previewStats.dropChanceBonus * 100)}%</strong></span>` +
+        `<span>🧲 吸引: <strong>${Math.round(previewStats.magnetRange)}</strong></span>` +
+        `<span>⛩️ 聖域: <strong>${G.altar.length}/${getAltarLimit()}</strong></span>` +
+        `<span>🏛️ 割引: <strong>-${totalDisc}G</strong></span>`;
+    }
 
     const pLim = getPassiveSlotLimit();
     document.getElementById('passive-slots-header').textContent =
@@ -1519,7 +1847,7 @@
         chip.className = 'link-chip';
         chip.style.borderColor = item.instantSkill ? 'var(--yellow)' : 'var(--green)';
         if (item.instantSkill) {
-          const canTwice = (G.baptism === 'craft' && getFaithLevel() >= 4);
+          const canTwice = (G.baptism === 'craft' && getFaithLevel() >= 4 && BALANCE_CONFIG.factions.craft.lv4InstantSkillUses >= 2);
           const remLabel = canTwice ? (G.instantUsedOnce[uid] ? '残1' : '×2') : '';
           chip.innerHTML = `${COLOR_META[item.color].label} ${item.name} <strong style="color:var(--yellow);">[⚡即発動${remLabel}]</strong> <span style="opacity:0.7;">(外す)</span>`;
           chip.addEventListener('click', (e) => {
@@ -1572,8 +1900,8 @@
         <div class="mod-actions">
           <span style="font-size:10px; font-weight:800; color:${isSkillSel ? 'var(--green)' : linkable ? 'var(--yellow)' : 'var(--muted)'};">${actionLabel}</span>
           <div style="display:flex; gap:4px;">
-            ${isSkillSel && item.instantSkill ? `<button class="mini-btn buy-btn" data-instant="${inst.uid}">⚡即発動${(G.baptism === 'craft' && getFaithLevel() >= 4) ? (G.instantUsedOnce[inst.uid] ? '(残1)' : '(×2)') : ''}</button>` : ''}
-            ${!isPollute ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
+            ${isSkillSel && item.instantSkill ? `<button class="mini-btn buy-btn" data-instant="${inst.uid}">⚡即発動${(G.baptism === 'craft' && getFaithLevel() >= 4 && BALANCE_CONFIG.factions.craft.lv4InstantSkillUses >= 2) ? (G.instantUsedOnce[inst.uid] ? '(残1)' : '(×2)') : ''}</button>` : ''}
+            ${!isPollute && !G.instantUsedOnce[inst.uid] ? `<button class="mini-btn ${held ? 'hold-active' : ''}" data-hold="${inst.uid}">${held ? 'ホールド中' : 'ホールド'}</button>` : ''}
           </div>
         </div>
       `;
@@ -1771,14 +2099,17 @@
   let rafId = null;
   let A = null;
 
-  const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (G.phase === 'action' && A) {
+      if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
+      if (A.paused) return;
       if (e.code === 'Digit1' || e.code === 'KeyZ') triggerConsumableSkill(0);
       if (e.code === 'Digit2' || e.code === 'KeyX') triggerConsumableSkill(1);
       if (e.code === 'Digit3' || e.code === 'KeyC') triggerConsumableSkill(2);
       if (e.code === 'Digit4' || e.code === 'KeyV') triggerConsumableSkill(3);
+      if (e.code === 'Digit5') triggerConsumableSkill(4);
+      if (e.code === 'Digit6') triggerConsumableSkill(5);
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1830,19 +2161,20 @@
     const fLv = getFaithLevel();
     const passives = [...E.basePassives, ...E.linkedPassives].map(i => CATALOG[i.id]);
 
-    const arsenalDmg = [0, 0.15, 0.25, 0.4][G.facilities.arsenal];
-    let dmgMult = 1.0 + arsenalDmg + (G.baptism === 'war' && fLv >= 2 ? 0.35 : 0) + (G.nextCombatDmgBonus || 0);
-    let vpDmgMult = 1.0 + (G.baptism === 'war' ? (fLv >= 4 ? 0.8 : 0.4) : 0);
-    let cdMult = 1.0 * (G.baptism === 'war' && fLv >= 4 ? 0.7 : 1.0);
+    const arsenalDmg = BALANCE_CONFIG.facilities.arsenal.dmgBonus[G.facilities.arsenal];
+    let dmgMult = 1.0 + arsenalDmg + (G.baptism === 'war' && fLv >= 2 ? BALANCE_CONFIG.factions.war.lv2DmgBonus : 0) + (G.nextCombatDmgBonus || 0);
+    let vpDmgMult = 1.0 + (G.baptism === 'war' ? (fLv >= 4 ? BALANCE_CONFIG.factions.war.lv4VpDmgBonus : BALANCE_CONFIG.factions.war.lv1VpDmgBonus) : 0);
+    let cdMult = 1.0 * (G.baptism === 'war' && fLv >= 4 ? BALANCE_CONFIG.factions.war.lv4CdMult : 1.0);
     if (G.baptism === 'craft' && fLv >= 3) {
       const linkCnt = getActiveLinkCount();
       cdMult *= Math.max(0.50, 1.0 - linkCnt * 0.08 - 0.08);
     }
     let extraShots = 0;
-    let dropChanceBonus = [0, 0.1, 0.2, 0.3][G.facilities.mine] + ((G.baptism === 'wealth' && fLv >= 2) ? 0.2 : 0);
+    let dropChanceBonus = BALANCE_CONFIG.facilities.mine.dropBonus[G.facilities.mine] + ((G.baptism === 'wealth' && fLv >= 2) ? BALANCE_CONFIG.factions.wealth.lv2DropBonus : 0);
     let roundEndGoldBonus = 0;
-    let magnetRange = 68 * ((G.baptism === 'wealth' && fLv >= 2) ? 1.5 : 1.0);
-    let skillMult = (G.baptism === 'craft' && fLv >= 2) ? 1.5 : 1.0;
+    let magnetRange = 68 * ((G.baptism === 'wealth' && fLv >= 2) ? BALANCE_CONFIG.factions.wealth.lv2MagnetMult : 1.0);
+    let skillMult = (G.baptism === 'craft' && fLv >= 2) ? BALANCE_CONFIG.factions.craft.lv2CombatSkillMult : 1.0;
+    let takenDmgMult = (G.baptism === 'wealth' && fLv >= 2) ? BALANCE_CONFIG.factions.wealth.lv2TakenDmgMult : 1.0;
     let allPierce = (G.baptism === 'war' && fLv >= 5);
     const blueCount = countOwnedColor('blue');
 
@@ -1854,26 +2186,43 @@
       if (p.id === 'old_pouch') dropChanceBonus += 0.05;
       if (p.id === 'coin_pouch') { dropChanceBonus += 0.15; roundEndGoldBonus += 1; }
       if (p.id === 'magnet_field') { magnetRange += 135; dropChanceBonus += 0.2; }
-      if (p.id === 'volume_link' && blueCount >= 4) { cdMult *= 0.75; dmgMult += 0.2; }
+      if (p.id === 'volume_link') {
+        cdMult *= 0.90;
+        if (blueCount >= 3) { cdMult *= 0.85; dmgMult += 0.2; }
+      }
     });
 
     const hasWeapon = !!E.main || !!E.sub;
-    const droneCount = G.facilities.arsenal >= 3 ? 2 : G.facilities.arsenal >= 2 ? 1 : 0;
+    const droneCount = BALANCE_CONFIG.facilities.arsenal.drones[G.facilities.arsenal];
     return {
       mainItem: E.main ? CATALOG[E.main.id] : (hasWeapon ? null : UNARMED_WEAPON),
       subItem: E.sub ? CATALOG[E.sub.id] : null,
-      dmgMult, vpDmgMult, cdMult, extraShots, dropChanceBonus, roundEndGoldBonus, magnetRange, skillMult, allPierce, droneCount
+      dmgMult, vpDmgMult, cdMult, extraShots, dropChanceBonus, roundEndGoldBonus, magnetRange, skillMult, takenDmgMult, allPierce, droneCount
     };
+  }
+
+  function togglePause() {
+    if (G.phase !== 'action' || !A) return;
+    A.paused = !A.paused;
+    A.lastTs = performance.now();
+    const btn = document.getElementById('btn-pause');
+    if (btn) {
+      btn.textContent = A.paused ? '▶ 再開' : '⏸';
+      btn.classList.toggle('paused', A.paused);
+    }
+    if (A.paused) drawAction();
   }
 
   function startActionPhase() {
     unlockAudio();
+    resetKeys();
     G.phase = 'action';
     document.getElementById('custom-phase').classList.remove('active');
     document.getElementById('action-phase').classList.add('active');
     resizeCanvas();
 
-    const usesPerSkill = (G.baptism === 'craft' && getFaithLevel() >= 4) ? 2 : 1;
+    const usesPerSkill = (G.baptism === 'craft' && getFaithLevel() >= 4) ? BALANCE_CONFIG.factions.craft.lv4CombatSkillUses : 1;
+    const maxInstantUses = (G.baptism === 'craft' && getFaithLevel() >= 4) ? BALANCE_CONFIG.factions.craft.lv4InstantSkillUses : 1;
     const preCombatLogs = [];
     const autoSabotageItems = [];
     const activeSkills = [];
@@ -1887,7 +2236,7 @@
       const item = CATALOG[inst.id];
       if (!item) return;
       if (item.instantSkill) {
-        const remUses = (usesPerSkill >= 2 && !G.instantUsedOnce[uid]) ? 2 : 1;
+        const remUses = (maxInstantUses >= 2 && !G.instantUsedOnce[uid]) ? 2 : 1;
         delete G.instantUsedOnce[uid];
         G.offered.splice(idx, 1);
         G.roundSkills = G.roundSkills.filter(x => x !== uid);
@@ -1906,20 +2255,15 @@
 
     const stats = buildCombatStats();
     const mineLv = G.facilities.mine;
-    const containerSchedule = mineLv >= 3
-      ? [{ time: 4.5, val: 4, spawned: false }, { time: 11.5, val: 4, spawned: false }]
-      : mineLv === 2
-      ? [{ time: 5.0, val: 3, spawned: false }, { time: 12.0, val: 3, spawned: false }]
-      : mineLv === 1
-      ? [{ time: 6.5, val: 3, spawned: false }]
-      : [];
+    const containerSchedule = BALANCE_CONFIG.facilities.mine.containers[mineLv].map(c => ({ ...c, spawned: false }));
 
     const w = canvas.clientWidth || 400;
     const h = canvas.clientHeight || 500;
     A = {
       w, h,
-      hp: 120,
-      maxHp: 120,
+      hp: BALANCE_CONFIG.playerMaxHp,
+      maxHp: BALANCE_CONFIG.playerMaxHp,
+      paused: false,
       defeated: false,
       sabotageWeakness: false,
       timeLeft: ROUND_SECONDS,
@@ -1951,6 +2295,8 @@
       lastTs: performance.now()
     };
 
+    const pBtn = document.getElementById('btn-pause');
+    if (pBtn) { pBtn.textContent = '⏸'; pBtn.classList.remove('paused'); }
     document.getElementById('action-wave').textContent = `Wave ${G.round}`;
     document.getElementById('action-faith').style.display = G.baptism ? 'inline-block' : 'none';
     renderActionSkillBar();
@@ -2021,16 +2367,24 @@
   }
 
   function triggerConsumableSkill(idx) {
-    if (!A || G.phase !== 'action') return;
+    if (!A || G.phase !== 'action' || A.paused) return;
     const sk = A.skills[idx];
     if (!sk || sk.uses <= 0) return;
+    const kind = sk.item.skillKind;
+    if (kind === 'soul_hunt' && A.enemies.length === 0) {
+      showToast('画面内に敵がいないためソウルハントを発動できません');
+      return;
+    }
     sk.uses--;
     SFX.skill();
 
     const p = A.player;
     const S = A.stats;
     const mult = S.skillMult;
-    const kind = sk.item.skillKind;
+    const craftFirstG = grantCraftFirstSkillGold();
+    if (craftFirstG > 0) {
+      A.floatTexts.push({ x: p.x, y: p.y - 34, text: `✨ 技巧初回 +${craftFirstG}G`, color: '#38bdf8', life: 0.9 });
+    }
 
     if (G.baptism && A.skillFaithCount < 2) {
       const fac = FACTIONS.find(f => f.id === G.baptism);
@@ -2092,9 +2446,9 @@
     } else if (kind === 'time_lock') {
       SFX.jam();
       A.slowTimer = 3.5 * mult;
-      G.cpu.jamBlockTarget = true;
+      G.cpu.jamTargetPenalty += 0.50;
       A.effects.push({ x: A.w / 2, y: A.h / 2, r: Math.max(A.w, A.h) * 0.55, maxR: Math.max(A.w, A.h) * 0.55, life: 0.35, maxLife: 0.35, color: '#38bdf8' });
-      A.actionLogs.push('⏱️ タイムロック：敵国の次R拠点制圧を完全阻止！');
+      A.actionLogs.push('⏱️ タイムロック：敵国の次R大型資源標的撃破を大幅阻害(-50%)！');
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: '⏱️ TIME LOCK!', color: '#38bdf8', life: 1.0 });
     } else if (kind === 'scrap_cannon') {
       A.effects.push({ x: p.x, y: p.y, r: 135, maxR: 135, life: 0.32, maxLife: 0.32, color: '#ff4d6d' });
@@ -2109,26 +2463,17 @@
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: '📡 次R提示+2!', color: '#38bdf8', life: 1.0 });
     } else if (kind === 'total_war') {
       const redCnt = countOwnedColor('red');
-      const dmg = Math.round(35 * (1 + redCnt * 0.2) * mult);
+      const dmg = Math.round(40 * (1 + redCnt * 0.25) * mult);
       A.effects.push({ x: p.x, y: p.y, r: 180, maxR: 180, life: 0.4, maxLife: 0.4, color: '#ff4d6d' });
       damageCircle(p.x, p.y, 185, dmg, S.vpDmgMult, true);
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: `🔥 総力戦 ${dmg}ダメ!`, color: '#ff4d6d', life: 1.1 });
     } else if (kind === 'grand_convoy') {
       const poolSz = getDeckPoolCount();
-      const bonus = poolSz >= 15 ? 5 : 2;
+      const bonus = poolSz >= 14 ? 5 : 2;
       const gain = Math.round(bonus * mult);
       A.earnedGold += gain;
       A.effects.push({ x: p.x, y: p.y, r: 130, maxR: 130, life: 0.3, maxLife: 0.3, color: '#fbbf24' });
       A.floatTexts.push({ x: p.x, y: p.y - 22, text: `🚢 大補給 +${gain}G!`, color: '#fbbf24', life: 1.1 });
-    } else if (kind === 'spy_sabotage') {
-      SFX.jam();
-      A.sabotageWeakness = true;
-      A.enemies.forEach(en => { if (en.isVp) en.hp = Math.max(1, Math.round(en.hp * 0.65)); });
-      A.effects.push({ x: p.x, y: p.y, r: 145, maxR: 145, life: 0.35, maxLife: 0.35, color: '#ff4d6d' });
-      damageCircle(p.x, p.y, 150, 20 * mult, S.vpDmgMult, true);
-      G.cpu.jamHalveIncome = true;
-      A.actionLogs.push('🕵️ 補給線サボタージュ：資源標的HP-35%＆敵国次R自動収入半減！');
-      A.floatTexts.push({ x: p.x, y: p.y - 22, text: '🕵️ 補給線爆破!', color: '#ff4d6d', life: 1.1 });
     }
     renderActionSkillBar();
   }
@@ -2136,7 +2481,7 @@
   function spawnEnemy(isVpTarget) {
     const pad = 24;
     if (isVpTarget) {
-      const angle = Math.random() * Math.PI * 2;
+      const angle = rng() * Math.PI * 2;
       const dist = Math.min(A.w, A.h) * 0.32;
       const x = Math.max(40, Math.min(A.w - 40, A.w / 2 + Math.cos(angle) * dist));
       const y = Math.max(60, Math.min(A.h - 80, A.h / 2 + Math.sin(angle) * dist));
@@ -2146,19 +2491,29 @@
       SFX.vpBreak();
       return;
     }
-    const edge = Math.floor(Math.random() * 4);
+    const edge = Math.floor(rng() * 4);
     let x, y;
-    if (edge === 0) { x = Math.random() * A.w; y = pad; }
-    else if (edge === 1) { x = A.w - pad; y = Math.random() * A.h; }
-    else if (edge === 2) { x = Math.random() * A.w; y = A.h - pad; }
-    else { x = pad; y = Math.random() * A.h; }
+    if (edge === 0) { x = rng() * A.w; y = pad; }
+    else if (edge === 1) { x = A.w - pad; y = rng() * A.h; }
+    else if (edge === 2) { x = rng() * A.w; y = A.h - pad; }
+    else { x = pad; y = rng() * A.h; }
 
-    const roll = Math.random();
+    const roll = rng();
     let tier = 'normal', r = 11, hp = 10 + Math.round(G.round * 3.5), speed = 62 + G.round * 3;
-    if (G.round >= 5 && roll < 0.18) {
-      tier = 'elite'; r = 18; hp = 32 + G.round * 8; speed = 52 + G.round * 2.5;
-    } else if (G.round >= 3 && roll < 0.40) {
-      tier = 'fast'; r = 10; hp = 8 + G.round * 3; speed = 92 + G.round * 3.5;
+    if (G.round >= 5) {
+      if (roll < 0.18) {
+        tier = 'elite'; r = 18; hp = 32 + G.round * 8; speed = 52 + G.round * 2.5;
+      } else if (roll < 0.38) {
+        tier = 'fast'; r = 10; hp = 8 + G.round * 3; speed = 92 + G.round * 3.5;
+      } else if (roll < 0.58) {
+        tier = 'big'; r = 15; hp = 19 + G.round * 5; speed = 54 + G.round * 2.5;
+      }
+    } else if (G.round >= 3) {
+      if (roll < 0.24) {
+        tier = 'fast'; r = 10; hp = 8 + G.round * 3; speed = 92 + G.round * 3.5;
+      } else if (roll < 0.46) {
+        tier = 'big'; r = 15; hp = 19 + G.round * 5; speed = 54 + G.round * 2.5;
+      }
     } else if (roll < 0.25) {
       tier = 'big'; r = 15; hp = 19 + G.round * 5; speed = 54 + G.round * 2.5;
     }
@@ -2267,22 +2622,22 @@
 
       if (en.isVp) {
         A.earnedVp++; // tracks Treasure Targets destroyed
-        let goldDrop = 5 + extraVpOnKill;
-        if (G.baptism === 'war') goldDrop += 3;
+        let goldDrop = BALANCE_CONFIG.vpTargetBaseGold + extraVpOnKill;
+        if (G.baptism === 'war') goldDrop += BALANCE_CONFIG.factions.war.lv1VpKillGold;
         if (G.baptism === 'war' && fLv >= 3) {
-          goldDrop += 2;
+          goldDrop += BALANCE_CONFIG.factions.war.lv3VpKillGold;
           if (A.effects.length < 32) {
             A.effects.push({ x: en.x, y: en.y, r: 120, maxR: 120, life: 0.3, maxLife: 0.3, color: '#ff4d6d' });
           }
-          damageCircle(en.x, en.y, 120, 45, 1, true);
+          damageCircle(en.x, en.y, 120, BALANCE_CONFIG.factions.war.lv3ExplosionDmg, S.vpDmgMult, true);
         }
         A.floatTexts.push({ x: en.x, y: en.y - 16, text: `💎 +${goldDrop}G 大量資源!`, color: '#fbbf24', life: 1.15 });
         spawnCoins(en.x, en.y, goldDrop);
         grantActionFaith(1, en.x, en.y);
         SFX.vpBreak();
       } else {
-        const baseChance = en.tier === 'elite' ? 1.0 : en.tier === 'big' ? 0.8 : 0.48;
-        if (Math.random() < Math.min(1.0, baseChance + S.dropChanceBonus)) {
+        const baseChance = en.tier === 'elite' ? 1.0 : en.tier === 'big' ? BALANCE_CONFIG.enemyDropBig : BALANCE_CONFIG.enemyDropNormal;
+        if (rng() < Math.min(1.0, baseChance + S.dropChanceBonus)) {
           spawnCoins(en.x, en.y, en.tier === 'elite' ? 2 : 1);
         }
       }
@@ -2291,16 +2646,23 @@
 
   function spawnCoins(x, y, totalVal) {
     for (let i = 0; i < totalVal; i++) {
-      const a = Math.random() * Math.PI * 2;
+      const a = rng() * Math.PI * 2;
       A.coins.push({ x: x + Math.cos(a) * 12, y: y + Math.sin(a) * 12, val: 1, r: 6.5, life: 9 });
     }
   }
 
   function actionLoop(ts) {
     if (G.phase !== 'action' || !A) return;
+    if (A.paused) {
+      A.lastTs = ts;
+      drawAction();
+      rafId = requestAnimationFrame(actionLoop);
+      return;
+    }
     const dt = Math.min(0.05, (ts - A.lastTs) / 1000);
     A.lastTs = ts;
     updateAction(dt);
+    if (G.phase !== 'action' || !A || A.defeated) return;
     drawAction();
     if (A.timeLeft <= 0) { finishActionPhase(); return; }
     rafId = requestAnimationFrame(actionLoop);
@@ -2363,7 +2725,7 @@
           const dir = findNearestDirFrom(dx, dy);
           A.projectiles.push({
             x: dx, y: dy, vx: dir.x * 480, vy: dir.y * 480,
-            r: 4.5, dmg: 12 * S.dmgMult, vpMult: S.vpDmgMult, pierce: false, life: 0.65, color: '#22d3ee', hitSet: new Set()
+            r: 4.5, dmg: 12 * S.dmgMult, vpMult: S.vpDmgMult, pierce: S.allPierce, life: 0.65, color: '#22d3ee', hitSet: new Set()
           });
         }
         A.droneCd = 0.68;
@@ -2386,8 +2748,8 @@
       if (!cs.spawned && A.elapsed >= cs.time) {
         cs.spawned = true;
         const marginX = 48, marginY = 72;
-        const cx = marginX + Math.random() * Math.max(40, A.w - marginX * 2);
-        const cy = marginY + Math.random() * Math.max(40, A.h - marginY * 2);
+        const cx = marginX + rng() * Math.max(40, A.w - marginX * 2);
+        const cy = marginY + rng() * Math.max(40, A.h - marginY * 2);
         A.containers.push({ x: cx, y: cy, r: 16, val: cs.val, life: 12 });
         A.floatTexts.push({ x: cx, y: cy - 22, text: `📦 希少コンテナ(+${cs.val}G)!`, color: '#34d399', life: 1.2 });
         SFX.coin();
@@ -2435,11 +2797,16 @@
         p.invuln = 0.85;
         p.x = Math.max(p.r + 6, Math.min(A.w - p.r - 6, p.x + (dx / d) * 30));
         p.y = Math.max(p.r + 48, Math.min(A.h - p.r - 6, p.y + (dy / d) * 30));
-        const hitDmg = en.isVp ? 14 : en.tier === 'elite' ? 16 : en.tier === 'big' ? 12 : 8;
+        const rawDmg = en.isVp ? 14 : en.tier === 'elite' ? 16 : en.tier === 'big' ? 12 : 8;
+        const hitDmg = debugGodMode ? 0 : Math.max(1, Math.round(rawDmg * S.takenDmgMult));
         A.hp = Math.max(0, A.hp - hitDmg);
-        A.floatTexts.push({ x: p.x, y: p.y - 22, text: `-${hitDmg} HP`, color: '#ff4d6d', life: 0.75 });
+        A.floatTexts.push({ x: p.x, y: p.y - 22, text: hitDmg > 0 ? `-${hitDmg} HP` : '🛡️ 無敵', color: hitDmg > 0 ? '#ff4d6d' : '#38bdf8', life: 0.75 });
         SFX.hurt();
         if (A.hp <= 0) {
+          document.getElementById('action-hp-text').textContent = '❤️ 0';
+          document.getElementById('action-hp-text').style.color = '#ff4d6d';
+          document.getElementById('action-hp-bar').style.width = '0%';
+          document.getElementById('action-hp-bar').style.background = '#ff4d6d';
           A.defeated = true;
           finishActionPhase();
           return;
@@ -2612,68 +2979,179 @@
       ctx.beginPath(); ctx.arc(joy.sx + joy.dx * 44, joy.sy + joy.dy * 44, 17, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
+    if (A.paused) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.62)';
+      ctx.fillRect(0, 0, A.w, A.h);
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⏸ PAUSED', A.w / 2, A.h / 2 - 6);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 12px sans-serif';
+      ctx.fillText('再開ボタン または P キーで復帰', A.w / 2, A.h / 2 + 18);
+      ctx.restore();
+    }
   }
 
-  // ==================== ROUND END & CPU NATION AI ====================
+  // ==================== ROUND END, TELEMETRY & CPU NATION AI ====================
   function processScrapCannon() {
     const scrapped = [];
+    let bonusGold = 0;
+    let fallbackCount = 0;
     for (let k = 0; k < A.scrapPending; k++) {
-      // Prioritize trashing weak "old" junk items from cooldown or stock!
-      const findTarget = (arr) => {
-        let i = arr.findIndex(x => CATALOG[x.id].isJunk);
-        if (i === -1) i = arr.findIndex(x => CATALOG[x.id].type !== 'vp' && CATALOG[x.id].type !== 'noise');
+      // Safety valve: ONLY auto-trash isJunk items; never trash purchased core cards
+      const findJunk = (arr) => {
+        const i = arr.findIndex(x => CATALOG[x.id].isJunk);
         return i !== -1 ? arr.splice(i, 1)[0] : null;
       };
-      const removed = findTarget(G.cooldown) || findTarget(G.stock);
-      if (removed) scrapped.push(CATALOG[removed.id].name);
+      const removed = findJunk(G.cooldown) || findJunk(G.stock);
+      if (removed) {
+        scrapped.push(CATALOG[removed.id].name);
+        bonusGold += 2;
+      } else {
+        bonusGold += 1;
+        fallbackCount++;
+      }
     }
-    return scrapped;
+    if (bonusGold > 0) {
+      G.gold += bonusGold;
+      G.totalGoldEarned += bonusGold;
+    }
+    return { scrapped, bonusGold, fallbackCount };
+  }
+
+  function recordRoundTelemetry(kills, targets, defeated) {
+    const poolAll = [...G.stock, ...G.cooldown, ...G.offered];
+    const junkOrPollute = poolAll.filter(x => CATALOG[x.id].isJunk || CATALOG[x.id].type === 'vp' || CATALOG[x.id].type === 'noise').length;
+    const junkPct = poolAll.length ? Math.round((junkOrPollute / poolAll.length) * 100) : 0;
+    G.telemetry.rounds.push({
+      round: G.round,
+      gold: G.gold,
+      totalGoldEarned: G.totalGoldEarned,
+      vp: getPlayerVp(),
+      cpuVp: getCpuVp(),
+      kills,
+      targets,
+      defeated,
+      poolSize: poolAll.length,
+      junkPct,
+      purchases: G.roundPurchases.slice(),
+      facilities: { ...G.facilities },
+      baptism: G.baptism,
+      faithLv: getFaithLevel()
+    });
+  }
+
+  function buildEndgameSummaryHtml() {
+    const poolSz = getDeckPoolCount();
+    const deckClass = poolSz <= 11 ? '薄山（圧縮型）' : poolSz >= 16 ? '厚山（物量型）' : '中庸型';
+    const facObj = G.baptism ? FACTIONS.find(f => f.id === G.baptism) : null;
+    const facLabel = facObj ? `${facObj.nation}（信仰Lv.${getFaithLevel()}）` : '未契約（フリー顧問）';
+    const purchaseCounts = {};
+    G.allPurchases.forEach(p => { purchaseCounts[p] = (purchaseCounts[p] || 0) + 1; });
+    const purchaseText = Object.entries(purchaseCounts)
+      .slice(0, 8)
+      .map(([k, v]) => {
+        const cleanId = k.startsWith('seize:') ? k.slice(6) : k;
+        const name = CATALOG[cleanId] ? CATALOG[cleanId].name : k;
+        return `${k.startsWith('seize:') ? '奪取:' : ''}${name}×${v}`;
+      }).join('、') || 'なし';
+    return `
+      <div class="log-item" style="border-color:rgba(99,102,241,0.5);">
+        <strong>📊 試合サマリー（v${BALANCE_CONFIG.version}）</strong><br>
+        シード: <code>${G.seed}</code> / 難易度: <strong>${G.difficulty === 'hard' ? '強敵' : '標準'}</strong> / 決着: <strong>R${G.round}</strong><br>
+        陣営: <strong>${facLabel}</strong> / 総獲得資金: <strong>${G.totalGoldEarned}G</strong><br>
+        最終山サイズ: <strong>${poolSz}枚（${deckClass}）</strong> / 緊急撤退: <strong>${G.defeatCount}回</strong><br>
+        設備: 採掘Lv.${G.facilities.mine}・兵器Lv.${G.facilities.arsenal}・神殿Lv.${G.facilities.temple}<br>
+        主な購入: ${purchaseText}
+      </div>
+    `;
+  }
+
+  function getTelemetryExportPayload() {
+    return {
+      ...G.telemetry,
+      summary: {
+        finishedRound: G.round,
+        youVp: getPlayerVp(),
+        cpuVp: getCpuVp(),
+        winner: (getPlayerVp() > getCpuVp() || (getPlayerVp() === getCpuVp() && G.gold >= G.cpu.gold)) ? 'player' : 'cpu',
+        totalGoldEarned: G.totalGoldEarned,
+        endPoolSize: getDeckPoolCount(),
+        defeatCount: G.defeatCount,
+        baptism: G.baptism,
+        faithLv: getFaithLevel(),
+        facilities: { ...G.facilities },
+        purchases: G.allPurchases.slice()
+      }
+    };
   }
 
   function finishActionPhase() {
+    if (G.phase !== 'action') return;
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     joy.active = false;
+    resetKeys();
     G.phase = 'custom';
     document.getElementById('action-phase').classList.remove('active');
     document.getElementById('custom-phase').classList.add('active');
 
+    // Auto-collect remaining coins on field when surviving!
+    let autoCollectedCoins = 0;
+    if (!A.defeated && A.coins.length > 0) {
+      A.coins.forEach(c => { autoCollectedCoins += c.val; A.earnedGold += c.val; });
+      A.coins = [];
+    }
+
     const logs = [];
     // Temple auto-faith
-    const templeFaith = G.baptism ? [0, 1, 1, 2][G.facilities.temple] : 0;
+    const templeFaith = G.baptism ? BALANCE_CONFIG.facilities.temple.autoFaith[G.facilities.temple] : 0;
     if (templeFaith > 0) addFaith(templeFaith);
 
     const fLv = getFaithLevel();
     let actionGold = A.earnedGold;
-    if (G.baptism === 'wealth' && fLv >= 5) actionGold = Math.round(actionGold * 1.6);
-    const mineGold = [0, 1, 2, 4][G.facilities.mine];
+    if (G.baptism === 'wealth' && fLv >= 5) actionGold = Math.round(actionGold * BALANCE_CONFIG.factions.wealth.lv5ActionGoldMult);
+    const mineGold = BALANCE_CONFIG.facilities.mine.autoGold[G.facilities.mine];
     const passiveGold = A.stats.roundEndGoldBonus;
-    const wealthBonus = G.baptism === 'wealth' ? (fLv >= 5 ? 4 : fLv >= 3 ? 2 : 1) : 0;
+    const wealthBonus = G.baptism === 'wealth'
+      ? (fLv >= 5 ? BALANCE_CONFIG.factions.wealth.lv5AutoGold : fLv >= 3 ? BALANCE_CONFIG.factions.wealth.lv3AutoGold : BALANCE_CONFIG.factions.wealth.lv1AutoGold)
+      : 0;
     const totalGold = actionGold + mineGold + passiveGold + wealthBonus;
 
     G.gold += totalGold;
+    G.totalGoldEarned += totalGold;
 
     if (A.defeated) {
-      const lostG = G.gold > 0 ? Math.min(G.gold, Math.max(2, Math.ceil(G.gold * 0.25))) : 0;
+      G.defeatCount++;
+      const rawLoss = Math.ceil(G.gold * BALANCE_CONFIG.defeatLossRate);
+      const lostG = G.gold > 0 ? Math.min(G.gold, Math.min(BALANCE_CONFIG.defeatLossMax, Math.max(BALANCE_CONFIG.defeatLossMin, rawLoss))) : 0;
       G.gold = Math.max(0, G.gold - lostG);
-      logs.push(`<span style="color:#ff4d6d;">💀 <strong>緊急撤退（敗北）</strong>：HPが0になり戦線離脱！撤退費用として資金 <strong>-${lostG}G</strong> をロストしました…</span>`);
+      logs.push(`<span style="color:#ff4d6d;">💀 <strong>緊急撤退（敗北）</strong>：HPが0になり戦線離脱！撤退費用として資金 <strong>-${lostG}G</strong>（35%・最低2G/上限8G）をロストしました…</span>`);
     }
 
-    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong>（💎資源標的 ${A.earnedVp}体）撃破 → <strong>+${totalGold}G</strong>（戦場${actionGold}G${mineGold ? `＋採掘場${mineGold}G` : ''}${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋連邦${wealthBonus}G` : ''}）${G.baptism ? `、信仰 <strong>+${A.earnedFaith + templeFaith}</strong>（Lv.${fLv}）` : ''}`);
+    const autoNote = autoCollectedCoins > 0 ? `（残存コイン+${autoCollectedCoins}G自動回収）` : '';
+    logs.push(`🎮 あなた：敵 <strong>${A.kills}体</strong>（💎資源標的 ${A.earnedVp}体）撃破 → <strong>+${totalGold}G</strong>（戦場${actionGold}G${autoNote}${mineGold ? `＋採掘場${mineGold}G` : ''}${passiveGold ? `＋ポーチ${passiveGold}G` : ''}${wealthBonus ? `＋連邦${wealthBonus}G` : ''}）${G.baptism ? `、信仰 <strong>+${A.earnedFaith + templeFaith}</strong>（Lv.${fLv}）` : ''}`);
 
-    const scrapped = processScrapCannon();
-    if (scrapped.length > 0) {
-      logs.push(`🔧 スクラップ砲の圧縮効果：<strong>${scrapped.join('、')}</strong> を山から永久廃棄しました！`);
+    const scrapRes = processScrapCannon();
+    if (scrapRes.scrapped.length > 0) {
+      logs.push(`🔧 スクラップ砲の圧縮効果：旧式<strong>${scrapRes.scrapped.join('、')}</strong>を永久廃棄＆<strong>+${scrapRes.bonusGold}G</strong>！`);
+    } else if (scrapRes.fallbackCount > 0) {
+      logs.push(`🔧 スクラップ砲：旧式なしのため主力カードを保護し <strong>+${scrapRes.bonusGold}G</strong> 獲得！`);
     }
     A.actionLogs.forEach(s => logs.push(s));
 
     const cpuLogs = runCpuTurn();
     logs.push(...cpuLogs);
 
+    recordRoundTelemetry(A.kills, A.earnedVp, A.defeated);
+
     const youVp = getPlayerVp();
     const cpuVp = getCpuVp();
     const modal = document.getElementById('result-modal');
     const title = document.getElementById('result-title');
     const btn = document.getElementById('btn-result-next');
+    const teleActions = document.getElementById('result-telemetry-actions');
 
     if (youVp >= TARGET_VP || cpuVp >= TARGET_VP) {
       G.gameOver = true;
@@ -2682,21 +3160,31 @@
       title.textContent = youWin ? `🏆 ${youName}の勝利！（${youVp} vs ${cpuVp}）` : `💀 敵国陣営の勝利…（${youVp} vs ${cpuVp}）`;
       logs.push(youWin ? '資源覇権戦争を制しました！' : '敵国に先に覇権点20へ到達されました。設備・山の構築を見直して再挑戦！');
       btn.textContent = 'もう一度プレイする';
+      teleActions.style.display = 'flex';
+      document.getElementById('result-logs').innerHTML =
+        logs.map(l => `<div class="log-item">${l}</div>`).join('') + buildEndgameSummaryHtml();
     } else {
       title.textContent = `ラウンド ${G.round} 戦果報告`;
       btn.textContent = `ラウンド ${G.round + 1} の編成画面へ`;
+      teleActions.style.display = 'none';
+      document.getElementById('result-logs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
     }
 
-    document.getElementById('result-logs').innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join('');
     modal.classList.add('open');
     renderHud();
   }
 
-
   function runCpuTurn() {
     const c = G.cpu;
+    const cfg = BALANCE_CONFIG.cpu[G.difficulty] || BALANCE_CONFIG.cpu.standard;
     const logs = [];
-    let baseEarned = 2 + c.mineLv + Math.floor(c.econPower * 1.0) + Math.floor(Math.random() * 2) + (c.baptism === 'wealth' ? 1 : 0);
+
+    // Round-scaled income + effective faithLevel + craft faction bonus
+    const roundScale = Math.min(cfg.roundIncomeCap, Math.floor(G.round / cfg.roundIncomeDiv));
+    const wealthFaithBonus = c.baptism === 'wealth' ? (c.faithLevel >= 5 ? 4 : c.faithLevel >= 3 ? 2 : 1) : 0;
+    const craftFaithBonus = (c.baptism === 'craft' && c.faithLevel >= 2) ? cfg.craftBonusGold : 0;
+    const mineIncome = BALANCE_CONFIG.facilities.mine.autoGold[c.mineLv] || 0;
+    let baseEarned = cfg.baseIncome + roundScale + mineIncome + Math.floor(c.econPower * cfg.econScale) + Math.floor(rng() * 2) + wealthFaithBonus + craftFaithBonus;
     if (c.jamHalveIncome) {
       const halved = Math.max(1, Math.floor(baseEarned / 2));
       logs.push(`🕵️ サボタージュ効果：敵国の自動収入が半減（${baseEarned}G → <strong>${halved}G</strong>）！`);
@@ -2706,14 +3194,16 @@
     if (c.jamGoldPenalty > 0) logs.push(`⚡ 妨害効果：敵国の獲得資源が <strong>-${c.jamGoldPenalty}G</strong> 減少！`);
     c.gold += earned;
 
+    // CPU target kill chance (faithLevel effective for war)
+    const warBonusChance = c.baptism === 'war' ? (0.06 * c.faithLevel) : 0;
     if (c.jamBlockTarget) {
       logs.push('⏱️ 妨害効果：敵国の大型資源標的の撃破を阻止！');
     } else {
-      const targetChance = Math.max(0.05, Math.min(0.65, 0.20 + c.combatPower * 0.09 - c.jamTargetPenalty));
-      if (Math.random() < targetChance) {
-        const bonusG = c.baptism === 'war' ? 7 : 5;
+      const targetChance = Math.max(0.05, Math.min(cfg.targetMaxChance, cfg.targetBaseChance + c.combatPower * cfg.targetCombatScale + warBonusChance - c.jamTargetPenalty));
+      if (rng() < targetChance) {
+        const bonusG = 5 + (c.baptism === 'war' ? (c.faithLevel >= 3 ? 4 : 2) : 0);
         c.gold += bonusG;
-        if (c.baptism && c.faithLevel < 5 && Math.random() < 0.5) c.faithLevel++;
+        if (c.baptism && c.faithLevel < 5 && rng() < 0.65) c.faithLevel++;
         logs.push(`🤖 敵国：大型資源標的を撃破（<strong>+${bonusG}G</strong> 獲得）`);
       }
     }
@@ -2721,76 +3211,95 @@
     if (costPen > 0) logs.push(`🕵️ 偽情報効果：今Rの敵国の投資・購入コストが <strong>+${costPen}G</strong> 悪化！`);
     c.jamGoldPenalty = 0; c.jamHalveIncome = false; c.jamCostPenalty = 0; c.jamBlockTarget = false; c.jamTargetPenalty = 0;
 
-    if (G.round >= 3 && Math.random() < 0.28) {
+    // Craft CPU sends noise more effectively
+    const noiseChance = cfg.noiseChance + (c.baptism === 'craft' && c.faithLevel >= 3 ? 0.12 : 0);
+    if (G.round >= 3 && rng() < noiseChance) {
       G.cooldown.push(makeInstance('noise_junk'));
       logs.push('⚠️ 敵国の妨害工作！あなたの冷却プールへ<strong>「妨害ノイズ」</strong>が1個混入');
     }
 
     // CPU Faction Contract
-    if (!c.baptism && c.gold >= 8) {
-      c.gold -= 8;
+    if (!c.baptism && c.gold >= BALANCE_CONFIG.baptismCost) {
+      c.gold -= BALANCE_CONFIG.baptismCost;
       const others = FACTIONS.filter(f => f.id !== G.baptism);
-      const pick = others[Math.floor(Math.random() * others.length)];
+      const pick = others[Math.floor(rng() * others.length)];
       c.baptism = pick.id; c.faithLevel = 1;
       logs.push(`🤖 敵国：<strong>「${pick.nation}」</strong>と陣営契約＆洗礼を完了！`);
+    } else if (c.baptism && c.faithLevel < 5 && G.round % 2 === 0) {
+      c.faithLevel++;
     }
 
-    // CPU Facility Expansion (post-baptism / mid-late)
-    const cpuMineCost = ([9, 14, 20][c.mineLv] || 99) + costPen;
-    const cpuArsenalCost = ([10, 15, 22][c.arsenalLv] || 99) + costPen;
-    if (c.baptism && c.mineLv < 2 && c.gold >= cpuMineCost) {
+    const cpuDisc = (c.baptism === 'wealth' && c.faithLevel >= 3) ? 1 : 0;
+    const cpuCost = (base) => Math.max(1, base + costPen - cpuDisc);
+
+    // CPU Facility Expansion (supports up to Lv.3, prioritizes citadel when close to win)
+    const cpuMineCost = cpuCost(BALANCE_CONFIG.facilities.mine.costs[c.mineLv] || 99);
+    const cpuArsenalCost = cpuCost(BALANCE_CONFIG.facilities.arsenal.costs[c.arsenalLv] || 99);
+    const nearWin = getCpuVp() >= 10 || getPlayerVp() >= 10;
+    if (c.baptism && !nearWin && c.mineLv < cfg.maxFacLv && c.gold >= cpuMineCost && c.gold < cpuCost(CATALOG.ter_citadel.cost) && G.round <= 5) {
       c.gold -= cpuMineCost; c.mineLv++;
       logs.push(`🤖 敵国：採掘場を <strong>Lv.${c.mineLv}</strong> へ拡充`);
-    } else if (c.baptism && c.arsenalLv < 2 && c.gold >= cpuArsenalCost) {
-      c.gold -= cpuArsenalCost; c.arsenalLv++; c.combatPower += 0.9;
+    } else if (c.baptism && !nearWin && c.arsenalLv < cfg.maxFacLv && c.gold >= cpuArsenalCost && c.gold < cpuCost(CATALOG.ter_citadel.cost) && G.round <= 5) {
+      c.gold -= cpuArsenalCost; c.arsenalLv++; c.combatPower += 0.95;
       logs.push(`🤖 敵国：兵器廠を <strong>Lv.${c.arsenalLv}</strong> へ拡充`);
     }
 
+    const seizePrem = BALANCE_CONFIG.seizePremium - (c.baptism === 'war' && c.faithLevel >= 5 ? BALANCE_CONFIG.factions.war.lv5SeizeDiscount : 0);
     for (let step = 0; step < 2; step++) {
-      const rushVp = c.baptism || getPlayerVp() >= 11 || G.round >= 6;
+      const rushVp = c.baptism || getPlayerVp() >= 10 || G.round >= 5;
       if (rushVp) {
-        // 1. Buy from Market Stock if available
-        if (c.baptism && c.gold >= 15 + costPen && G.marketStock.ter_citadel > 0) {
-          c.gold -= (15 + costPen); G.marketStock.ter_citadel--; c.territories.ter_citadel++;
+        // 1. Prioritize Citadel (+4VP) then City (+2VP) then Outpost (+1VP)
+        const citCost = cpuCost(CATALOG.ter_citadel.cost);
+        const cityCost = cpuCost(CATALOG.ter_city.cost);
+        const outCost = cpuCost(CATALOG.ter_outpost.cost);
+        if (c.baptism && c.gold >= citCost && G.marketStock.ter_citadel > 0) {
+          c.gold -= citCost; G.marketStock.ter_citadel--; c.territories.ter_citadel++;
           logs.push('🤖 敵国：<strong>王都・聖域要塞（+4覇権点）</strong>を獲得！');
           continue;
         }
-        if (c.gold >= 11 + costPen && G.marketStock.ter_city > 0) {
-          c.gold -= (11 + costPen); G.marketStock.ter_city--; c.territories.ter_city++;
+        // Save for citadel if close and stock remains
+        if (c.baptism && G.marketStock.ter_citadel > 0 && c.gold >= citCost - 3 && getCpuVp() + 2 < TARGET_VP && G.round >= 4) {
+          break;
+        }
+        if (c.gold >= cityCost && G.marketStock.ter_city > 0) {
+          c.gold -= cityCost; G.marketStock.ter_city--; c.territories.ter_city++;
           logs.push('🤖 敵国：<strong>資源都市（+2覇権点）</strong>を獲得');
           continue;
         }
-        if (c.gold >= 7 + costPen && G.marketStock.ter_outpost > 0 && (getCpuVp() + 1 >= TARGET_VP || G.marketStock.ter_city <= 0)) {
-          c.gold -= (7 + costPen); G.marketStock.ter_outpost--; c.territories.ter_outpost++;
+        if (c.gold >= outCost && G.marketStock.ter_outpost > 0 && (getCpuVp() + 1 >= TARGET_VP || G.marketStock.ter_city <= 0)) {
+          c.gold -= outCost; G.marketStock.ter_outpost--; c.territories.ter_outpost++;
           logs.push('🤖 敵国：<strong>辺境の前哨地（+1覇権点）</strong>を獲得');
           continue;
         }
-        // 2. If sold out, CPU can buy/seize territory directly from Player (+2G premium)!
-        if (c.baptism && G.marketStock.ter_citadel <= 0 && c.gold >= 17 + costPen && countPlayerTerritory('ter_citadel') > 0) {
-          c.gold -= (17 + costPen); removeOnePlayerTerritory('ter_citadel'); c.territories.ter_citadel++;
+        // 2. If sold out, CPU can seize territory directly from Player (+seizePrem)
+        const seizeCitCost = cpuCost(CATALOG.ter_citadel.cost + seizePrem);
+        const seizeCityCost = cpuCost(CATALOG.ter_city.cost + seizePrem);
+        const seizeOutCost = cpuCost(CATALOG.ter_outpost.cost + seizePrem);
+        if (c.baptism && G.marketStock.ter_citadel <= 0 && c.gold >= seizeCitCost && countPlayerTerritory('ter_citadel') > 0) {
+          c.gold -= seizeCitCost; removeOnePlayerTerritory('ter_citadel'); c.territories.ter_citadel++;
           logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>王都・聖域要塞</strong>をあなたから奪取！（自-4/敵+4覇権）</span>');
           continue;
         }
-        if (G.marketStock.ter_city <= 0 && c.gold >= 13 + costPen && countPlayerTerritory('ter_city') > 0) {
-          c.gold -= (13 + costPen); removeOnePlayerTerritory('ter_city'); c.territories.ter_city++;
+        if (G.marketStock.ter_city <= 0 && c.gold >= seizeCityCost && countPlayerTerritory('ter_city') > 0) {
+          c.gold -= seizeCityCost; removeOnePlayerTerritory('ter_city'); c.territories.ter_city++;
           logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>資源都市</strong>をあなたから奪取！（自-2/敵+2覇権）</span>');
           continue;
         }
-        if (G.marketStock.ter_outpost <= 0 && c.gold >= 9 + costPen && countPlayerTerritory('ter_outpost') > 0) {
-          c.gold -= (9 + costPen); removeOnePlayerTerritory('ter_outpost'); c.territories.ter_outpost++;
+        if (G.marketStock.ter_outpost <= 0 && c.gold >= seizeOutCost && countPlayerTerritory('ter_outpost') > 0) {
+          c.gold -= seizeOutCost; removeOnePlayerTerritory('ter_outpost'); c.territories.ter_outpost++;
           logs.push('<span style="color:#ff4d6d;">⚔️ 敵国が売切中の<strong>辺境の前哨地</strong>をあなたから奪取！（自-1/敵+1覇権）</span>');
           continue;
         }
       }
-      const dispAff = G.marketDisplay.filter(e => CATALOG[e.id].cost + costPen <= c.gold);
-      const deckAff = dispAff.length > 0 ? dispAff : G.marketDeck.filter(e => CATALOG[e.id].cost + costPen <= c.gold);
-      if (deckAff.length > 0 && c.boughtCount < 6) {
-        const picked = deckAff[Math.floor(Math.random() * deckAff.length)];
+      const dispAff = G.marketDisplay.filter(e => cpuCost(CATALOG[e.id].cost) <= c.gold);
+      const deckAff = dispAff.length > 0 ? dispAff : G.marketDeck.filter(e => cpuCost(CATALOG[e.id].cost) <= c.gold);
+      if (deckAff.length > 0 && c.boughtCount < cfg.maxBuys) {
+        const picked = deckAff[Math.floor(rng() * deckAff.length)];
         const item = CATALOG[picked.id];
-        c.gold -= (item.cost + costPen); c.boughtCount++;
+        c.gold -= cpuCost(item.cost); c.boughtCount++;
         G.marketDisplay = G.marketDisplay.filter(e => e.muid !== picked.muid);
         G.marketDeck = G.marketDeck.filter(e => e.muid !== picked.muid);
-        if (item.color === 'yellow') c.econPower += 1.05; else c.combatPower += 1.05;
+        if (item.color === 'yellow') c.econPower += 1.1; else c.combatPower += 1.1;
         logs.push(`🤖 敵国：闇市から<strong>「${item.name}」</strong>を奪取（市場から消滅）`);
       } else break;
     }
@@ -2802,13 +3311,42 @@
     const youVp = getPlayerVp();
     if (youVp >= TARGET_VP && !G.gameOver) {
       G.gameOver = true;
+      recordRoundTelemetry(0, 0, false);
       const youName = G.baptism ? FACTIONS.find(f => f.id === G.baptism).nation : 'フリー軍事顧問';
       document.getElementById('result-title').textContent = `🏆 ${youName}の勝利！（${youVp} vs ${getCpuVp()}）`;
       document.getElementById('result-logs').innerHTML =
-        `<div class="log-item">領土拡大で <strong>${youVp} 覇権点</strong> に到達！資源覇権戦争を制しました！</div>`;
+        `<div class="log-item">領土拡大で <strong>${youVp} 覇権点</strong> に到達！資源覇権戦争を制しました！</div>` + buildEndgameSummaryHtml();
+      document.getElementById('result-telemetry-actions').style.display = 'flex';
       document.getElementById('btn-result-next').textContent = 'もう一度プレイする';
       document.getElementById('result-modal').classList.add('open');
     }
+  }
+
+  // ==================== DEBUG PANEL & GUIDE HELPERS ====================
+  function updateDebugInfo() {
+    const info = document.getElementById('dbg-seed-info');
+    if (info) info.textContent = `Seed: ${currentSeed} | Diff: ${cpuDifficulty} | R${G.round || 1}`;
+    const inp = document.getElementById('dbg-seed-input');
+    if (inp && !inp.value) inp.value = String(currentSeed);
+    const godBtn = document.getElementById('dbg-god');
+    if (godBtn) godBtn.textContent = debugGodMode ? '無敵:ON' : '無敵:OFF';
+  }
+
+  function initDebugPanel() {
+    const sel = document.getElementById('dbg-card-select');
+    if (sel) {
+      sel.innerHTML = SUPPLY_IDS.map(id => `<option value="${id}">${CATALOG[id].name} (${CATALOG[id].cost}G)</option>`).join('');
+    }
+    if (URL_PARAMS.get('debug') === '1') {
+      document.getElementById('debug-panel').classList.add('open');
+    }
+  }
+
+  function syncGuideDiffButtons() {
+    const stdBtn = document.getElementById('guide-diff-standard');
+    const hardBtn = document.getElementById('guide-diff-hard');
+    if (stdBtn) stdBtn.classList.toggle('buy-btn', cpuDifficulty === 'standard');
+    if (hardBtn) hardBtn.classList.toggle('jam-btn', cpuDifficulty === 'hard');
   }
 
   // ==================== EVENT WIRING ====================
@@ -2822,7 +3360,19 @@
   });
 
   document.getElementById('btn-launch').addEventListener('click', startActionPhase);
+  document.getElementById('btn-pause').addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
   document.getElementById('btn-pray').addEventListener('click', prayForFaith);
+
+  document.getElementById('btn-diff').addEventListener('click', () => {
+    unlockAudio(); SFX.click();
+    cpuDifficulty = cpuDifficulty === 'standard' ? 'hard' : 'standard';
+    G.difficulty = cpuDifficulty;
+    G.telemetry.difficulty = cpuDifficulty;
+    syncGuideDiffButtons();
+    updateDebugInfo();
+    renderHud();
+    showToast(`CPU難易度を「${cpuDifficulty === 'hard' ? '強敵' : '標準'}」へ変更しました`);
+  });
 
   document.getElementById('btn-result-next').addEventListener('click', () => {
     unlockAudio(); SFX.click();
@@ -2834,7 +3384,37 @@
     refreshMarket();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'loadout'));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-loadout'));
+    updateDebugInfo();
     renderAll();
+  });
+
+  document.getElementById('btn-copy-telemetry').addEventListener('click', async () => {
+    const json = JSON.stringify(getTelemetryExportPayload(), null, 2);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(json);
+        showToast('📊 検証JSONをクリップボードへコピーしました');
+      } else {
+        throw new Error('no clipboard');
+      }
+    } catch (_) {
+      window.__LAST_TELEMETRY_JSON__ = json;
+      showToast('📊 検証JSONを生成しました（ダウンロード可能）');
+    }
+  });
+
+  document.getElementById('btn-download-telemetry').addEventListener('click', () => {
+    const json = JSON.stringify(getTelemetryExportPayload(), null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `link_arena_v1_seed_${G.seed}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('💾 検証JSONを保存しました');
   });
 
   document.getElementById('btn-trash-cancel').addEventListener('click', () => {
@@ -2867,8 +3447,98 @@
     unlockAudio(); SFX.click(); document.getElementById('help-modal').classList.add('open');
   });
   document.getElementById('btn-help-close').addEventListener('click', () => { document.getElementById('help-modal').classList.remove('open'); });
+  document.getElementById('btn-reopen-guide').addEventListener('click', () => {
+    document.getElementById('help-modal').classList.remove('open');
+    syncGuideDiffButtons();
+    document.getElementById('guide-modal').classList.add('open');
+  });
+  document.getElementById('guide-diff-standard').addEventListener('click', () => {
+    cpuDifficulty = 'standard'; G.difficulty = 'standard'; G.telemetry.difficulty = 'standard';
+    syncGuideDiffButtons(); renderHud(); updateDebugInfo();
+  });
+  document.getElementById('guide-diff-hard').addEventListener('click', () => {
+    cpuDifficulty = 'hard'; G.difficulty = 'hard'; G.telemetry.difficulty = 'hard';
+    syncGuideDiffButtons(); renderHud(); updateDebugInfo();
+  });
+  document.getElementById('btn-guide-close').addEventListener('click', () => {
+    try { localStorage.setItem('link_arena_v1_guide_seen', '1'); } catch (_) {}
+    document.getElementById('guide-modal').classList.remove('open');
+  });
 
-  window.onload = () => { initGame(); };
+  // Brand title 5-click trigger for Debug Panel
+  let brandClickCount = 0;
+  let brandClickTimer = null;
+  document.getElementById('brand-title').addEventListener('click', () => {
+    brandClickCount++;
+    clearTimeout(brandClickTimer);
+    brandClickTimer = setTimeout(() => { brandClickCount = 0; }, 3000);
+    if (brandClickCount >= 5) {
+      brandClickCount = 0;
+      const dp = document.getElementById('debug-panel');
+      dp.classList.toggle('open');
+      updateDebugInfo();
+      showToast(dp.classList.contains('open') ? '🛠️ 検証パネルを開きました' : '🛠️ 検証パネルを閉じました');
+    }
+  });
+  document.getElementById('dbg-close').addEventListener('click', () => {
+    document.getElementById('debug-panel').classList.remove('open');
+  });
+  document.getElementById('dbg-gold').addEventListener('click', () => {
+    G.gold += 10; G.totalGoldEarned += 10; renderAll(); showToast('🛠️ +10G 追加');
+  });
+  document.getElementById('dbg-faith').addEventListener('click', () => {
+    if (!G.baptism) { showToast('先に陣営契約してください'); return; }
+    addFaith(5); renderAll(); showToast(`🛠️ 信仰+5（Lv.${getFaithLevel()}）`);
+  });
+  document.getElementById('dbg-fac').addEventListener('click', () => {
+    ['mine', 'arsenal', 'temple'].forEach(k => { if (G.facilities[k] < 3) G.facilities[k]++; });
+    moveVpToAltarIfPossible();
+    renderAll();
+    showToast('🛠️ 全設備+1');
+  });
+  document.getElementById('dbg-god').addEventListener('click', () => {
+    debugGodMode = !debugGodMode;
+    updateDebugInfo();
+    showToast(`🛠️ 無敵モード: ${debugGodMode ? 'ON' : 'OFF'}`);
+  });
+  document.getElementById('dbg-add-card').addEventListener('click', () => {
+    const id = document.getElementById('dbg-card-select').value;
+    if (!id || !CATALOG[id]) return;
+    G.offered.push(makeInstance(id));
+    renderAll();
+    showToast(`🛠️ 「${CATALOG[id].name}」を提示に追加`);
+  });
+  document.getElementById('dbg-restart-seed').addEventListener('click', () => {
+    const val = Number(document.getElementById('dbg-seed-input').value);
+    if (Number.isNaN(val) || val <= 0) { showToast('有効なシード番号を入力してください'); return; }
+    initGame(val);
+    showToast(`🛠️ Seed ${currentSeed} でリスタートしました`);
+  });
+  document.getElementById('dbg-export-cfg').addEventListener('click', async () => {
+    const json = JSON.stringify(BALANCE_CONFIG, null, 2);
+    window.__LAST_BALANCE_CONFIG_JSON__ = json;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(json);
+        showToast('📋 BALANCE_CONFIG JSONをコピーしました');
+      } else {
+        throw new Error('no clipboard');
+      }
+    } catch (_) {
+      showToast('📋 BALANCE_CONFIG JSONを生成しました');
+    }
+  });
+
+  window.onload = () => {
+    initDebugPanel();
+    initGame();
+    syncGuideDiffButtons();
+    try {
+      if (!localStorage.getItem('link_arena_v1_guide_seen') && URL_PARAMS.get('noguide') !== '1') {
+        document.getElementById('guide-modal').classList.add('open');
+      }
+    } catch (_) {}
+  };
 })();
 </script>
 </body>
