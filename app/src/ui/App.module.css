@@ -1,0 +1,619 @@
+.root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0c1426;
+  color: #f1f5f9;
+  font-family: 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  user-select: none;
+}
+
+.canvasHost {
+  position: absolute;
+  inset: 0;
+}
+
+/* Minimal Floating Status Pill (Top-Left) */
+.statusCorner {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(10, 16, 32, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 20;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.roundBadge {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+
+.factionTitle {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.factionSub {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.raceCompact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 170px;
+}
+
+.raceLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.raceTracks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.track {
+  height: 6px;
+  background: rgba(30, 41, 59, 0.95);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fillPlayer {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #c084fc);
+  transition: width 0.35s ease;
+}
+
+.fillRival {
+  height: 100%;
+  background: linear-gradient(90deg, #f43f5e, #fb923c);
+  transition: width 0.35s ease;
+}
+
+.goldBox {
+  background: rgba(251, 191, 36, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde047;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.discountTag {
+  font-size: 10px;
+  background: #16a34a;
+  color: #fff;
+  padding: 2px 5px;
+  border-radius: 999px;
+}
+
+/* Top-Right Menu Anchor & Collapsible Drawer */
+.topRightMenuWrap {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 30;
+}
+
+.menuToggleBtn {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(129, 140, 248, 0.55);
+  color: #f8fafc;
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.menuToggleBtn:hover {
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.menuBadge {
+  background: #4f46e5;
+  color: #fff;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.menuPanel {
+  width: 356px;
+  max-height: calc(100vh - 84px);
+  background: rgba(10, 16, 32, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(14px);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.dockTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.dockTab {
+  padding: 10px 4px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.dockTabActive {
+  color: #f8fafc;
+  background: rgba(79, 70, 229, 0.18);
+  border-bottom-color: #818cf8;
+}
+
+.dockBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.menuActionArea {
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.menuLaunchBtn {
+  width: 100%;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  border: 1px solid rgba(254, 215, 170, 0.45);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+}
+
+.menuLaunchBtn:hover {
+  filter: brightness(1.08);
+}
+
+.menuLaunchBtn:disabled {
+  background: #334155;
+  color: #64748b;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.menuFooterRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.selectedTileCard {
+  background: rgba(14, 116, 144, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.utilBtn {
+  flex: 1;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.utilBtn:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Market Cards */
+.itemCard {
+  background: rgba(23, 33, 56, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-left: 4px solid #64748b;
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.stripe_red { border-left-color: #fb7185; }
+.stripe_blue { border-left-color: #38bdf8; }
+.stripe_yellow { border-left-color: #fbbf24; }
+.stripe_white { border-left-color: #e2e8f0; }
+
+.itemMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemName {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.itemDesc {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+
+.buyBtn {
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.buyBtn:disabled {
+  background: #334155;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.equipSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* Facility & Faction Cards */
+.facilityCard {
+  background: rgba(23, 33, 56, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.facilityRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pips {
+  display: flex;
+  gap: 4px;
+}
+
+.pip {
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: #334155;
+}
+
+.pipFilled {
+  background: #fbbf24;
+}
+
+/* Bottom-Left Tile Inspector (appears only when clicking a 3D hex) */
+.inspector {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 280px;
+  background: rgba(10, 16, 32, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 20;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.inspectorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tileTitle {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.ownerBadge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.owner_neutral { background: rgba(100, 116, 139, 0.35); color: #e2e8f0; }
+.owner_player { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
+.owner_rival { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+
+.captureBtn {
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.captureBtn:disabled {
+  background: #334155;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Primary Launch Combat CTA (Bottom-Right) */
+.launchDock {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  z-index: 20;
+}
+
+.mapHint {
+  background: rgba(10, 16, 32, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.launchBtn {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  border: 1px solid rgba(254, 215, 170, 0.5);
+  border-radius: 14px;
+  padding: 13px 24px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(239, 68, 68, 0.45);
+}
+
+.launchBtn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+/* Combat Overlay HUD */
+.combatTopHud {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 16, 32, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 25;
+}
+
+.timerText {
+  font-size: 24px;
+  font-weight: 900;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+.hpWrap {
+  width: 180px;
+}
+
+.hpTrack {
+  height: 10px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.hpFill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width 0.15s;
+}
+
+.skillBar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 25;
+}
+
+.skillBtn {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.skillBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Round Summary Banner */
+.summaryBanner {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 92vw);
+  background: rgba(10, 16, 32, 0.95);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 16px 20px;
+  z-index: 35;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.summaryStat {
+  background: rgba(30, 41, 59, 0.8);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.rivalAlert {
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fecdd3;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.logItem {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  padding: 7px 9px;
+  background: rgba(23, 33, 56, 0.75);
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+.modalBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 10, 20, 0.75);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+
+.modalCard {
+  width: min(440px, 90vw);
+  background: #0f172a;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
